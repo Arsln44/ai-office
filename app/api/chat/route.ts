@@ -12,6 +12,11 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { z } from "zod";
 import type { ChatErrorCode } from "../../chat-errors";
+import {
+  modelIdPattern,
+  modelProviders,
+  type ModelProvider,
+} from "../../models";
 
 function field(value: unknown, key: string): unknown {
   return value !== null && typeof value === "object"
@@ -19,7 +24,7 @@ function field(value: unknown, key: string): unknown {
     : undefined;
 }
 
-function classify(error: unknown, provider: string): ChatErrorCode {
+function classify(error: unknown, provider: ModelProvider): ChatErrorCode {
   const seen = new Set<unknown>();
   while (error !== undefined && !seen.has(error)) {
     seen.add(error);
@@ -29,7 +34,7 @@ function classify(error: unknown, provider: string): ChatErrorCode {
     // wrapping it in an APICallError (the HTTP status is already 200).
     const apiError = APICallError.isInstance(error) ? error : undefined;
     const details = apiError
-      ? field(apiError.data, "error") ?? apiError.data
+      ? (field(apiError.data, "error") ?? apiError.data)
       : error;
     const code = field(details, "code");
     const type = field(details, "type");
@@ -91,7 +96,7 @@ type Adapter = (
   id: string,
   web: boolean,
 ) => { model: LanguageModel; tools?: ToolSet };
-const providers: Record<string, Adapter> = {
+const providers: Record<ModelProvider, Adapter> = {
   OpenAI: (apiKey, id, web) => {
     const client = createOpenAI({ apiKey });
     return {
@@ -138,14 +143,8 @@ export async function POST(req: Request) {
     return new Response(null, { status: 403 });
   const data = z
     .object({
-      provider: z.enum([
-        "OpenAI",
-        "Gemini",
-        "Anthropic",
-        "OpenRouter",
-        "Ollama",
-      ]),
-      model: z.string().regex(/^[\w.:/-]+$/),
+      provider: z.enum(modelProviders),
+      model: z.string().regex(modelIdPattern),
       key: z.string(),
       system: z.string(),
       prompt: z.string().min(1),
@@ -192,7 +191,7 @@ export async function POST(req: Request) {
         } catch (error) {
           if (!req.signal.aborted) {
             const code = classify(error, provider);
-            send({ error: code === "unknown" ? streamError ?? code : code });
+            send({ error: code === "unknown" ? (streamError ?? code) : code });
           }
         } finally {
           controller.close();

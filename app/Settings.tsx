@@ -1,7 +1,21 @@
 import { useEffect, useState } from "react";
 import { useOffice, set, motion } from "./store";
-import { ask, has, change, lock, unlock, ChatError, type Agent } from "./client";
+import {
+  ask,
+  has,
+  change,
+  lock,
+  unlock,
+  ChatError,
+  type Agent,
+} from "./client";
 import { logActivity } from "./engine";
+import {
+  isSmallOllamaModel,
+  modelIdPattern,
+  modelProviders,
+  recommendedModels,
+} from "./models";
 import { get, set as save } from "idb-keyval";
 export function Settings() {
   const { team, selected, unlocked } = useOffice();
@@ -103,11 +117,17 @@ function Editor({ a, free }: { a: Agent; free: number[] }) {
   const [key, secret] = useState(""),
     [reply, show] = useState(""),
     [prompt, write] = useState(""),
-    [busy, wait] = useState(false);
+    [busy, wait] = useState(false),
+    [custom, chooseCustom] = useState(false);
+  const provider = modelProviders.find((p) => p === a.provider);
+  const models = provider ? recommendedModels[provider] : [];
+  const customModel = custom || !models.some(({ id }) => id === a.model);
+  const invalidModel = !modelIdPattern.test(a.model);
   function edit(patch: Partial<Agent>) {
     set({ team: team.map((x) => (x === a ? { ...a, ...patch } : x)) });
   }
   async function run(action: string) {
+    if (invalidModel) return;
     wait(true);
     show("");
     try {
@@ -132,7 +152,7 @@ function Editor({ a, free }: { a: Agent; free: number[] }) {
   return (
     <fieldset disabled={busy}>
       <button onClick={() => set({ selected: -1 })}>← Back to team</button>
-      {(["name", "role", "model", "color"] as const).map((field) => (
+      {(["name", "role", "color"] as const).map((field) => (
         <label key={field}>
           {field}
           <input
@@ -160,17 +180,76 @@ function Editor({ a, free }: { a: Agent; free: number[] }) {
           ))}
         </select>
       </label>
-      <select
-        value={a.provider}
-        onChange={(e) => {
-          secret("");
-          edit({ provider: e.target.value, web: false });
-        }}
-      >
-        {["Ollama", "OpenAI", "Anthropic", "Gemini", "OpenRouter"].map((p) => (
-          <option key={p}>{p}</option>
-        ))}
-      </select>
+      <label>
+        Provider
+        <select
+          value={a.provider}
+          onChange={(e) => {
+            const next = modelProviders.find((p) => p === e.target.value);
+            if (!next) return;
+            secret("");
+            show("");
+            chooseCustom(false);
+            edit({
+              provider: next,
+              model: recommendedModels[next][0].id,
+              web: false,
+            });
+          }}
+        >
+          {modelProviders.map((p) => (
+            <option key={p}>{p}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Model
+        <select
+          value={customModel ? "" : a.model}
+          onChange={(e) => {
+            const model = e.target.value;
+            chooseCustom(!model);
+            if (model) {
+              show("");
+              edit({ model });
+            }
+          }}
+        >
+          {models.map(({ id, description }) => (
+            <option key={id} value={id}>
+              {id} — {description}
+            </option>
+          ))}
+          <option value="">Custom…</option>
+        </select>
+      </label>
+      {customModel && (
+        <label>
+          Custom model ID
+          <input
+            type="text"
+            value={a.model}
+            aria-invalid={invalidModel}
+            aria-describedby={invalidModel ? "custom-model-error" : undefined}
+            onChange={(e) => {
+              show("");
+              edit({ model: e.target.value });
+            }}
+          />
+        </label>
+      )}
+      {invalidModel && (
+        <p id="custom-model-error">
+          <small>
+            Enter a model ID using only letters, numbers, _, ., :, /, or -.
+          </small>
+        </p>
+      )}
+      {a.provider === "Ollama" && isSmallOllamaModel(a.model) && (
+        <p>
+          <small>Small models may struggle with planning and reviews.</small>
+        </p>
+      )}
       {a.provider !== "Ollama" && (
         <>
           <input
@@ -198,14 +277,18 @@ function Editor({ a, free }: { a: Agent; free: number[] }) {
         value={a.system}
         onChange={(e) => edit({ system: e.target.value })}
       />
-      <button onClick={() => run("")}>Save</button>
-      <button onClick={() => run("Reply OK")}>Test connection</button>
+      <button disabled={invalidModel} onClick={() => run("")}>
+        Save
+      </button>
+      <button disabled={invalidModel} onClick={() => run("Reply OK")}>
+        Test connection
+      </button>
       <textarea
         placeholder="Message agent"
         value={prompt}
         onChange={(e) => write(e.target.value)}
       />
-      <button disabled={!prompt} onClick={() => run(prompt)}>
+      <button disabled={!prompt || invalidModel} onClick={() => run(prompt)}>
         Send
       </button>
       <article aria-live="polite">

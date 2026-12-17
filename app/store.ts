@@ -1,10 +1,11 @@
 import { create } from "zustand";
+import { DEFAULT_OLLAMA_MODEL } from "./models";
 export const team = ["Luna", "Milo", "Mochi", "Poppy", "Coco"].map(
   (name, id) => ({
     name,
     uid: String(id),
     provider: "Ollama",
-    model: "llama3.2",
+    model: DEFAULT_OLLAMA_MODEL,
     system: "",
     web: false,
     id,

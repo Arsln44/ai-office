@@ -61,14 +61,44 @@ try {
     await p.getByText(`rate limited, retrying in ${seconds} s`).waitFor();
     await p.clock.fastForward(seconds * 1000);
   }
-  await p.locator('[aria-live="polite"]').filter({
-    hasText: "The provider is still rate limiting",
-  }).waitFor();
+  await p
+    .locator('[aria-live="polite"]')
+    .filter({
+      hasText: "The provider is still rate limiting",
+    })
+    .waitFor();
   assert.equal(connectionAttempts, 5);
   assert.match(
     await activity.innerText(),
     /Luna · The provider is still rate limiting/,
   );
+  const provider = p.getByRole("combobox", { name: "Provider", exact: true });
+  const model = p.getByRole("combobox", { name: "Model", exact: true });
+  assert.equal(await model.inputValue(), "qwen2.5:7b");
+  assert.equal(await model.locator("option").last().innerText(), "Custom…");
+  await provider.selectOption("OpenAI");
+  assert.equal(await model.inputValue(), "gpt-6-luna");
+  assert.equal(await model.locator('option[value="qwen2.5:7b"]').count(), 0);
+  await provider.selectOption("Ollama");
+  await model.selectOption("llama3.2:3b");
+  const small = p.getByText(
+    "Small models may struggle with planning and reviews.",
+  );
+  await small.waitFor();
+  await model.selectOption({ label: "Custom…" });
+  const custom = p.getByRole("textbox", { name: "Custom model ID" });
+  await custom.fill("model with spaces");
+  assert.equal(await test.isDisabled(), true);
+  await custom.fill("my-library/custom-model:2b-instruct");
+  await small.waitFor();
+  await custom.fill("my-library/custom-model:13b");
+  await small.waitFor({ state: "hidden" });
+  await p.getByRole("button", { name: "Save", exact: true }).click();
+  await p.getByText("Saved", { exact: true }).waitFor();
+  await p.reload();
+  await p.getByRole("button", { name: /Luna/ }).click();
+  assert.equal(await model.inputValue(), "");
+  assert.equal(await custom.inputValue(), "my-library/custom-model:13b");
   await p.getByText("Back to team", { exact: false }).click();
   await p.getByRole("button", { name: /Add agent/ }).click();
   await p.getByText("Back to team", { exact: false }).click();

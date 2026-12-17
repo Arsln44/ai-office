@@ -35,8 +35,8 @@ Open http://localhost:3000. Drag to pan, scroll to zoom and select a teammate to
 
 ## Connect the team
 
-- The default is Ollama on the same machine as Next.js. Install Ollama, start its service (ollama serve if needed) and run `ollama pull llama3.2`. Select a teammate and use **Test connection**. Larger instruction models may follow the planning schema more reliably.
-- For OpenAI, Anthropic, Gemini or OpenRouter, open **Key vault**, choose a strong password, then select each agent, provider and a compatible model ID. Replace the default Ollama model name. Enter a key and save. Test and Send also save the current settings and can incur charges. Web search is optional and model dependent.
+- The default is Ollama on the same machine as Next.js. Install Ollama, start its service (`ollama serve` if needed) and run `ollama pull qwen2.5:7b`. Select a teammate and use **Test connection**. Larger instruction models may follow the planning schema more reliably.
+- Select a provider and pick a recommended model, or select **Custom…** and enter a compatible model ID. For OpenAI, Anthropic, Gemini or OpenRouter, unlock the **Key vault**, enter an API key for the agent and save. Test and Send also save the current settings and can incur charges. Web search is optional and model dependent.
 - Use **Add agent** or select an existing character to move to a free desk. Six desks maximum. Role names are editable. Keep Orchestrator, Tester and Reviewer for the standard workflow. The first teammate substitutes for a missing PM. The PM reviews if no other judge is available.
 - Give the team a goal. Plans contain up to 30 tasks with earlier zero-based dependencies. Parallel batches wait for all members. Pause blocks new steps after current requests. Reassign waiting tasks using their dropdown. Stop aborts requests. Closing the tab ends the run.
 - Tester and Reviewer inspect the latest files and can request revisions. Execution is off by default. Treat model outputs and web content as untrusted. Inspect results before use.
