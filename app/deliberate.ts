@@ -9,7 +9,8 @@ type Synthesis = z.infer<typeof formats.synthesis>;
 type Entry = { name: string; text: string };
 export type Result = { choice: string; reason: string };
 export type Session = {
-  end?:()=>void;
+  seated?: boolean;
+  end?: () => void;
   kind: Trigger;
   question: string;
   context: string;
@@ -55,10 +56,11 @@ export function open(input: Input) {
   const { pm, team, kind, question, context, auto } = input;
   const limit = policy.getState().limit;
   const rates = team.map(price);
+  const expected = Math.min(limit, 3 + Math.min(4, team.length - 1));
   const estimate = rates.every(Boolean)
     ? "~$" +
       (
-        limit *
+        expected *
         Math.max(...rates.map((r) => (r![0] * 3000 + r![1] * 400) / 1e6))
       ).toFixed(4)
     : "Price unavailable";
@@ -76,7 +78,7 @@ export function open(input: Input) {
       limit,
       calls: 0,
       cost: 0,
-      estimate,
+      estimate: expected + " calls · " + estimate,
       collapsed: false,
       auto,
     },
@@ -207,10 +209,22 @@ export function discussion(input: Input) {
       question: agenda?.question || input.question,
       context: agenda?.context || input.context.slice(0, 350),
       options: agenda?.options || [],
-      stage: "Expert views",
+      stage: "Taking seats",
     });
     note(pm.name, current().question);
+    if (guests.length && !input.auto) {
+      const started = Date.now();
+      while (
+        !current().seated &&
+        !current().collapsed &&
+        Date.now() - started < 8500
+      ) {
+        signal.throwIfAborted();
+        await new Promise((r) => setTimeout(r, 120));
+      }
+    }
     const before = current().messages.length;
+    revise({ stage: "Expert views" });
     await Promise.allSettled(guests.map((a) => opinion(a)));
     signal.throwIfAborted();
     const first = await summarize(false);

@@ -1,3 +1,5 @@
+import { TableCamera } from "./TableCamera";
+import { room } from "./deliberate";
 import { look } from "./look";
 import { Display } from "./Preview";
 import { useOffice } from "./store";
@@ -60,6 +62,10 @@ export default function Office() {
   const theme = look((s) => s.theme);
   const open = view((s) => s.mode === "open");
   const busy = view((s) => s.mode !== "room");
+  const inSession = room(
+    (s) =>
+      !!s.current && !s.current.collapsed && s.current.stage !== "Estimate",
+  );
   const controls = useRef<any>(null);
   function zoom(n: number) {
     const c = controls.current.object;
@@ -108,8 +114,9 @@ export default function Office() {
         <Fit />
         <Focus control={controls} />
         <AdaptiveResolution />
+        <TableCamera control={controls} />
         <OrbitControls
-          enabled={!busy}
+          enabled={!busy && !inSession}
           target={[0, 2.85, 0]}
           ref={controls}
           enableRotate={false}

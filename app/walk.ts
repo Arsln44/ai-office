@@ -41,13 +41,18 @@ export function advance(
   states: Record<number, string>,
   phase: Phase | "",
   ids: number[],
+  assigned = false,
 ) {
   const reserved = [...desks, ...seats];
   for (const w of all) {
     const state = states[w.id] || "Idle";
     const home = desks[w.id];
     if (state === "Speak") w.go([0, 2], "Speak");
-    else if (ids.includes(w.id) && phase) w.go(seats[w.id], phase);
+    else if (ids.includes(w.id) && phase)
+      w.go(
+        seats[assigned ? ([0, 1, 3, 2, 4][ids.indexOf(w.id)] ?? w.id) : w.id],
+        phase,
+      );
     else if (state.startsWith("Walking:")) {
       const [x, z] = desks[Number(state.split(":")[1])];
       w.go([x + (x > 0 ? -1 : 1), z], "Handoff");

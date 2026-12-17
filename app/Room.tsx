@@ -153,7 +153,7 @@ function interior(
       oak,
     );
   }
-  for (const [u, v] of seats.slice(0, count))
+  for (const [u, v] of seats.slice(0, Math.max(6, count)))
     chair(
       u * tile,
       v * tile,

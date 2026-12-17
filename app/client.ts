@@ -73,7 +73,7 @@ export function ask(
     signal,
     usage,
     log,
-    true,
+    !single,
     format,
     single,
   );

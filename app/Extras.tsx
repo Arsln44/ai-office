@@ -1,3 +1,4 @@
+import { current } from "./deliberate";
 import { Volume2, VolumeX } from "lucide-react";
 import { useState, useEffect } from "react";
 import { get, set } from "idb-keyval";
@@ -20,7 +21,12 @@ export function Sound() {
   useEffect(
     () =>
       useRun.subscribe((s, prev) => {
-        if (enabled && s.logs.length > prev.logs.length)
+        if (
+          enabled &&
+          !current() &&
+          !s.logs[0]?.startsWith("K-") &&
+          s.logs.length > prev.logs.length
+        )
           tone(s.logs.length === 1 ? 440 : 660);
       }),
     [enabled],

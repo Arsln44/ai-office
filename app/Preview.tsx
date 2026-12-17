@@ -1,3 +1,4 @@
+import { room } from "./deliberate";
 import { useRef, useEffect, useState } from "react";
 import { Html } from "@react-three/drei";
 import { preview, refresh } from "./previewEngine";
@@ -5,6 +6,27 @@ import { useProjects } from "./projects";
 import "./preview.css";
 export function Display() {
   const visible = preview((s) => !!s.html && !s.open);
+  const session = room((s) => s.current);
+  if (session && !["Estimate", "Agenda"].includes(session.stage))
+    return (
+      <group position={[-7.2, 4.24, 6.2]} rotation-y={Math.PI / 2}>
+        <mesh>
+          <boxGeometry args={[5, 2.25, 0.14]} />
+          <meshStandardMaterial color="#28383e" />
+        </mesh>
+        <Html
+          transform
+          distanceFactor={3.7}
+          position={[0, 0, 0.1]}
+          zIndexRange={[3, 1]}
+        >
+          <div className="agendaScreen">
+            {session.question}
+            <small>{session.options.join("    /    ")}</small>
+          </div>
+        </Html>
+      </group>
+    );
   return visible ? (
     <group position={[9, 2, 5.5]}>
       <mesh>

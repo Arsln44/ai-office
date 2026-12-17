@@ -28,9 +28,7 @@ export function CouncilPanel() {
         </strong>
         <small>
           {s.calls}/{s.limit} calls ·{" "}
-          {estimating
-            ? "Estimated up to " + s.estimate
-            : "$" + s.cost.toFixed(4)}
+          {estimating ? "Estimate · " + s.estimate : "$" + s.cost.toFixed(4)}
         </small>
         <button
           aria-label="Minimize meeting"
@@ -141,7 +139,7 @@ export function CouncilPanel() {
                 value={draft}
                 onChange={(e) => write(e.target.value)}
               />
-              <button>Send</button>
+              <button type="submit">Send</button>
             </>
           )
         )}

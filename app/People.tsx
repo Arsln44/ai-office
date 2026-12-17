@@ -1,3 +1,5 @@
+import { current, room, revise } from "./deliberate";
+import { seats } from "./routes";
 import { Canvas } from "@react-three/fiber";
 import type { Outfit } from "./look";
 import { player } from "./replay";
@@ -153,6 +155,7 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
     feet = useRef<Group>(null),
     cup = useRef<Group>(null),
     water = useRef<Group>(null);
+  const speaking = room((s) => !!s.current?.streams[a.id]);
   const pending = chat((s) => s.mini && s.card?.agent.id === a.id);
   const [bubble, say] = useState("");
   const last = useRef("");
@@ -166,10 +169,21 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
     const seated = w.arrived && (!act || meet);
     const idle = state === "Idle" && !act && !moving;
     const gesture = Math.pow(Math.max(0, Math.cos(t * 0.22 + 2)), 65);
+    const session = current(),
+      speaker =
+        session?.agents.findIndex((p) => session.streams[p.id] !== undefined) ??
+        -1;
+    const focus =
+      meet && speaker >= 0 && session?.agents[speaker].id !== a.id
+        ? seats[[0, 1, 3, 2, 4][speaker]]
+        : undefined;
     const angle = moving
       ? Math.atan2(w.next![0] - w.cell[0], w.next![1] - w.cell[1])
       : meet
-        ? Math.atan2(-w.x, tableRow * tile - w.z)
+        ? Math.atan2(
+            (focus?.[0] ?? 0) * tile - w.x,
+            (focus?.[1] ?? tableRow) * tile - w.z,
+          )
         : act === "Window"
           ? Math.PI
           : act === "Coffee"
@@ -223,18 +237,25 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
             : drink && j
               ? 0.51 * gesture
               : meet
-                ? 0.09 * Math.sin(t * 3 + s)
+                ? session
+                  ? 0
+                  : 0.09 * Math.sin(t * 3 + s)
                 : 0);
       arm.position.z = 0.42 + (moving ? 0.21 * step * s : 0);
       feet.current!.children[j].position.z = seated
         ? 0.42
         : 0.13 + (moving ? 0.23 * step * s : 0);
     }
-    const text = moving
-      ? ""
-      : meet && Math.floor(clock.elapsedTime * 1.3 + a.id) % 3
-        ? "•••"
-        : captions[act || state] || "";
+    const text =
+      meet && session
+        ? session.collapsed
+          ? "In meeting"
+          : ""
+        : moving
+          ? ""
+          : meet && Math.floor(clock.elapsedTime * 1.3 + a.id) % 3
+            ? "•••"
+            : captions[act || state] || "";
     if (last.current !== text) {
       last.current = text;
       say(text);
@@ -253,6 +274,14 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
         if (!useRun.getState().running) set({ selected: selected ? -1 : a.id });
       }}
     >
+      {speaking && (
+        <pointLight
+          position={[0, 3.4, 1.1]}
+          intensity={2.4}
+          distance={4}
+          color="#fff4e3"
+        />
+      )}
       {(hover || selected) && (
         <Focus key={String(selected)} agent={a} selected={selected} />
       )}
@@ -374,8 +403,29 @@ export function People() {
         approaching && transit.current < 10 ? 0 : dt,
       ),
       { states } = useOffice.getState();
+    const session = current(),
+      group =
+        session && !["Estimate", "Agenda"].includes(session.stage)
+          ? session.agents.map((a) => a.id)
+          : null;
+    if (
+      group &&
+      !session?.seated &&
+      group.every((id) =>
+        walkers.some((w) => w.id === id && w.action === "Review" && w.arrived),
+      )
+    )
+      revise({ seated: true });
     for (let pass = 0; pass < (playback.active ? playback.speed : 1); pass++)
-      advance(walkers, dt, clock.elapsedTime, states, phase, ids);
+      advance(
+        walkers,
+        dt,
+        clock.elapsedTime,
+        states,
+        group ? "Review" : phase,
+        group ?? ids,
+        !!group,
+      );
   }, -1);
   return (
     <>
