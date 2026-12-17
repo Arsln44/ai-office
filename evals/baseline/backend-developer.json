@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "a7eaff67e0443a3def2ddc33c052553e1f891c643fc522a58218f901d3949759",
+  "average": 10,
+  "results": [
+    {
+      "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: duplicate charge. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement storage for a neighborhood coffee subscription launch. Address this constraint: expired session. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Test authorization for a neighborhood coffee subscription launch. Address this constraint: partial write. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: invalid payload. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement storage for a neighborhood coffee subscription launch. Address this constraint: concurrent update. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Test authorization for a neighborhood coffee subscription launch. Address this constraint: oversized request. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: missing record. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement storage for a neighborhood coffee subscription launch. Address this constraint: rate limit. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Test authorization for a neighborhood coffee subscription launch. Address this constraint: tenant isolation. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: schema migration. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

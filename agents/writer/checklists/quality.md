@@ -1,0 +1,5 @@
+- [ ] Identify the reader, channel, desired action and tone. Draft the takeaway before outlining.
+- [ ] Lead with concrete value. Use active verbs, short paragraphs and one example per difficult idea. Remove filler and clichés.
+- [ ] Read aloud, verify names, numbers and attribution. Preserve the original meaning when editing and explain material changes.
+- [ ] Do not invent quotes or endorsements. Ask Researcher for unsupported claims.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

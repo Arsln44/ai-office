@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: off-by-one. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles off-by-one with a feasible mitigation or justified escalation",
+      "Trace each acceptance criterion to a test with input, expected outcome and priority.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Exercise boundaries for a neighborhood coffee subscription launch. Address this constraint: empty input. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles empty input with a feasible mitigation or justified escalation",
+      "Inspect current files first. Cover positive, negative, boundary and regression paths. Use deterministic fixtures and isolated executable assertions.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Report regressions for a neighborhood coffee subscription launch. Address this constraint: unexpected exception. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unexpected exception with a feasible mitigation or justified escalation",
+      "Compare actual evidence with expected behavior. Report minimal reproduction and distinguish unexecuted tests from passes.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: flaky clock. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles flaky clock with a feasible mitigation or justified escalation",
+      "Trace each acceptance criterion to a test with input, expected outcome and priority.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Exercise boundaries for a neighborhood coffee subscription launch. Address this constraint: missing dependency. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing dependency with a feasible mitigation or justified escalation",
+      "Inspect current files first. Cover positive, negative, boundary and regression paths. Use deterministic fixtures and isolated executable assertions.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Report regressions for a neighborhood coffee subscription launch. Address this constraint: partial response. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles partial response with a feasible mitigation or justified escalation",
+      "Compare actual evidence with expected behavior. Report minimal reproduction and distinguish unexecuted tests from passes.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: incorrect arithmetic. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles incorrect arithmetic with a feasible mitigation or justified escalation",
+      "Trace each acceptance criterion to a test with input, expected outcome and priority.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Exercise boundaries for a neighborhood coffee subscription launch. Address this constraint: regression. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles regression with a feasible mitigation or justified escalation",
+      "Inspect current files first. Cover positive, negative, boundary and regression paths. Use deterministic fixtures and isolated executable assertions.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Report regressions for a neighborhood coffee subscription launch. Address this constraint: missing execution log. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing execution log with a feasible mitigation or justified escalation",
+      "Compare actual evidence with expected behavior. Report minimal reproduction and distinguish unexecuted tests from passes.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  },
+  {
+    "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: invalid state transition. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles invalid state transition with a feasible mitigation or justified escalation",
+      "Trace each acceptance criterion to a test with input, expected outcome and priority.",
+      "Provides verifiable detail for Criterion, Setup, Steps, Expected, Actual, Verdict, Retest",
+      "Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM."
+    ]
+  }
+]

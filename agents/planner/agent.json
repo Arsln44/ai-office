@@ -1,0 +1,16 @@
+{
+  "id": "planner",
+  "name": "Nora",
+  "role": "Planner",
+  "category": "Business",
+  "description": "Map goals to feasible milestones",
+  "skills": [
+    "Estimate capacity",
+    "Sequence milestones",
+    "Design contingencies"
+  ],
+  "tier": "balanced",
+  "color": "#ae7859",
+  "accessory": "hat",
+  "version": "1.0.0"
+}

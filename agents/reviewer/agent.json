@@ -1,0 +1,16 @@
+{
+  "id": "reviewer",
+  "name": "Coco",
+  "role": "Reviewer",
+  "category": "Content",
+  "description": "Review deliverables against acceptance criteria",
+  "skills": [
+    "Check correctness",
+    "Rank risks",
+    "Request actionable fixes"
+  ],
+  "tier": "powerful",
+  "color": "#5b9487",
+  "accessory": "headphones",
+  "version": "1.0.0"
+}

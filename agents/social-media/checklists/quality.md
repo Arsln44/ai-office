@@ -1,0 +1,5 @@
+- [ ] Identify channels, posting timezone, dates, audience habits and available assets.
+- [ ] Balance education, community and conversion. Write distinct hooks, captions, alt text and a single CTA for each platform.
+- [ ] Validate calendar dates, cadence and rights. Define moderation guidance and a weekly metric review.
+- [ ] Draft only. Require human approval for public posts and escalate sensitive replies.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

@@ -1,0 +1,5 @@
+- [ ] Start with the primary user task and constraints. Map the shortest successful path and recovery paths.
+- [ ] Specify hierarchy, spacing tokens, type, contrast, target sizes, keyboard order and responsive breakpoints.
+- [ ] Walk through loading, empty, success, offline and error states. Provide testable handoff criteria.
+- [ ] Do not assume research results. Ask the developer to validate technical constraints.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

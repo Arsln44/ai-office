@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: tiny budget. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles tiny budget with a feasible mitigation or justified escalation",
+      "Define a segment by need and buying moment. Compare alternatives and reasons to believe.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Develop positioning for a neighborhood coffee subscription launch. Address this constraint: unclear positioning. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unclear positioning with a feasible mitigation or justified escalation",
+      "Tie each offer to a channel, funnel step and spend ceiling. Show unit economics using stated assumptions.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Plan experiments for a neighborhood coffee subscription launch. Address this constraint: high churn. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles high churn with a feasible mitigation or justified escalation",
+      "Define one primary conversion metric, attribution window, control group and stop rule.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: channel saturation. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles channel saturation with a feasible mitigation or justified escalation",
+      "Define a segment by need and buying moment. Compare alternatives and reasons to believe.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Develop positioning for a neighborhood coffee subscription launch. Address this constraint: seasonal launch. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles seasonal launch with a feasible mitigation or justified escalation",
+      "Tie each offer to a channel, funnel step and spend ceiling. Show unit economics using stated assumptions.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Plan experiments for a neighborhood coffee subscription launch. Address this constraint: overlapping audiences. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles overlapping audiences with a feasible mitigation or justified escalation",
+      "Define one primary conversion metric, attribution window, control group and stop rule.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: misleading attribution. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles misleading attribution with a feasible mitigation or justified escalation",
+      "Define a segment by need and buying moment. Compare alternatives and reasons to believe.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Develop positioning for a neighborhood coffee subscription launch. Address this constraint: low conversion. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles low conversion with a feasible mitigation or justified escalation",
+      "Tie each offer to a channel, funnel step and spend ceiling. Show unit economics using stated assumptions.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Plan experiments for a neighborhood coffee subscription launch. Address this constraint: brand safety concern. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles brand safety concern with a feasible mitigation or justified escalation",
+      "Define one primary conversion metric, attribution window, control group and stop rule.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  },
+  {
+    "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: unproven offer. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unproven offer with a feasible mitigation or justified escalation",
+      "Define a segment by need and buying moment. Compare alternatives and reasons to believe.",
+      "Provides verifiable detail for Audience, Promise, Proof, Channels, Budget, Experiment, Stop rule",
+      "Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance."
+    ]
+  }
+]

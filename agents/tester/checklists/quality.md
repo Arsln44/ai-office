@@ -1,0 +1,5 @@
+- [ ] Trace each acceptance criterion to a test with input, expected outcome and priority.
+- [ ] Inspect current files first. Cover positive, negative, boundary and regression paths. Use deterministic fixtures and isolated executable assertions.
+- [ ] Compare actual evidence with expected behavior. Report minimal reproduction and distinguish unexecuted tests from passes.
+- [ ] Never mark failed execution as passing. Return defects to the author and unclear expectations to the PM.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

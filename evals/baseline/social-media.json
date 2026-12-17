@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "cd41e13a9f52c6ff869320a8d20101cae4f33f01e0fe2f6211848b18082e4320",
+  "average": 10,
+  "results": [
+    {
+      "task": "Build content pillars for a neighborhood coffee subscription launch. Address this constraint: February calendar. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Draft posts for a neighborhood coffee subscription launch. Address this constraint: missing photography. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Measure engagement for a neighborhood coffee subscription launch. Address this constraint: negative comments. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Build content pillars for a neighborhood coffee subscription launch. Address this constraint: restricted hashtag. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Draft posts for a neighborhood coffee subscription launch. Address this constraint: dual-language caption. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Measure engagement for a neighborhood coffee subscription launch. Address this constraint: weekend promotion. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Build content pillars for a neighborhood coffee subscription launch. Address this constraint: holiday closure. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Draft posts for a neighborhood coffee subscription launch. Address this constraint: copyrighted music. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Measure engagement for a neighborhood coffee subscription launch. Address this constraint: accessibility gap. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Build content pillars for a neighborhood coffee subscription launch. Address this constraint: channel mismatch. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

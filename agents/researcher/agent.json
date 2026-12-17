@@ -1,0 +1,16 @@
+{
+  "id": "researcher",
+  "name": "Milo",
+  "role": "Researcher",
+  "category": "Research",
+  "description": "Investigate claims with traceable evidence",
+  "skills": [
+    "Assess sources",
+    "Verify claims independently",
+    "Synthesize findings"
+  ],
+  "tier": "balanced",
+  "color": "#53738b",
+  "accessory": "glasses",
+  "version": "1.0.0"
+}

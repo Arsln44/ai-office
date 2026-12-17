@@ -8,6 +8,14 @@ export const desks: Cell[] = [
   [-4, 0],
   [0, 0],
   [4, 0],
+  [-10, -4],
+  [-10, 0],
+  [10, -4],
+  [10, 0],
+  [-14, -4],
+  [-14, 0],
+  [14, -4],
+  [14, 0],
 ];
 export const tableRow = 4;
 export const seats: Cell[] = [
@@ -17,17 +25,27 @@ export const seats: Cell[] = [
   [-1, 5],
   [1, 5],
   [3, 4],
+  [-10, 3],
+  [-12, 3],
+  [10, 3],
+  [12, 3],
+  [-14, 3],
+  [-13, 5],
+  [14, 3],
+  [13, 5],
 ];
 export const stops: Record<string, Cell> = { Coffee: [6, 0], Window: [3, -5] };
 export const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1];
 export function solid([x, z]: Cell) {
   return (
-    Math.abs(x) > 6 ||
+    Math.abs(x) > 15 ||
+    (Math.abs(x) === 7 && (Math.abs(z) <= 1 || Math.abs(z) >= 3)) ||
     z < -5 ||
     z > 5 ||
-    (z === tableRow && Math.abs(x) <= 2) ||
+    (z === tableRow &&
+      (Math.abs(x) <= 2 || (Math.abs(x) >= 10 && Math.abs(x) <= 14))) ||
     (Math.abs(x) >= 5 && z === -5) ||
-    (x === -6 && Math.abs(z) <= 2) ||
+    (x === -6 && Math.abs(z) <= 1) ||
     (Math.abs(x) === 6 && z === 4) ||
     desks.some(([u, v]) => z === v + 1 && Math.abs(u - x) <= 1)
   );

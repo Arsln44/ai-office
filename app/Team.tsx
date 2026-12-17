@@ -1,4 +1,8 @@
-import { get, set as save } from "idb-keyval";
+import { Market } from "./Market";
+import { repository } from "./roster";
+import { desks } from "./routes";
+import catalog from "./catalog.json";
+import { get } from "idb-keyval";
 import { ChevronLeft, Plus, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { ask, ChatError, type Agent } from "./client";
@@ -23,14 +27,24 @@ type ConnectionProps = {
   openConnections: () => void;
 };
 
-async function saveTeam(team: Agent[], selected?: number) {
-  await save("team", team);
-  set({ team, ...(selected === undefined ? {} : { selected }) });
-}
-
+const saveTeam = repository.save;
 export async function loadTeam() {
   const team = await get<Agent[]>("team");
-  if (team?.length) set({ team });
+  if (team?.length)
+    set({
+      team: team.map((a) => ({
+        ...a,
+        packageId:
+          a.packageId ??
+          catalog.find(
+            (p) =>
+              p.role === a.role ||
+              (a.role === "Developer" && p.id === "frontend-developer"),
+          )?.id ??
+          "",
+        replace: a.replace ?? false,
+      })),
+    });
 }
 
 function Levels({
@@ -118,7 +132,9 @@ export function Team({
   const [message, show] = useState("");
   const provider = picked && connected.includes(picked) ? picked : connected[0];
   const agent = team.find((a) => a.id === selected);
-  const free = [0, 1, 2, 3, 4, 5].filter((i) => !team.some((a) => a.id === i));
+  const free = desks
+    .map((_, i) => i)
+    .filter((i) => !team.some((a) => a.id === i));
 
   if (agent)
     return (
@@ -149,6 +165,8 @@ export function Team({
           id,
           name: copy.newAgent,
           role: copy.assistant,
+          packageId: "",
+          replace: false,
           system: "",
           color: "#88ccff",
           ...(available && available !== original.provider
@@ -184,6 +202,7 @@ export function Team({
         <h2>
           <UsersRound size={20} /> {copy.title} <small>{team.length}</small>
         </h2>
+        <Market disabled={running || busy || !ready} provider={provider} />
         {running && <p>{copy.editAfterRun}</p>}
         <details>
           <summary>{copy.apply}</summary>
@@ -369,6 +388,15 @@ function Editor({
           {draft.provider === "Ollama" && isSmallOllamaModel(draft.model) && (
             <p>{copy.smallModel}</p>
           )}
+          <label>
+            {draft.packageId && !draft.replace
+              ? "Additional instructions"
+              : copy.system}
+            <textarea
+              value={draft.system}
+              onChange={(e) => edit({ system: e.target.value })}
+            />
+          </label>
           <details>
             <summary>{copy.advanced}</summary>
             <label>
@@ -400,15 +428,24 @@ function Editor({
               </label>
             )}
             {invalidModel && <p id="invalid-model">{copy.invalidId}</p>}
-            <label>
-              {copy.system}
-              <textarea
-                value={draft.system}
-                aria-describedby="system-help"
-                onChange={(e) => edit({ system: e.target.value })}
-              />
-            </label>
-            <p id="system-help">{copy.systemHelp}</p>
+            {draft.packageId && (
+              <>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={draft.replace}
+                    onChange={(e) => edit({ replace: e.target.checked })}
+                  />{" "}
+                  Replace built-in package (keeping it is recommended)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => edit({ replace: false, system: "" })}
+                >
+                  Restore defaults
+                </button>
+              </>
+            )}
             {draft.provider !== "Ollama" && (
               <label>
                 <input

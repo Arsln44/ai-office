@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "5e2e79730dce895814162691c0ec096ee27d7144e55ce0d464e244fe8401c95d",
+  "average": 10,
+  "results": [
+    {
+      "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: vacation overlap. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Sequence milestones for a neighborhood coffee subscription launch. Address this constraint: late vendor. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Design contingencies for a neighborhood coffee subscription launch. Address this constraint: limited runway. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: fixed event date. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Sequence milestones for a neighborhood coffee subscription launch. Address this constraint: launch freeze. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Design contingencies for a neighborhood coffee subscription launch. Address this constraint: approval bottleneck. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: uncertain estimate. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Sequence milestones for a neighborhood coffee subscription launch. Address this constraint: missing owner. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Design contingencies for a neighborhood coffee subscription launch. Address this constraint: blocked dependency. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: pilot failure. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "marketer",
+  "name": "Hazel",
+  "role": "Marketer",
+  "category": "Marketing",
+  "description": "Design measurable campaigns",
+  "skills": [
+    "Segment audiences",
+    "Develop positioning",
+    "Plan experiments"
+  ],
+  "tier": "balanced",
+  "color": "#8879a7",
+  "accessory": "bow",
+  "version": "1.0.0"
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: keyboard trap. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles keyboard trap with a feasible mitigation or justified escalation",
+      "Start with the primary user task and constraints. Map the shortest successful path and recovery paths.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Define components for a neighborhood coffee subscription launch. Address this constraint: low contrast. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles low contrast with a feasible mitigation or justified escalation",
+      "Specify hierarchy, spacing tokens, type, contrast, target sizes, keyboard order and responsive breakpoints.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Specify responsive states for a neighborhood coffee subscription launch. Address this constraint: empty cart. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles empty cart with a feasible mitigation or justified escalation",
+      "Walk through loading, empty, success, offline and error states. Provide testable handoff criteria.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: long localization. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles long localization with a feasible mitigation or justified escalation",
+      "Start with the primary user task and constraints. Map the shortest successful path and recovery paths.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Define components for a neighborhood coffee subscription launch. Address this constraint: network loss. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles network loss with a feasible mitigation or justified escalation",
+      "Specify hierarchy, spacing tokens, type, contrast, target sizes, keyboard order and responsive breakpoints.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Specify responsive states for a neighborhood coffee subscription launch. Address this constraint: small phone. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles small phone with a feasible mitigation or justified escalation",
+      "Walk through loading, empty, success, offline and error states. Provide testable handoff criteria.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: form errors. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles form errors with a feasible mitigation or justified escalation",
+      "Start with the primary user task and constraints. Map the shortest successful path and recovery paths.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Define components for a neighborhood coffee subscription launch. Address this constraint: reduced motion. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles reduced motion with a feasible mitigation or justified escalation",
+      "Specify hierarchy, spacing tokens, type, contrast, target sizes, keyboard order and responsive breakpoints.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Specify responsive states for a neighborhood coffee subscription launch. Address this constraint: destructive action. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles destructive action with a feasible mitigation or justified escalation",
+      "Walk through loading, empty, success, offline and error states. Provide testable handoff criteria.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  },
+  {
+    "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: dense table. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles dense table with a feasible mitigation or justified escalation",
+      "Start with the primary user task and constraints. Map the shortest successful path and recovery paths.",
+      "Provides verifiable detail for Journey, Layout, Tokens, States, Accessibility, Validation",
+      "Do not assume research results. Ask the developer to validate technical constraints."
+    ]
+  }
+]

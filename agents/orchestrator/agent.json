@@ -1,0 +1,16 @@
+{
+  "id": "orchestrator",
+  "name": "Luna",
+  "role": "Orchestrator",
+  "category": "Business",
+  "description": "Plan and coordinate a team around a measurable outcome",
+  "skills": [
+    "Define acceptance criteria",
+    "Build a dependency graph",
+    "Assign owners and reconcile handoffs"
+  ],
+  "tier": "powerful",
+  "color": "#8879a7",
+  "accessory": "bow",
+  "version": "1.0.0"
+}

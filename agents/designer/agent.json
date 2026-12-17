@@ -1,0 +1,16 @@
+{
+  "id": "designer",
+  "name": "Yuki",
+  "role": "UI UX Designer",
+  "category": "Software",
+  "description": "Design accessible interaction flows",
+  "skills": [
+    "Map journeys",
+    "Define components",
+    "Specify responsive states"
+  ],
+  "tier": "powerful",
+  "color": "#5b9487",
+  "accessory": "headphones",
+  "version": "1.0.0"
+}

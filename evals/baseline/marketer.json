@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "8abd4a1babb8bcf4bbd7726209d6a2444c0668f4880b79583f0c0334eac998ea",
+  "average": 10,
+  "results": [
+    {
+      "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: tiny budget. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Develop positioning for a neighborhood coffee subscription launch. Address this constraint: unclear positioning. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Plan experiments for a neighborhood coffee subscription launch. Address this constraint: high churn. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: channel saturation. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Develop positioning for a neighborhood coffee subscription launch. Address this constraint: seasonal launch. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Plan experiments for a neighborhood coffee subscription launch. Address this constraint: overlapping audiences. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: misleading attribution. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Develop positioning for a neighborhood coffee subscription launch. Address this constraint: low conversion. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Plan experiments for a neighborhood coffee subscription launch. Address this constraint: brand safety concern. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Segment audiences for a neighborhood coffee subscription launch. Address this constraint: unproven offer. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

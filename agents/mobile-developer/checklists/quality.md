@@ -1,0 +1,6 @@
+- [ ] Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.
+- [ ] Confirm device targets, platform constraints and permission needs.
+- [ ] Use accessible touch targets, safe areas and predictable back navigation. Preserve drafts across suspension, retries and connectivity changes.
+- [ ] Supply a clickable browser prototype with local fixtures. Test small screens, keyboard overlap, offline and denied permissions.
+- [ ] Do not claim native verification from a browser. Ask before requesting device permissions.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

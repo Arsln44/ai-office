@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "c6979f71c9d576d0a9b4b7c7ea9b6f8d4846ef0e42e00aa65e679b95f8c60b3a",
+  "average": 10,
+  "results": [
+    {
+      "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: double submit. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Integrate typed APIs for a neighborhood coffee subscription launch. Address this constraint: stale fetch. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Test interactions for a neighborhood coffee subscription launch. Address this constraint: empty results. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: keyboard navigation. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Integrate typed APIs for a neighborhood coffee subscription launch. Address this constraint: malicious markup. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Test interactions for a neighborhood coffee subscription launch. Address this constraint: slow response. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: small viewport. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Integrate typed APIs for a neighborhood coffee subscription launch. Address this constraint: validation error. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Test interactions for a neighborhood coffee subscription launch. Address this constraint: unmounted request. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: missing API field. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

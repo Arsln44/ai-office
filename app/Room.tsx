@@ -54,8 +54,10 @@ function interior(winter: boolean, agents: typeof team) {
   b(0, 0.2, -9.74, 26, 0.42, 0.14, "#926451");
   b(0, 7.58, -9.76, 26.3, 0.22, 0.47, "#8b6052");
   for (const s of [-1, 1]) {
-    p.add("plank", s * 13, 1.24, 0, 0.3, 2.55, 20.2, white);
-    b(s * 13, 2.56, 0, 0.38, 0.17, 20.28, "#956654");
+    if (!agents.some((a) => a.id >= 6 && Math.sign(desks[a.id][0]) === s))
+      p.add("plank", s * 13, 1.24, 0, 0.3, 2.55, 20.2, white);
+    if (!agents.some((a) => a.id >= 6 && Math.sign(desks[a.id][0]) === s))
+      b(s * 13, 2.56, 0, 0.38, 0.17, 20.28, "#956654");
     const x = s * 5.25;
     p.add("plank", x, 3.87, -9.79, 3.56, 6.56, 0.18, "#684847");
     b(x, 0.61, -9.49, 3.85, 0.2, 0.69, "#a07557");
@@ -112,7 +114,48 @@ function interior(winter: boolean, agents: typeof team) {
         angle,
       );
   }
-  for (const [u, v] of seats)
+  const count = Math.max(6, ...agents.map((a) => a.id + 1));
+  for (const side of [-1, 1]) {
+    const cols =
+      side < 0
+        ? count > 10
+          ? 2
+          : count > 6
+            ? 1
+            : 0
+        : count > 12
+          ? 2
+          : count > 8
+            ? 1
+            : 0;
+    if (!cols) continue;
+    const width = cols * 6.2 + 0.8,
+      mid = side * (13 + width / 2);
+    b(mid, -0.29, 0, width, 0.5, 20.36, "#79524a");
+    for (let i = 0; i < 32; i++)
+      b(
+        mid,
+        -0.07,
+        (i - 15.5) * 0.625,
+        width,
+        0.15,
+        0.616,
+        ["#c18d6d", "#d0a080", "#c99976", "#cc9775"][i % 4],
+      );
+    b(mid, 3.8, -10.03, width, 7.6, 0.38, white);
+    b(side * (13 + width), 1.24, 0, 0.3, 2.55, 20.2, white);
+
+    b(
+      side * (cols === 1 ? 10.5 : 12) * tile,
+      1.05,
+      4 * tile,
+      cols * 4.1,
+      0.18,
+      1.75,
+      oak,
+    );
+  }
+  for (const [u, v] of seats.slice(0, count))
     chair(
       u * tile,
       v * tile,
@@ -123,6 +166,7 @@ function interior(winter: boolean, agents: typeof team) {
           : Math.PI,
     );
   desks.forEach(([u, v], id) => {
+    if (id >= count) return;
     const x = u * tile,
       z = v * tile,
       a = agents.find((t) => t.id === id);

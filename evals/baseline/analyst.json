@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "4dca390278b3fab0421262846a8ff6fa2b71b58a524908d8e28164545c9d6407",
+  "average": 10,
+  "results": [
+    {
+      "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: zero denominator. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Compute metrics for a neighborhood coffee subscription launch. Address this constraint: missing values. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Run sensitivity checks for a neighborhood coffee subscription launch. Address this constraint: duplicate events. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: skewed revenue. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Compute metrics for a neighborhood coffee subscription launch. Address this constraint: seasonality. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Run sensitivity checks for a neighborhood coffee subscription launch. Address this constraint: cohort drift. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: Simpson reversal. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Compute metrics for a neighborhood coffee subscription launch. Address this constraint: outliers. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Run sensitivity checks for a neighborhood coffee subscription launch. Address this constraint: changing units. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: small sample. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

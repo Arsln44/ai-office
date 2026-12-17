@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: syndicated press release. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles syndicated press release with a feasible mitigation or justified escalation",
+      "Define geography, date and population. Start with primary datasets or standards. Check methods, publication date, funding and independence.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Verify claims independently for a neighborhood coffee subscription launch. Address this constraint: stale census. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles stale census with a feasible mitigation or justified escalation",
+      "Verify each consequential claim with two independent sources. Syndicated copies count once. Record exact passages and links only when inspected.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Synthesize findings for a neighborhood coffee subscription launch. Address this constraint: unverified market size. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unverified market size with a feasible mitigation or justified escalation",
+      "Separate facts, inference and unresolved questions. Explain conflicting definitions and lower confidence when evidence is missing.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: conflicting surveys. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles conflicting surveys with a feasible mitigation or justified escalation",
+      "Define geography, date and population. Start with primary datasets or standards. Check methods, publication date, funding and independence.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Verify claims independently for a neighborhood coffee subscription launch. Address this constraint: missing browsing access. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing browsing access with a feasible mitigation or justified escalation",
+      "Verify each consequential claim with two independent sources. Syndicated copies count once. Record exact passages and links only when inspected.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Synthesize findings for a neighborhood coffee subscription launch. Address this constraint: industry-funded report. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles industry-funded report with a feasible mitigation or justified escalation",
+      "Separate facts, inference and unresolved questions. Explain conflicting definitions and lower confidence when evidence is missing.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: foreign market extrapolation. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles foreign market extrapolation with a feasible mitigation or justified escalation",
+      "Define geography, date and population. Start with primary datasets or standards. Check methods, publication date, funding and independence.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Verify claims independently for a neighborhood coffee subscription launch. Address this constraint: misleading headline. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles misleading headline with a feasible mitigation or justified escalation",
+      "Verify each consequential claim with two independent sources. Syndicated copies count once. Record exact passages and links only when inspected.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Synthesize findings for a neighborhood coffee subscription launch. Address this constraint: unpublished sample size. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unpublished sample size with a feasible mitigation or justified escalation",
+      "Separate facts, inference and unresolved questions. Explain conflicting definitions and lower confidence when evidence is missing.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  },
+  {
+    "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: broken source URL. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles broken source URL with a feasible mitigation or justified escalation",
+      "Define geography, date and population. Start with primary datasets or standards. Check methods, publication date, funding and independence.",
+      "Provides verifiable detail for Summary, Detailed findings, Confidence and gaps, Sources with dates and claim links",
+      "Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst."
+    ]
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "3e560c9f3cb4815e762b43041241fa4c246a6d748f1423777184eb23b1292159",
+  "average": 10,
+  "results": [
+    {
+      "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: dependency cycle. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Build a dependency graph for a neighborhood coffee subscription launch. Address this constraint: missing specialist. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Assign owners and reconcile handoffs for a neighborhood coffee subscription launch. Address this constraint: two writers editing one file. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: one-day deadline. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Build a dependency graph for a neighborhood coffee subscription launch. Address this constraint: ambiguous stakeholder. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Assign owners and reconcile handoffs for a neighborhood coffee subscription launch. Address this constraint: unapproved release. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: failed test. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Build a dependency graph for a neighborhood coffee subscription launch. Address this constraint: parallel API and UI. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Assign owners and reconcile handoffs for a neighborhood coffee subscription launch. Address this constraint: conflicting findings. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: scope expansion. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

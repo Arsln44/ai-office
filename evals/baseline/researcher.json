@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "1f2834b3429c8efcfc4022b7c85d6f86186ff950e7d94c3ccc030a85a63a373e",
+  "average": 10,
+  "results": [
+    {
+      "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: syndicated press release. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Verify claims independently for a neighborhood coffee subscription launch. Address this constraint: stale census. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Synthesize findings for a neighborhood coffee subscription launch. Address this constraint: unverified market size. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: conflicting surveys. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Verify claims independently for a neighborhood coffee subscription launch. Address this constraint: missing browsing access. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Synthesize findings for a neighborhood coffee subscription launch. Address this constraint: industry-funded report. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: foreign market extrapolation. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Verify claims independently for a neighborhood coffee subscription launch. Address this constraint: misleading headline. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Synthesize findings for a neighborhood coffee subscription launch. Address this constraint: unpublished sample size. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Assess sources for a neighborhood coffee subscription launch. Address this constraint: broken source URL. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+- [ ] Read the goal, approved brief, artifacts and test evidence independently of the author summary.
+- [ ] Check for omissions, contradictory claims, privacy risks and broken assumptions. Prioritize observable impact over style.
+- [ ] For each blocker cite a location, expected result, correction and verification step. Pass only when requirements are satisfied.
+- [ ] Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

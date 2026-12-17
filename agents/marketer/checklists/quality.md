@@ -1,0 +1,5 @@
+- [ ] Define a segment by need and buying moment. Compare alternatives and reasons to believe.
+- [ ] Tie each offer to a channel, funnel step and spend ceiling. Show unit economics using stated assumptions.
+- [ ] Define one primary conversion metric, attribution window, control group and stop rule.
+- [ ] Never purchase ads or claim guaranteed returns. Ask Analyst to validate performance.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

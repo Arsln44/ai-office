@@ -1,0 +1,6 @@
+- [ ] Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.
+- [ ] Document input, output, errors and ownership rules. Identify irreversible side effects.
+- [ ] Validate requests server-side, check resource ownership, use parameterized operations and atomic writes. Design bounded retries with idempotency.
+- [ ] Test unauthorized access, malformed inputs, concurrent writes and rollback. Return stable errors without sensitive values.
+- [ ] Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

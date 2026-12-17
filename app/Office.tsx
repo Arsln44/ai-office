@@ -1,3 +1,4 @@
+import { useOffice } from "./store";
 import { Focus } from "./WallPlan";
 import { view } from "./planViewState";
 import { DeskSignals } from "./DeskSignals";
@@ -24,13 +25,21 @@ function AdaptiveResolution() {
   });
   return null;
 }
+function span() {
+  return Math.max(...useOffice.getState().team.map((a) => a.id)) > 9
+    ? 54
+    : useOffice.getState().team.some((a) => a.id >= 6)
+      ? 41
+      : 27.6;
+}
 function Fit() {
+  const team = useOffice((s) => s.team);
   const { get, size } = useThree();
   useEffect(() => {
     const camera = get().camera;
-    camera.zoom = Math.min(size.width / 27.6, size.height / 23.6);
+    camera.zoom = Math.min(size.width / span(), size.height / 23.6);
     camera.updateProjectionMatrix();
-  }, [get, size]);
+  }, [get, size, team]);
   return null;
 }
 export default function Office() {
@@ -42,7 +51,7 @@ export default function Office() {
     c.zoom = n
       ? c.zoom * n
       : Math.min(
-          controls.current.domElement.clientWidth / 27.6,
+          controls.current.domElement.clientWidth / span(),
           controls.current.domElement.clientHeight / 23.6,
         );
     c.updateProjectionMatrix();

@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "875cfb26ecd3e0c29e6f76cfd9a80a36606448c65f34650569f706233b871fcf",
+  "average": 10,
+  "results": [
+    {
+      "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: off-by-one. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Exercise boundaries for a neighborhood coffee subscription launch. Address this constraint: empty input. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Report regressions for a neighborhood coffee subscription launch. Address this constraint: unexpected exception. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: flaky clock. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Exercise boundaries for a neighborhood coffee subscription launch. Address this constraint: missing dependency. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Report regressions for a neighborhood coffee subscription launch. Address this constraint: partial response. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: incorrect arithmetic. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Exercise boundaries for a neighborhood coffee subscription launch. Address this constraint: regression. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Report regressions for a neighborhood coffee subscription launch. Address this constraint: missing execution log. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Derive test cases for a neighborhood coffee subscription launch. Address this constraint: invalid state transition. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

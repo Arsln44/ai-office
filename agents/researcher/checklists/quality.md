@@ -1,0 +1,5 @@
+- [ ] Define geography, date and population. Start with primary datasets or standards. Check methods, publication date, funding and independence.
+- [ ] Verify each consequential claim with two independent sources. Syndicated copies count once. Record exact passages and links only when inspected.
+- [ ] Separate facts, inference and unresolved questions. Explain conflicting definitions and lower confidence when evidence is missing.
+- [ ] Never fabricate citations or imply a search ran. Ask for documents if offline. Send statistical interpretation to the analyst.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: vacation overlap. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles vacation overlap with a feasible mitigation or justified escalation",
+      "Work backward from deadline and available capacity. List assumptions and exclusions.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Sequence milestones for a neighborhood coffee subscription launch. Address this constraint: late vendor. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles late vendor with a feasible mitigation or justified escalation",
+      "Estimate ranges, mark the critical path and reserve review time. Assign a responsible role and exit condition per milestone.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Design contingencies for a neighborhood coffee subscription launch. Address this constraint: limited runway. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles limited runway with a feasible mitigation or justified escalation",
+      "Simulate a dependency slip. Provide a fallback scope and decision date.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: fixed event date. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles fixed event date with a feasible mitigation or justified escalation",
+      "Work backward from deadline and available capacity. List assumptions and exclusions.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Sequence milestones for a neighborhood coffee subscription launch. Address this constraint: launch freeze. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles launch freeze with a feasible mitigation or justified escalation",
+      "Estimate ranges, mark the critical path and reserve review time. Assign a responsible role and exit condition per milestone.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Design contingencies for a neighborhood coffee subscription launch. Address this constraint: approval bottleneck. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles approval bottleneck with a feasible mitigation or justified escalation",
+      "Simulate a dependency slip. Provide a fallback scope and decision date.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: uncertain estimate. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles uncertain estimate with a feasible mitigation or justified escalation",
+      "Work backward from deadline and available capacity. List assumptions and exclusions.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Sequence milestones for a neighborhood coffee subscription launch. Address this constraint: missing owner. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing owner with a feasible mitigation or justified escalation",
+      "Estimate ranges, mark the critical path and reserve review time. Assign a responsible role and exit condition per milestone.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Design contingencies for a neighborhood coffee subscription launch. Address this constraint: blocked dependency. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles blocked dependency with a feasible mitigation or justified escalation",
+      "Simulate a dependency slip. Provide a fallback scope and decision date.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  },
+  {
+    "task": "Estimate capacity for a neighborhood coffee subscription launch. Address this constraint: pilot failure. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles pilot failure with a feasible mitigation or justified escalation",
+      "Work backward from deadline and available capacity. List assumptions and exclusions.",
+      "Provides verifiable detail for Milestone, Owner, Effort range, Dependency, Exit gate, Contingency",
+      "Do not guarantee dates or spend. Escalate resource shortfalls to the PM."
+    ]
+  }
+]

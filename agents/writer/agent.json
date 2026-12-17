@@ -1,0 +1,16 @@
+{
+  "id": "writer",
+  "name": "Oliver",
+  "role": "Writer Editor",
+  "category": "Content",
+  "description": "Write clear audience-specific copy",
+  "skills": [
+    "Outline arguments",
+    "Edit tone",
+    "Check claims"
+  ],
+  "tier": "balanced",
+  "color": "#9c7390",
+  "accessory": "scarf",
+  "version": "1.0.0"
+}

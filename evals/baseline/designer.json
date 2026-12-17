@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "1252cf10297b6676a15db8d8b46558e79b67507ff0c7a274f86a87b39f24f187",
+  "average": 10,
+  "results": [
+    {
+      "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: keyboard trap. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Define components for a neighborhood coffee subscription launch. Address this constraint: low contrast. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Specify responsive states for a neighborhood coffee subscription launch. Address this constraint: empty cart. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: long localization. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Define components for a neighborhood coffee subscription launch. Address this constraint: network loss. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Specify responsive states for a neighborhood coffee subscription launch. Address this constraint: small phone. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: form errors. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Define components for a neighborhood coffee subscription launch. Address this constraint: reduced motion. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Specify responsive states for a neighborhood coffee subscription launch. Address this constraint: destructive action. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Map journeys for a neighborhood coffee subscription launch. Address this constraint: dense table. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

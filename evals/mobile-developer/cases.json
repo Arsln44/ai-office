@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: offline checkout. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles offline checkout with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Handle lifecycle for a neighborhood coffee subscription launch. Address this constraint: denied location. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles denied location with a feasible mitigation or justified escalation",
+      "Confirm device targets, platform constraints and permission needs.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Prototype navigation for a neighborhood coffee subscription launch. Address this constraint: background resume. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles background resume with a feasible mitigation or justified escalation",
+      "Use accessible touch targets, safe areas and predictable back navigation. Preserve drafts across suspension, retries and connectivity changes.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: keyboard overlap. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles keyboard overlap with a feasible mitigation or justified escalation",
+      "Supply a clickable browser prototype with local fixtures. Test small screens, keyboard overlap, offline and denied permissions.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Handle lifecycle for a neighborhood coffee subscription launch. Address this constraint: back gesture. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles back gesture with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Prototype navigation for a neighborhood coffee subscription launch. Address this constraint: small screen. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles small screen with a feasible mitigation or justified escalation",
+      "Confirm device targets, platform constraints and permission needs.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: deep link. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles deep link with a feasible mitigation or justified escalation",
+      "Use accessible touch targets, safe areas and predictable back navigation. Preserve drafts across suspension, retries and connectivity changes.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Handle lifecycle for a neighborhood coffee subscription launch. Address this constraint: duplicate tap. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles duplicate tap with a feasible mitigation or justified escalation",
+      "Supply a clickable browser prototype with local fixtures. Test small screens, keyboard overlap, offline and denied permissions.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Prototype navigation for a neighborhood coffee subscription launch. Address this constraint: screen rotation. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles screen rotation with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  },
+  {
+    "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: expired token. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles expired token with a feasible mitigation or justified escalation",
+      "Confirm device targets, platform constraints and permission needs.",
+      "Provides verifiable detail for Screens, Navigation, Device states, Prototype files, Native gaps, Tests",
+      "Do not claim native verification from a browser. Ask before requesting device permissions."
+    ]
+  }
+]

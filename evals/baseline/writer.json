@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "4696be65ec9d4a7d2ef17a97fa485cc44e6e9af611b6ddbff8c523a5c9c7b94c",
+  "average": 10,
+  "results": [
+    {
+      "task": "Outline arguments for a neighborhood coffee subscription launch. Address this constraint: technical jargon. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Edit tone for a neighborhood coffee subscription launch. Address this constraint: unsupported statistic. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Check claims for a neighborhood coffee subscription launch. Address this constraint: passive introduction. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Outline arguments for a neighborhood coffee subscription launch. Address this constraint: repeated idea. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Edit tone for a neighborhood coffee subscription launch. Address this constraint: conflicting tone. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Check claims for a neighborhood coffee subscription launch. Address this constraint: misleading headline. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Outline arguments for a neighborhood coffee subscription launch. Address this constraint: overlong CTA. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Edit tone for a neighborhood coffee subscription launch. Address this constraint: missing attribution. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Check claims for a neighborhood coffee subscription launch. Address this constraint: translation ambiguity. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Outline arguments for a neighborhood coffee subscription launch. Address this constraint: unclear audience. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

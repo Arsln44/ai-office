@@ -1,0 +1,6 @@
+- [ ] Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.
+- [ ] Trace the component boundary, data flow and existing design tokens.
+- [ ] Use semantic controls and explicit state. Handle cancellation, stale responses, loading, empty and failure states. Never render untrusted HTML.
+- [ ] Test keyboard and touch, narrow widths, slow requests and repeated actions.
+- [ ] Do not change API contracts silently. Coordinate schema changes with Backend.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

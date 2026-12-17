@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: duplicate charge. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles duplicate charge with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Implement storage for a neighborhood coffee subscription launch. Address this constraint: expired session. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles expired session with a feasible mitigation or justified escalation",
+      "Document input, output, errors and ownership rules. Identify irreversible side effects.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Test authorization for a neighborhood coffee subscription launch. Address this constraint: partial write. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles partial write with a feasible mitigation or justified escalation",
+      "Validate requests server-side, check resource ownership, use parameterized operations and atomic writes. Design bounded retries with idempotency.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: invalid payload. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles invalid payload with a feasible mitigation or justified escalation",
+      "Test unauthorized access, malformed inputs, concurrent writes and rollback. Return stable errors without sensitive values.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Implement storage for a neighborhood coffee subscription launch. Address this constraint: concurrent update. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles concurrent update with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Test authorization for a neighborhood coffee subscription launch. Address this constraint: oversized request. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles oversized request with a feasible mitigation or justified escalation",
+      "Document input, output, errors and ownership rules. Identify irreversible side effects.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: missing record. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing record with a feasible mitigation or justified escalation",
+      "Validate requests server-side, check resource ownership, use parameterized operations and atomic writes. Design bounded retries with idempotency.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Implement storage for a neighborhood coffee subscription launch. Address this constraint: rate limit. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles rate limit with a feasible mitigation or justified escalation",
+      "Test unauthorized access, malformed inputs, concurrent writes and rollback. Return stable errors without sensitive values.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Test authorization for a neighborhood coffee subscription launch. Address this constraint: tenant isolation. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles tenant isolation with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  },
+  {
+    "task": "Specify APIs for a neighborhood coffee subscription launch. Address this constraint: schema migration. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles schema migration with a feasible mitigation or justified escalation",
+      "Document input, output, errors and ownership rules. Identify irreversible side effects.",
+      "Provides verifiable detail for Contract, Authorization, Transaction, Files, Tests, Rollback",
+      "Never access production credentials or run migrations without approval. Confirm incompatible changes with consumers."
+    ]
+  }
+]

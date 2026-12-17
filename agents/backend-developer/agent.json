@@ -1,0 +1,16 @@
+{
+  "id": "backend-developer",
+  "name": "Kai",
+  "role": "Backend Developer",
+  "category": "Software",
+  "description": "Build reliable service boundaries",
+  "skills": [
+    "Specify APIs",
+    "Implement storage",
+    "Test authorization"
+  ],
+  "tier": "powerful",
+  "color": "#9c7390",
+  "accessory": "scarf",
+  "version": "1.0.0"
+}

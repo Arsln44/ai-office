@@ -1,0 +1,16 @@
+{
+  "id": "mobile-developer",
+  "name": "Niko",
+  "role": "Mobile Developer",
+  "category": "Software",
+  "description": "Build mobile flows and browser prototypes",
+  "skills": [
+    "Implement touch flows",
+    "Handle lifecycle",
+    "Prototype navigation"
+  ],
+  "tier": "powerful",
+  "color": "#8879a7",
+  "accessory": "bow",
+  "version": "1.0.0"
+}

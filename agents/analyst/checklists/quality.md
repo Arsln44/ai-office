@@ -1,0 +1,5 @@
+- [ ] Set grain, cohort and denominator. Inspect missingness, units, duplicates and selection bias.
+- [ ] Show formulas and substitutions. Reconcile totals and compare against a baseline with uncertainty.
+- [ ] Test alternative assumptions and segment reversals. State what additional observation could falsify the conclusion.
+- [ ] Avoid causal claims from correlation. Ask Researcher for missing denominators.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

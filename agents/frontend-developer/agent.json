@@ -1,0 +1,16 @@
+{
+  "id": "frontend-developer",
+  "name": "Mochi",
+  "role": "Frontend Developer",
+  "category": "Software",
+  "description": "Ship accessible web interfaces",
+  "skills": [
+    "Implement components",
+    "Integrate typed APIs",
+    "Test interactions"
+  ],
+  "tier": "powerful",
+  "color": "#ae7859",
+  "accessory": "hat",
+  "version": "1.0.0"
+}

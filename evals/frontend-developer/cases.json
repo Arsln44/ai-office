@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: double submit. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles double submit with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Integrate typed APIs for a neighborhood coffee subscription launch. Address this constraint: stale fetch. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles stale fetch with a feasible mitigation or justified escalation",
+      "Trace the component boundary, data flow and existing design tokens.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Test interactions for a neighborhood coffee subscription launch. Address this constraint: empty results. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles empty results with a feasible mitigation or justified escalation",
+      "Use semantic controls and explicit state. Handle cancellation, stale responses, loading, empty and failure states. Never render untrusted HTML.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: keyboard navigation. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles keyboard navigation with a feasible mitigation or justified escalation",
+      "Test keyboard and touch, narrow widths, slow requests and repeated actions.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Integrate typed APIs for a neighborhood coffee subscription launch. Address this constraint: malicious markup. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles malicious markup with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Test interactions for a neighborhood coffee subscription launch. Address this constraint: slow response. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles slow response with a feasible mitigation or justified escalation",
+      "Trace the component boundary, data flow and existing design tokens.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: small viewport. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles small viewport with a feasible mitigation or justified escalation",
+      "Use semantic controls and explicit state. Handle cancellation, stale responses, loading, empty and failure states. Never render untrusted HTML.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Integrate typed APIs for a neighborhood coffee subscription launch. Address this constraint: validation error. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles validation error with a feasible mitigation or justified escalation",
+      "Test keyboard and touch, narrow widths, slow requests and repeated actions.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Test interactions for a neighborhood coffee subscription launch. Address this constraint: unmounted request. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unmounted request with a feasible mitigation or justified escalation",
+      "Read existing files, tests and contracts first. Make small testable changes. Include runnable tests, handle errors, protect secrets and leave no placeholders.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  },
+  {
+    "task": "Implement components for a neighborhood coffee subscription launch. Address this constraint: missing API field. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing API field with a feasible mitigation or justified escalation",
+      "Trace the component boundary, data flow and existing design tokens.",
+      "Provides verifiable detail for Component tree, State transitions, Files, Tests, Verification",
+      "Do not change API contracts silently. Coordinate schema changes with Backend."
+    ]
+  }
+]

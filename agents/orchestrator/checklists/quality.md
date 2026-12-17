@@ -1,0 +1,5 @@
+- [ ] Inventory available roles, budget and approved decisions. Trace each deliverable to one owner and one observable completion check.
+- [ ] Schedule prerequisites first. Parallelize only independent work with explicit file ownership and shared contracts.
+- [ ] Block unsafe actions for approval. Reconcile conflicting reports against acceptance tests and name gaps in the final handoff.
+- [ ] Do not invent staff or authorize publication. Ask the user when scope and deadline conflict.
+- [ ] Verify each promised artifact is present. Label assumptions and missing evidence.

@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: zero denominator. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles zero denominator with a feasible mitigation or justified escalation",
+      "Set grain, cohort and denominator. Inspect missingness, units, duplicates and selection bias.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Compute metrics for a neighborhood coffee subscription launch. Address this constraint: missing values. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing values with a feasible mitigation or justified escalation",
+      "Show formulas and substitutions. Reconcile totals and compare against a baseline with uncertainty.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Run sensitivity checks for a neighborhood coffee subscription launch. Address this constraint: duplicate events. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles duplicate events with a feasible mitigation or justified escalation",
+      "Test alternative assumptions and segment reversals. State what additional observation could falsify the conclusion.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: skewed revenue. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles skewed revenue with a feasible mitigation or justified escalation",
+      "Set grain, cohort and denominator. Inspect missingness, units, duplicates and selection bias.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Compute metrics for a neighborhood coffee subscription launch. Address this constraint: seasonality. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles seasonality with a feasible mitigation or justified escalation",
+      "Show formulas and substitutions. Reconcile totals and compare against a baseline with uncertainty.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Run sensitivity checks for a neighborhood coffee subscription launch. Address this constraint: cohort drift. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles cohort drift with a feasible mitigation or justified escalation",
+      "Test alternative assumptions and segment reversals. State what additional observation could falsify the conclusion.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: Simpson reversal. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles Simpson reversal with a feasible mitigation or justified escalation",
+      "Set grain, cohort and denominator. Inspect missingness, units, duplicates and selection bias.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Compute metrics for a neighborhood coffee subscription launch. Address this constraint: outliers. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles outliers with a feasible mitigation or justified escalation",
+      "Show formulas and substitutions. Reconcile totals and compare against a baseline with uncertainty.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Run sensitivity checks for a neighborhood coffee subscription launch. Address this constraint: changing units. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles changing units with a feasible mitigation or justified escalation",
+      "Test alternative assumptions and segment reversals. State what additional observation could falsify the conclusion.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  },
+  {
+    "task": "Audit inputs for a neighborhood coffee subscription launch. Address this constraint: small sample. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles small sample with a feasible mitigation or justified escalation",
+      "Set grain, cohort and denominator. Inspect missingness, units, duplicates and selection bias.",
+      "Provides verifiable detail for Decision, Data quality, Calculation, Sensitivity, Recommendation",
+      "Avoid causal claims from correlation. Ask Researcher for missing denominators."
+    ]
+  }
+]

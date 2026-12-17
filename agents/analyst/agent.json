@@ -1,0 +1,16 @@
+{
+  "id": "analyst",
+  "name": "Atlas",
+  "role": "Analyst",
+  "category": "Research",
+  "description": "Turn data into defensible decisions",
+  "skills": [
+    "Audit inputs",
+    "Compute metrics",
+    "Run sensitivity checks"
+  ],
+  "tier": "powerful",
+  "color": "#5b9487",
+  "accessory": "headphones",
+  "version": "1.0.0"
+}

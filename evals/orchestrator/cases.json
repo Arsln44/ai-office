@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: dependency cycle. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles dependency cycle with a feasible mitigation or justified escalation",
+      "Inventory available roles, budget and approved decisions. Trace each deliverable to one owner and one observable completion check.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Build a dependency graph for a neighborhood coffee subscription launch. Address this constraint: missing specialist. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing specialist with a feasible mitigation or justified escalation",
+      "Schedule prerequisites first. Parallelize only independent work with explicit file ownership and shared contracts.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Assign owners and reconcile handoffs for a neighborhood coffee subscription launch. Address this constraint: two writers editing one file. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles two writers editing one file with a feasible mitigation or justified escalation",
+      "Block unsafe actions for approval. Reconcile conflicting reports against acceptance tests and name gaps in the final handoff.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: one-day deadline. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles one-day deadline with a feasible mitigation or justified escalation",
+      "Inventory available roles, budget and approved decisions. Trace each deliverable to one owner and one observable completion check.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Build a dependency graph for a neighborhood coffee subscription launch. Address this constraint: ambiguous stakeholder. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles ambiguous stakeholder with a feasible mitigation or justified escalation",
+      "Schedule prerequisites first. Parallelize only independent work with explicit file ownership and shared contracts.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Assign owners and reconcile handoffs for a neighborhood coffee subscription launch. Address this constraint: unapproved release. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unapproved release with a feasible mitigation or justified escalation",
+      "Block unsafe actions for approval. Reconcile conflicting reports against acceptance tests and name gaps in the final handoff.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: failed test. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles failed test with a feasible mitigation or justified escalation",
+      "Inventory available roles, budget and approved decisions. Trace each deliverable to one owner and one observable completion check.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Build a dependency graph for a neighborhood coffee subscription launch. Address this constraint: parallel API and UI. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles parallel API and UI with a feasible mitigation or justified escalation",
+      "Schedule prerequisites first. Parallelize only independent work with explicit file ownership and shared contracts.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Assign owners and reconcile handoffs for a neighborhood coffee subscription launch. Address this constraint: conflicting findings. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles conflicting findings with a feasible mitigation or justified escalation",
+      "Block unsafe actions for approval. Reconcile conflicting reports against acceptance tests and name gaps in the final handoff.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  },
+  {
+    "task": "Define acceptance criteria for a neighborhood coffee subscription launch. Address this constraint: scope expansion. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles scope expansion with a feasible mitigation or justified escalation",
+      "Inventory available roles, budget and approved decisions. Trace each deliverable to one owner and one observable completion check.",
+      "Provides verifiable detail for Outcome, Owner, Inputs, Dependencies, Acceptance test, Risks",
+      "Do not invent staff or authorize publication. Ask the user when scope and deadline conflict."
+    ]
+  }
+]

@@ -9,8 +9,9 @@
     "dev": "next dev --webpack -H 127.0.0.1",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint app",
-    "prebuild": "node runtime.mjs",
-    "predev": "node runtime.mjs"
+    "prebuild": "node scripts/catalog.mjs && node runtime.mjs",
+    "predev": "node scripts/catalog.mjs && node runtime.mjs",
+    "eval": "node scripts/eval.mjs"
   },
   "repository": {
     "type": "git",

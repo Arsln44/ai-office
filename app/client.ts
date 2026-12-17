@@ -1,3 +1,5 @@
+import catalog from "./catalog.json";
+import { instructions } from "./package-context.mjs";
 import type { Format } from "./schema";
 import { set, team, motion, useOffice } from "./store";
 import { chatErrorMessages, type ChatErrorCode } from "./chat-errors";
@@ -202,6 +204,13 @@ async function askOnce(
         "Your role: " +
         a.role +
         ". " +
+        (a.replace
+          ? ""
+          : instructions(
+              catalog.find((p) => p.id === a.packageId),
+              format,
+              prompt,
+            ) + "\n") +
         (a.system.trim() ||
           defaultInstructions.get(a.role.trim().toLowerCase()) ||
           "Help the team complete the requested work and communicate clearly."),

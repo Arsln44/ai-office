@@ -1,0 +1,92 @@
+[
+  {
+    "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: privacy leak. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles privacy leak with a feasible mitigation or justified escalation",
+      "Read the goal, approved brief, artifacts and test evidence independently of the author summary.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Rank risks for a neighborhood coffee subscription launch. Address this constraint: contradictory price. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles contradictory price with a feasible mitigation or justified escalation",
+      "Check for omissions, contradictory claims, privacy risks and broken assumptions. Prioritize observable impact over style.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Request actionable fixes for a neighborhood coffee subscription launch. Address this constraint: missing deliverable. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles missing deliverable with a feasible mitigation or justified escalation",
+      "For each blocker cite a location, expected result, correction and verification step. Pass only when requirements are satisfied.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: incorrect citation. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles incorrect citation with a feasible mitigation or justified escalation",
+      "Read the goal, approved brief, artifacts and test evidence independently of the author summary.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Rank risks for a neighborhood coffee subscription launch. Address this constraint: security regression. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles security regression with a feasible mitigation or justified escalation",
+      "Check for omissions, contradictory claims, privacy risks and broken assumptions. Prioritize observable impact over style.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Request actionable fixes for a neighborhood coffee subscription launch. Address this constraint: misleading chart. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles misleading chart with a feasible mitigation or justified escalation",
+      "For each blocker cite a location, expected result, correction and verification step. Pass only when requirements are satisfied.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: failed test. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles failed test with a feasible mitigation or justified escalation",
+      "Read the goal, approved brief, artifacts and test evidence independently of the author summary.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Rank risks for a neighborhood coffee subscription launch. Address this constraint: unapproved promise. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unapproved promise with a feasible mitigation or justified escalation",
+      "Check for omissions, contradictory claims, privacy risks and broken assumptions. Prioritize observable impact over style.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Request actionable fixes for a neighborhood coffee subscription launch. Address this constraint: unmet requirement. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles unmet requirement with a feasible mitigation or justified escalation",
+      "For each blocker cite a location, expected result, correction and verification step. Pass only when requirements are satisfied.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  },
+  {
+    "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: cosmetic-only change. Deliver a concrete work sample and explain how to verify it.",
+    "rubric": [
+      "Explicitly handles cosmetic-only change with a feasible mitigation or justified escalation",
+      "Read the goal, approved brief, artifacts and test evidence independently of the author summary.",
+      "Provides verifiable detail for Verdict, Evidence, Severity, Corrections, Verification",
+      "Do not rewrite unrelated work. Ask Tester for missing execution evidence and Researcher for unsupported statements."
+    ]
+  }
+]

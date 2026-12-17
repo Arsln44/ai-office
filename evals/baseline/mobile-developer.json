@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "4db2534a2791d41185266c1989edbab81bdee5406ce45386968478477479c1f1",
+  "average": 10,
+  "results": [
+    {
+      "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: offline checkout. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Handle lifecycle for a neighborhood coffee subscription launch. Address this constraint: denied location. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Prototype navigation for a neighborhood coffee subscription launch. Address this constraint: background resume. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: keyboard overlap. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Handle lifecycle for a neighborhood coffee subscription launch. Address this constraint: back gesture. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Prototype navigation for a neighborhood coffee subscription launch. Address this constraint: small screen. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: deep link. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Handle lifecycle for a neighborhood coffee subscription launch. Address this constraint: duplicate tap. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Prototype navigation for a neighborhood coffee subscription launch. Address this constraint: screen rotation. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Implement touch flows for a neighborhood coffee subscription launch. Address this constraint: expired token. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "mock": true,
+  "model": "fixture",
+  "judge": "structural",
+  "version": "1.0.0",
+  "hash": "dc85e64c99f223b04a27e3f507633b6fa2e30d17aa27e2755e0deac909c6b2af",
+  "average": 10,
+  "results": [
+    {
+      "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: privacy leak. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Rank risks for a neighborhood coffee subscription launch. Address this constraint: contradictory price. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Request actionable fixes for a neighborhood coffee subscription launch. Address this constraint: missing deliverable. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: incorrect citation. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Rank risks for a neighborhood coffee subscription launch. Address this constraint: security regression. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Request actionable fixes for a neighborhood coffee subscription launch. Address this constraint: misleading chart. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: failed test. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Rank risks for a neighborhood coffee subscription launch. Address this constraint: unapproved promise. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Request actionable fixes for a neighborhood coffee subscription launch. Address this constraint: unmet requirement. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    },
+    {
+      "task": "Check correctness for a neighborhood coffee subscription launch. Address this constraint: cosmetic-only change. Deliver a concrete work sample and explain how to verify it.",
+      "score": 10,
+      "reason": "Fixture structure only"
+    }
+  ]
+}

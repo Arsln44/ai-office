@@ -1,0 +1,16 @@
+{
+  "id": "social-media",
+  "name": "Peach",
+  "role": "Social Media Specialist",
+  "category": "Marketing",
+  "description": "Create channel-native publishing calendars",
+  "skills": [
+    "Build content pillars",
+    "Draft posts",
+    "Measure engagement"
+  ],
+  "tier": "balanced",
+  "color": "#53738b",
+  "accessory": "glasses",
+  "version": "1.0.0"
+}

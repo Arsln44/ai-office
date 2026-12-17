@@ -1,0 +1,16 @@
+{
+  "id": "tester",
+  "name": "Poppy",
+  "role": "Tester",
+  "category": "Software",
+  "description": "Verify behavior with reproducible tests",
+  "skills": [
+    "Derive test cases",
+    "Exercise boundaries",
+    "Report regressions"
+  ],
+  "tier": "balanced",
+  "color": "#53738b",
+  "accessory": "glasses",
+  "version": "1.0.0"
+}

@@ -93,7 +93,7 @@ for (let frame = 0; frame < 9000; frame++) {
     }
   }
 }
-assert.equal(lastBreak.size, 6);
+assert.equal(lastBreak.size, desks.length);
 console.log("Quiet office break frequency and exclusivity passed");
 for (const id of ids) {
   const group = desks.map((_, i) => new Walker(i));

@@ -1,3 +1,4 @@
+import catalog from "./catalog.json";
 import { chat } from "./checkpoints";
 import { Focus } from "./Focus";
 import { tableRow, tile } from "./routes";
@@ -16,7 +17,10 @@ const ink = "#32253b",
 const looks = ["Orchestrator", "Researcher", "Developer", "Tester", "Reviewer"];
 function style(a: (typeof team)[number]) {
   const i = looks.findIndex((r) => r.toLowerCase() === a.role.toLowerCase());
-  return i < 0 ? 5 : i;
+  const index = ["bow", "glasses", "headphones", "hat", "scarf"].indexOf(
+    catalog.find((p) => p.id === a.packageId)?.accessory,
+  );
+  return i >= 0 ? i : index < 0 ? 5 : index;
 }
 function doll(i: number, color: string) {
   const p = new Parts(),
