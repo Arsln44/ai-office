@@ -2,6 +2,7 @@ import { Volume2, VolumeX } from "lucide-react";
 import { useState, useEffect } from "react";
 import { get, set } from "idb-keyval";
 import { useRun } from "./engine";
+import { strings } from "./strings";
 let audio: AudioContext | undefined;
 function tone(hz: number) {
   if (!audio) return;
@@ -26,7 +27,7 @@ export function Sound() {
   );
   return (
     <button
-      aria-label="Toggle sounds"
+      aria-label={strings.office.sounds}
       aria-pressed={enabled}
       onClick={() => {
         if (!enabled) {
@@ -52,9 +53,9 @@ export function History() {
     update(next);
   }
   return (
-    <details>
-      <summary>Local history · {list.length}</summary>
-      <p>Saved reports and outputs are unencrypted on this device.</p>
+    <details className="panel-card">
+      <summary>{strings.history.title(list.length)}</summary>
+      <p>{strings.history.description}</p>
       {!running && tasks.length > 0 && (
         <button
           onClick={() =>
@@ -70,7 +71,7 @@ export function History() {
             )
           }
         >
-          Save this run
+          {strings.history.save}
         </button>
       )}
       {list.length ? (
@@ -79,12 +80,12 @@ export function History() {
             <summary>{x.date}</summary>
             <article>{[x.report, ...x.results].join("\n\n")}</article>
             <button onClick={() => save(list.filter((y) => y !== x))}>
-              Delete
+              {strings.history.delete}
             </button>
           </details>
         ))
       ) : (
-        <p>No saved runs yet.</p>
+        <p>{strings.history.empty}</p>
       )}
     </details>
   );

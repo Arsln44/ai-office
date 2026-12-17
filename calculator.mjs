@@ -19,6 +19,7 @@ try {
     'def calculate(a, op, b):\n    if op == "+": return a + b\n    if op == "-": return a - b\n    if op == "*": return a * b\n    if op == "/": return a / b\n    raise ValueError(op)\n';
   const tests =
     'from calculator import calculate\nfor op, expected in [("+", 8), ("-", 4), ("*", 12), ("/", 3)]:\n    assert calculate(6, op, 2) == expected, op\nprint("4 operations passed")\n';
+  await page.route("**/api/ollama", (route) => route.fulfill({ status: 204 }));
   await page.route("**/api/chat", (route) => {
     const { prompt, role } = route.request().postDataJSON();
     let text = "";
@@ -72,10 +73,13 @@ try {
         .forEach((el) => window.signals.add(el.getAttribute("aria-label"))),
     ).observe(document.body, { subtree: true, childList: true });
   });
-  await page.getByText("Workflow settings").click();
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Is Ollama running?" }).click();
+  await page.getByText("Connection test passed.", { exact: true }).waitFor();
+  await page.getByText("Run settings", { exact: true }).click();
   await page.getByLabel(/Run JS/).check();
-  await page.fill("form input", goal);
-  await page.click("form button");
+  await page.getByRole("textbox", { name: "Goal", exact: true }).fill(goal);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await page
     .getByText(/Calculator verified|Review limit reached/)
     .first()
@@ -89,6 +93,7 @@ try {
   assert(signals.includes("Running tests"));
   assert(signals.some((label) => label.startsWith("Saved ")));
   await page.reload();
+  await page.getByRole("tab", { name: "Files" }).click();
   await page.getByRole("button", { name: "Project files" }).click();
   await page
     .getByRole("button", { name: "calculator.py", exact: true })

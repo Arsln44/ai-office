@@ -1,65 +1,30 @@
-import { get, set as save } from "idb-keyval";
-import { set, team, motion } from "./store";
+import { set, team, motion, useOffice } from "./store";
 import { chatErrorMessages, type ChatErrorCode } from "./chat-errors";
+import { providerKey } from "./credentials";
+import type { ModelProvider } from "./models";
+import { strings } from "./strings";
 export type Agent = (typeof team)[number];
-let key: CryptoKey | undefined, salt: Uint8Array<ArrayBuffer>;
-let keys: Record<string, string> = {};
-const enc = new TextEncoder();
-export const index = (a: Agent) => a.uid + "-" + a.provider;
-export function has(a: Agent) {
-  return !!keys[index(a)];
-}
-export function lock() {
-  key = undefined;
-  keys = {};
-  set({ unlocked: false });
-}
-export async function unlock(password: string) {
-  const vault = await get("vault");
-  salt = vault?.salt ?? crypto.getRandomValues(new Uint8Array(16));
-  const raw = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
-  const derived = await crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
-    raw,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"],
-  );
-  keys = vault
-    ? JSON.parse(
-        new TextDecoder().decode(
-          await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv: vault.iv },
-            derived,
-            vault.data,
-          ),
-        ),
-      )
-    : {};
-  key = derived;
-  await persist(keys);
-  set({ unlocked: true });
-}
-async function persist(next: typeof keys) {
-  if (!key) throw Error("Unlock first");
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    key,
-    enc.encode(JSON.stringify(next)),
-  );
-  await save("vault", { iv, data, salt });
-  if (key) keys = next;
-}
-export async function change(a: Agent, value: string) {
-  await persist({ ...keys, [index(a)]: value });
-}
+
+const defaultInstructions = new Map([
+  [
+    "orchestrator",
+    "Coordinate the team and break goals into clear, actionable tasks.",
+  ],
+  ["pm", "Coordinate the team and break goals into clear, actionable tasks."],
+  [
+    "researcher",
+    "Find relevant information and distinguish evidence from assumptions.",
+  ],
+  [
+    "developer",
+    "Implement the requested changes and explain important decisions.",
+  ],
+  [
+    "tester",
+    "Verify behavior against the task and report reproducible failures.",
+  ],
+  ["reviewer", "Check correctness and identify actionable issues."],
+]);
 
 export class ChatError extends Error {
   readonly code: ChatErrorCode;
@@ -88,7 +53,7 @@ async function backoff(ms: number, signal?: AbortSignal) {
   });
 }
 
-export async function ask(
+export function ask(
   a: Agent,
   prompt: string,
   update: (s: string) => void,
@@ -96,7 +61,57 @@ export async function ask(
   usage?: (i: number, o: number) => void,
   log?: (line: string) => void,
 ) {
-  set((s) => ({ chatErrors: { ...s.chatErrors, [a.uid]: undefined } }));
+  return requestChat(a, prompt, update, signal, usage, log, true);
+}
+
+export function testProvider(
+  provider: ModelProvider,
+  model: string,
+  log: (line: string) => void,
+  signal: AbortSignal,
+) {
+  return requestChat(
+    {
+      ...team[0],
+      provider,
+      model,
+      name: provider,
+      role: strings.team.assistant,
+    },
+    "Reply OK",
+    () => {},
+    signal,
+    undefined,
+    log,
+    false,
+  );
+}
+
+export async function testOllama(signal: AbortSignal) {
+  const response = await fetch("/api/ollama", { signal }).catch(() => {
+    signal.throwIfAborted();
+    throw new ChatError("unknown");
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new ChatError(body?.error);
+  }
+}
+
+async function requestChat(
+  a: Agent,
+  prompt: string,
+  update: (s: string) => void,
+  signal: AbortSignal | undefined,
+  usage: ((i: number, o: number) => void) | undefined,
+  log: ((line: string) => void) | undefined,
+  trackAgent: boolean,
+) {
+  if (trackAgent)
+    set((s) => ({ chatErrors: { ...s.chatErrors, [a.uid]: undefined } }));
+  const status = (state: string) => {
+    if (trackAgent) motion(a.id, state);
+  };
   const retryDelays = [2, 4, 8];
   for (let retry = 0; ; retry++) {
     signal?.throwIfAborted();
@@ -111,6 +126,7 @@ export async function ask(
         },
         signal,
         usage,
+        status,
       );
     } catch (error) {
       signal?.throwIfAborted();
@@ -119,18 +135,19 @@ export async function ask(
       if (error.code !== "rate_limit" || seconds === undefined) {
         const { provider, model } = a;
         const message = error.message;
-        set((s) => ({
-          chatErrors: {
-            ...s.chatErrors,
-            [a.uid]: { provider, model, message },
-          },
-        }));
+        if (trackAgent)
+          set((s) => ({
+            chatErrors: {
+              ...s.chatErrors,
+              [a.uid]: { provider, model, message },
+            },
+          }));
         log?.(`${a.name} · ${message}`);
         throw error;
       }
       if (hasText) update("");
-      motion(a.id, "Thinking");
-      log?.(`${a.name} · rate limited, retrying in ${seconds} s`);
+      status("Thinking");
+      log?.(`${a.name} · ${strings.connections.retry(seconds)}`);
       await backoff(seconds * 1000, signal);
     }
   }
@@ -140,28 +157,38 @@ async function askOnce(
   a: Agent,
   prompt: string,
   update: (s: string) => void,
-  signal?: AbortSignal,
-  usage?: (i: number, o: number) => void,
+  signal: AbortSignal | undefined,
+  usage: ((i: number, o: number) => void) | undefined,
+  status: (state: string) => void,
 ) {
-  if (!has(a) && a.provider !== "Ollama")
+  const key = providerKey(a.provider);
+  if (!key && a.provider !== "Ollama")
     throw new ChatError(
       "invalid_key",
-      "Unlock the key vault and save an API key for this agent.",
+      useOffice.getState().unlocked
+        ? strings.connections.notConfigured
+        : strings.connections.unlockDescription,
     );
   function unavailable(): never {
     signal?.throwIfAborted();
     throw new ChatError("unknown");
   }
-  motion(a.id, "Thinking");
+  status("Thinking");
   const r = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     signal,
     body: JSON.stringify({
       ...a,
-      key: keys[index(a)] || "",
+      key: key || "",
       prompt,
-      system: "Your role: " + a.role + ". " + a.system,
+      system:
+        "Your role: " +
+        a.role +
+        ". " +
+        (a.system.trim() ||
+          defaultInstructions.get(a.role.trim().toLowerCase()) ||
+          "Help the team complete the requested work and communicate clearly."),
     }),
   }).catch(unavailable);
   if (!r.ok) {
@@ -195,7 +222,7 @@ async function askOnce(
         }
         if (event?.error) throw new ChatError(event.error);
         if (event?.text) {
-          motion(a.id, "Typing");
+          status("Typing");
           text += event.text;
           update(text);
         }
@@ -210,6 +237,6 @@ async function askOnce(
     reader.releaseLock();
   }
   if (!text || !done) throw new ChatError("unknown");
-  motion(a.id, "Success");
+  status("Success");
   return text;
 }

@@ -1,68 +1,279 @@
 "use client";
-import { Sound, History } from "./Extras";
-import { useEffect, useRef } from "react";
-import { Activity, Board, Goal } from "./Board";
-import { useRun } from "./engine";
-import { Settings } from "./Settings";
+
 import dynamic from "next/dynamic";
-import { Boxes, UsersRound, House } from "lucide-react";
-import { useOffice, set, demo } from "./store";
+import {
+  Boxes,
+  ChartNoAxesColumn,
+  FolderOpen,
+  House,
+  Settings2,
+  UsersRound,
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Board, Goal } from "./Board";
+import { PasswordDialog } from "./Connections";
+import { loadCredentialStatus } from "./credentials";
+import { start, useRun } from "./engine";
+import { Sound } from "./Extras";
+import { modelProviders, type ModelProvider } from "./models";
+import { Settings } from "./Settings";
+import { set, useOffice } from "./store";
+import { strings } from "./strings";
+import { loadTeam, Team } from "./Team";
+
 const Files = dynamic(() => import("./Files"), { ssr: false });
 const Office = dynamic(() => import("./Office"), { ssr: false });
+const tabs = [
+  { id: "run", icon: ChartNoAxesColumn },
+  { id: "team", icon: UsersRound },
+  { id: "files", icon: FolderOpen },
+  { id: "settings", icon: Settings2 },
+] as const;
+type Tab = (typeof tabs)[number]["id"];
+
+function connectedProviders(state: ReturnType<typeof useOffice.getState>) {
+  return modelProviders.filter((provider) =>
+    provider === "Ollama"
+      ? state.ollamaConnected
+      : state.savedProviders.includes(provider),
+  );
+}
+
+function remember(key: string) {
+  try {
+    localStorage.setItem(key, "true");
+  } catch {
+    // The checklist can still be used during this session.
+  }
+}
+
 export default function Home() {
-  const running = useRun((s) => s.running);
-  const { team, selected, states } = useOffice();
+  const [tab, setTab] = useState<Tab>("run");
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [goal, setGoal] = useState("");
+  const [runGoal, setRunGoal] = useState("");
+  const [status, setStatus] = useState("");
+  const [passwordOpen, showPassword] = useState(false);
+  const pendingUnlock = useRef<{
+    promise: Promise<boolean>;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
+  const office = useOffice();
+  const connected = connectedProviders(office);
   const panel = useRef<HTMLElement>(null);
+  const goalInput = useRef<HTMLInputElement>(null);
+
+  const visit = useCallback((next: Tab) => {
+    setTab(next);
+    if (next === "team") {
+      setReviewed(true);
+      remember("checked-team");
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function initialize() {
+      try {
+        await Promise.all([loadTeam(), loadCredentialStatus()]);
+        if (!active) return;
+        set({
+          winter: localStorage.getItem("winter") !== "false",
+          ollamaConnected: localStorage.getItem("ollama-connected") === "true",
+        });
+        setReviewed(
+          (prev) => prev || localStorage.getItem("checked-team") === "true",
+        );
+        setStarted(localStorage.getItem("started-run") === "true");
+        setReady(true);
+      } catch {
+        if (active) setLoadError(true);
+      }
+    }
+    void initialize();
+    const unsubscribeOffice = useOffice.subscribe((state, previous) => {
+      if (state.selected >= 0 && state.selected !== previous.selected)
+        visit("team");
+    });
+    const unsubscribeRun = useRun.subscribe((state, previous) => {
+      if (state.running && !previous.running) visit("run");
+    });
+    return () => {
+      active = false;
+      unsubscribeOffice();
+      unsubscribeRun();
+    };
+  }, [visit]);
+
   useEffect(() => {
     panel.current?.scrollTo(0, 0);
-  }, [selected, running]);
+  }, [tab, office.selected]);
+
+  function requestUnlock() {
+    if (useOffice.getState().unlocked) return Promise.resolve(true);
+    if (pendingUnlock.current) return pendingUnlock.current.promise;
+    const { promise, resolve } = Promise.withResolvers<boolean>();
+    pendingUnlock.current = { promise, resolve };
+    showPassword(true);
+    return promise;
+  }
+
+  function focusGoal() {
+    visit("run");
+    const input = goalInput.current;
+    if (input?.disabled) visit("settings");
+    else input?.focus();
+  }
+
+  async function submit() {
+    setStatus("");
+    const initial = useOffice.getState();
+    const providers = [...new Set(initial.team.map((agent) => agent.provider))];
+    if (
+      !initial.unlocked &&
+      providers.some(
+        (provider) =>
+          provider !== "Ollama" &&
+          (initial.legacyKeysLocked ||
+            initial.savedProviders.some((saved) => saved === provider)),
+      ) &&
+      !(await requestUnlock())
+    )
+      return;
+    const available = connectedProviders(useOffice.getState());
+    const missing = providers.filter(
+      (provider) => !available.includes(provider as ModelProvider),
+    );
+    if (missing.length) {
+      setStatus(strings.run.missing(missing.join(", ")));
+      visit("run");
+      return;
+    }
+    const text = goal.trim();
+    if (!text || useRun.getState().running) return;
+    setRunGoal(text);
+    setStarted(true);
+    remember("started-run");
+    void start(text);
+  }
+
+  const app = strings.app;
+  const hasConnection = connected.length > 0;
+  const canTryRun = hasConnection || office.legacyKeysLocked;
+  const openConnections = () => visit("settings");
   return (
     <>
       <header>
         <i>
           <Boxes />
         </i>{" "}
-        AI Office{" "}
+        {app.name}{" "}
         <small>
-          <House size={16} /> Main workspace
+          <House size={16} /> {app.workspace}
         </small>
         <Sound />
       </header>
       <main>
         <section>
           <Office />
-          <Goal />
+          <Goal
+            goal={goal}
+            write={setGoal}
+            submit={() => void submit()}
+            connect={openConnections}
+            ready={ready}
+            connected={canTryRun}
+            input={goalInput}
+          />
         </section>
-        <aside ref={panel}>
-          <Files />
-          {selected === -1 || running ? <Board /> : <Activity />}
-          <fieldset disabled={running}>
-            <Settings />
-            <button onClick={demo}>
-              {useOffice.getState().demo ? "Stop demo" : "▷ Animation demo"}
-            </button>
-            <h2>
-              <UsersRound /> Team <small>{team.length}</small>
-            </h2>
-            {team.map((a) => (
+        <aside ref={panel} className="sidebar">
+          <div className="sidebar-tabs" role="tablist" aria-label={app.sidebar}>
+            {tabs.map(({ id, icon: Icon }, index) => (
               <button
-                key={a.id}
-                className={selected === a.id ? "active" : ""}
-                aria-pressed={selected === a.id}
-                onClick={() => set({ selected: selected === a.id ? -1 : a.id })}
+                key={id}
+                role="tab"
+                id={`tab-${id}`}
+                aria-selected={tab === id}
+                aria-controls={`panel-${id}`}
+                tabIndex={tab === id ? 0 : -1}
+                onClick={() => visit(id)}
+                onKeyDown={(e) => {
+                  const positions: Record<string, number> = {
+                    ArrowRight: (index + 1) % tabs.length,
+                    ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                    Home: 0,
+                    End: tabs.length - 1,
+                  };
+                  const position = positions[e.key];
+                  if (typeof position !== "number") return;
+                  e.preventDefault();
+                  const next = tabs[position].id;
+                  visit(next);
+                  document.getElementById(`tab-${next}`)?.focus();
+                }}
               >
-                <b style={{ background: a.color }}>• ᴗ •</b>
-                <div>
-                  {a.name}
-                  <p>{a.role}</p>
-                </div>
-                <small>{states[a.id]?.split(":")[0] || "Idle"}</small>
+                <Icon size={17} aria-hidden="true" /> {app.tabs[id]}
               </button>
             ))}
-          </fieldset>
-          <History />
+          </div>
+          {loadError && <p role="alert">{strings.connections.loadError}</p>}
+          {!!office.credentialConflicts.length && (
+            <div className="panel-card migration-notice" role="status">
+              <p>
+                {strings.connections.migrated(
+                  office.credentialConflicts.join(", "),
+                )}
+              </p>
+              <button onClick={() => set({ credentialConflicts: [] })}>
+                {strings.common.dismiss}
+              </button>
+            </div>
+          )}
+          {tabs.map(({ id }) => (
+            <div
+              key={id}
+              className="sidebar-panel"
+              role="tabpanel"
+              id={`panel-${id}`}
+              aria-labelledby={`tab-${id}`}
+              hidden={tab !== id}
+            >
+              {id === "run" && (
+                <Board
+                  goal={runGoal}
+                  status={status}
+                  steps={[hasConnection, reviewed, started]}
+                  actions={[openConnections, () => visit("team"), focusGoal]}
+                />
+              )}
+              {id === "team" && (
+                <Team
+                  ready={ready}
+                  connected={connected}
+                  openConnections={openConnections}
+                  requestUnlock={requestUnlock}
+                />
+              )}
+              {id === "files" && <Files />}
+              {id === "settings" && (
+                <Settings requestUnlock={requestUnlock} ready={ready} />
+              )}
+            </div>
+          ))}
         </aside>
       </main>
+      {passwordOpen && (
+        <PasswordDialog
+          finish={(ok) => {
+            pendingUnlock.current?.resolve(ok);
+            pendingUnlock.current = null;
+            showPassword(false);
+          }}
+        />
+      )}
     </>
   );
 }

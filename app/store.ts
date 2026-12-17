@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { DEFAULT_OLLAMA_MODEL } from "./models";
+import type { CloudProvider } from "./credentials";
 export const team = ["Luna", "Milo", "Mochi", "Poppy", "Coco"].map(
   (name, id) => ({
     name,
@@ -24,6 +25,11 @@ export const useOffice = create(() => ({
   demo: false,
   winter: true,
   unlocked: false,
+  passwordExists: false,
+  legacyKeysLocked: false,
+  savedProviders: [] as CloudProvider[],
+  credentialConflicts: [] as CloudProvider[],
+  ollamaConnected: false,
 }));
 export const set = useOffice.setState;
 export function motion(id: number, state: string) {
