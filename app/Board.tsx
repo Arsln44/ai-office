@@ -1,3 +1,4 @@
+import { useSandbox } from "./sandbox";
 import { useState } from "react";
 import { useOffice } from "./store";
 import { start, stop, columns, change, patch, useRun } from "./engine";
@@ -37,12 +38,23 @@ export function Goal() {
   );
 }
 export function Board() {
+  const enabled = useSandbox((s) => s.enabled);
   const { tasks, report, parallel, logs, retries, budget, running } = useRun();
   const team = useOffice((s) => s.team);
   return (
     <>
       <details>
-        <summary>Workflow settings</summary>Parallel agents
+        <summary>Workflow settings</summary>
+        <label>
+          <input
+            type="checkbox"
+            disabled={running}
+            checked={enabled}
+            onChange={(e) => useSandbox.setState({ enabled: e.target.checked })}
+          />{" "}
+          Run JS / Python tests (experimental)
+        </label>
+        <p>Offline workers · 5s per file</p>Parallel agents
         <select
           value={parallel}
           onChange={(e) => patch({ parallel: +e.target.value })}

@@ -8,7 +8,9 @@
     "build": "next build --webpack",
     "dev": "next dev --webpack -H 127.0.0.1",
     "start": "next start -H 127.0.0.1",
-    "lint": "eslint app"
+    "lint": "eslint app",
+    "prebuild": "node runtime.mjs",
+    "predev": "node runtime.mjs"
   },
   "repository": {
     "type": "git",
@@ -42,6 +44,7 @@
     "next": "^16.5.3",
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",
+    "pyodide": "^0.27.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",

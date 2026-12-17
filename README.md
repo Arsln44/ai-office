@@ -39,8 +39,26 @@ Open http://localhost:3000. Drag to pan, scroll to zoom and select a teammate to
 - For OpenAI, Anthropic, Gemini or OpenRouter, open **Key vault**, choose a strong password, then select each agent, provider and a compatible model ID. Replace the default Ollama model name. Enter a key and save. Test and Send also save the current settings and can incur charges. Web search is optional and model dependent.
 - Use **Add agent** or select an existing character to move to a free desk. Six desks maximum. Role names are editable. Keep Orchestrator, Tester and Reviewer for the standard workflow. The first teammate substitutes for a missing PM. The PM reviews if no other judge is available.
 - Give the team a goal. Plans contain up to 30 tasks with earlier zero-based dependencies. Parallel batches wait for all members. Pause blocks new steps after current requests. Reassign waiting tasks using their dropdown. Stop aborts requests. Closing the tab ends the run.
-- Tester and Reviewer inspect text and request revisions. Generated code is never executed. Treat model outputs and web content as untrusted. Inspect results before use.
+- Tester and Reviewer inspect the latest files and can request revisions. Execution is off by default. Treat model outputs and web content as untrusted. Inspect results before use.
 - Usage includes reviews. Totals include planning and summary. Static estimates in app/engine.ts cover a few model IDs, exclude tool fees and discounts, and may be stale. Local inference is counted as zero USD. A nonzero budget stops on unknown pricing or when reported usage meets the limit. In-flight requests can exceed it.
+
+## Project files
+
+Each run has a separate local IndexedDB workspace. Open **Project files** to switch runs, browse folders, inspect a version with its author and timestamp, compare it to its predecessor or download the latest tree as a ZIP. Projects and revisions are plaintext and persist until browser storage is cleared. Relevant files can be sent to the providers selected for this run. Never put credentials in them.
+
+Task agents can append a fenced block to a normal answer. Use relative paths and full text replacements, up to 60 files per block and 250,000 characters per file.
+
+```files
+[{"path":"src/example.py","content":"print(42)"}]
+```
+
+File context prioritizes task dependencies and matching names and terms, with a target of 24,000 characters. Check truncation and omissions when reviewing large projects.
+
+### Experimental testing
+
+Enable **Workflow settings → Run JS / Python tests** before starting a trusted run with a Tester. Each entry runs in an isolated Worker in a sandboxed frame. The parent loads the Pyodide runtime from local app assets prepared by npm run dev or npm run build. Worker network access is blocked by CSP. Each entry has a 30-second startup limit after asset loading and five seconds to execute. Stdout and errors appear in Activity and go back to the Tester. A failed entry requires revision even if the judge replies PASS.
+
+Use standalone Python scripts with assertions or JavaScript scripts with relative CommonJS imports. Name tests like test_calculator.py or calculator.test.js. Up to three entries per language run per check. Without test files the runner tries scripts authored for the task. No external packages, Node APIs, ESM loader or automatic pytest discovery. A clean exit alone cannot establish correctness. This experimental runner has no hard memory quota. Keep it disabled for untrusted projects.
 
 ## Privacy
 
@@ -55,3 +73,5 @@ npm start
 ```
 
 In another terminal run `npx playwright install chromium` then `npm test`. The movement test covers six simultaneous walkers, reserved cells and routes to break areas. The browser smoke test checks theme persistence, the vault lock and adding a teammate. It mocks the chat endpoint and checks revisions, reviews, usage and final reporting. It does not require API credentials.
+
+Run `node calculator.mjs` against the running app to verify a mocked calculator project with real Python execution, an intentional failure, revision, reload and ZIP inspection.
