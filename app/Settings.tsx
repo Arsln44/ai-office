@@ -1,3 +1,4 @@
+import { Alerts } from "./Alerts";
 import { themes, look, changeTheme } from "./look";
 import { Play, Square } from "lucide-react";
 import { RunSettings } from "./Board";
@@ -48,6 +49,7 @@ export function Settings({
           />{" "}
           {strings.office.winter}
         </label>
+        <Alerts />
         <button disabled={running} onClick={demo}>
           {playing ? <Square size={16} /> : <Play size={16} />}
           {playing ? strings.office.stopDemo : strings.office.demo}

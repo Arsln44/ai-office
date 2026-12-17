@@ -7,6 +7,7 @@ const browser = await chromium.launch({
 });
 try {
   const p = await browser.newPage({
+    hasTouch: stage === 6,
     viewport:
       stage === 6 ? { width: 390, height: 844 } : { width: 1400, height: 950 },
   });
@@ -65,6 +66,62 @@ try {
       calls++;
       return route.abort();
     });
+  if (stage === 6) {
+    await p.context().grantPermissions(["notifications"]);
+    await p.addInitScript(() => {
+      if (window !== window.top) return;
+      localStorage.setItem("ollama-connected", "true");
+      window.sent = [];
+      const show = ServiceWorkerRegistration.prototype.showNotification;
+      ServiceWorkerRegistration.prototype.showNotification = async function (
+        ...args
+      ) {
+        await show.apply(this, args);
+        window.sent.push(args[0]);
+      };
+    });
+    await p.route("**/api/chat", (r) => {
+      const { format, prompt } = r.request().postDataJSON();
+      const reply = {
+        speaker: { role: "Researcher" },
+        questions: {
+          questions: [
+            {
+              id: "1",
+              text: "Hangi kanalda paylaşım yapalım?",
+              type: "single",
+              options: ["Instagram", "LinkedIn"],
+              allowDecision: true,
+            },
+          ],
+        },
+        message: {
+          message: prompt.startsWith("Summarize")
+            ? "Plan hazır. Takvim dosyalarda."
+            : "Instagram için bir haftalık içerik planı.",
+        },
+        plan: {
+          tasks: [
+            {
+              stage: "İçerik",
+              task: "Takvimi hazırla",
+              role: "Researcher",
+              deps: [],
+            },
+          ],
+        },
+        files: {
+          message: "Takvim hazır",
+          files: [{ path: "takvim.md", content: "Pazartesi · Kahve" }],
+        },
+        review: { verdict: "pass", reasons: [], corrections: [] },
+      }[format];
+      return r.fulfill({
+        body:
+          JSON.stringify({ text: JSON.stringify(reply) }) + '\n{"done":true}\n',
+      });
+    });
+  }
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.locator("canvas").first().waitFor();
   if (stage === 1) {
@@ -192,6 +249,64 @@ try {
       await p.getByLabel("Beanie", { exact: true }).inputValue(),
       "on",
     );
+  }
+  if (stage === 6) {
+    const tabs = p.getByRole("tablist");
+    const check = async () =>
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth + 1,
+        ),
+      );
+    for (const width of [320, 768, 390]) {
+      await p.setViewportSize({ width, height: 844 });
+      await check();
+      if (width <= 760) assert((await tabs.boundingBox()).y > 740);
+    }
+    await shot("mobile");
+    await click("Settings", "tab");
+    await p.getByText("Office settings", { exact: true }).click();
+    await click("Enable notifications");
+    await click("Run", "tab");
+    await p
+      .getByLabel("Goal", { exact: true })
+      .fill("Bir kahve dükkanı için içerik takvimi");
+    await click("Start");
+    await p
+      .getByText("Hangi kanalda paylaşım yapalım?", { exact: true })
+      .first()
+      .waitFor();
+    await p.waitForFunction(() =>
+      window.sent.includes("Milo needs your reply"),
+    );
+    assert((await p.locator(".talk").boundingBox()).height >= 840);
+    await check();
+    await shot("mobile-chat");
+    await click("Instagram");
+    await click("Approve");
+    await p.getByRole("button", { name: "Approve and start" }).waitFor();
+    await shot("mobile-plan");
+    await click("Approve and start");
+    await p
+      .getByRole("dialog")
+      .getByText("Plan hazır. Takvim dosyalarda.")
+      .waitFor();
+    await p.waitForFunction(() =>
+      window.sent.includes("Your delivery is ready"),
+    );
+    await click("Done");
+    await p
+      .locator(".run-report article")
+      .filter({ hasText: "Plan hazır" })
+      .waitFor();
+    await check();
+    await click("Files", "tab");
+    await click("Project files");
+    await p.getByRole("button", { name: "takvim.md" }).click();
+    await p.locator("dialog pre").filter({ hasText: "Pazartesi" }).waitFor();
+    await click("Close files");
+    await click("Settings", "tab");
+    await click("Disable notifications");
   }
   assert.deepEqual(errors, []);
   console.log("Product stage passed", stage);

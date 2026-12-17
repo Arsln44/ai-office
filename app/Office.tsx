@@ -6,7 +6,7 @@ import { view } from "./planViewState";
 import { DeskSignals } from "./DeskSignals";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Minus, Plus, Scan } from "lucide-react";
 import { Room } from "./Room";
 import { People } from "./People";
@@ -44,7 +44,19 @@ function Fit() {
   }, [get, size, team]);
   return null;
 }
+const phone = () => window.matchMedia("(max-width: 760px)");
+function subscribe(resize: () => void) {
+  const query = phone();
+  query.addEventListener("change", resize);
+  return () => query.removeEventListener("change", resize);
+}
 export default function Office() {
+  const mobile = useSyncExternalStore(
+    subscribe,
+    () => phone().matches,
+    () => false,
+  );
+
   const theme = look((s) => s.theme);
   const open = view((s) => s.mode === "open");
   const busy = view((s) => s.mode !== "room");
@@ -64,8 +76,8 @@ export default function Office() {
       <Canvas
         frameloop={open ? "never" : "always"}
         orthographic
-        shadows
-        dpr={[1, 1.5]}
+        shadows={!mobile}
+        dpr={mobile ? [0.72, 1] : [1, 1.5]}
         camera={{ position: [0, 21.75, 16], zoom: 55 }}
       >
         <hemisphereLight
@@ -77,8 +89,8 @@ export default function Office() {
         />
         <directionalLight
           position={[-6, 16, 8]}
-          castShadow
-          shadow-mapSize={[1024, 1024]}
+          castShadow={!mobile}
+          shadow-mapSize={mobile ? [256, 256] : [1024, 1024]}
           shadow-camera-left={-18}
           shadow-camera-right={18}
           shadow-camera-top={18}

@@ -12,13 +12,21 @@ Select a character in the scene or in the team list to open the editor. A pulsin
 
 The orthographic camera faces the windows at 50° elevation. Under **Settings → Office settings**, turn off **Winter scenery** to remove the snow and illuminated tree. The browser remembers this preference. Snow uses a small particle buffer per window. Furniture, character details and decorations use instanced geometry. Two six-pane windows look out onto a dark blue night. The lounge, bookshelves and coffee counter sit along the side walls. No asset downloads or external 3D files are needed.
 
-Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. A custom role gets a sixth look. Teammates mostly stay seated. One person at a time can take a short break for coffee or a look outside, typically every three minutes per person. Work interrupts breaks.
+Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. Open **Team → agent → Appearance** to preview clothing, hair and accessories. Select **Save** to keep the changes. Teammates mostly stay seated. One person at a time can take a short break for coffee or a look outside, typically every three minutes per person. Work interrupts breaks.
 
 ![Planning meeting with winter scenery switched off](planning.png)
 
 Planning and final reports bring the team to the long table at the front of the room. During review the author meets the available judges. Short phases can finish on the board before their animations finish playing. The workflow runs independently of rendering. The wall board mirrors task status. Use the sidebar for full details and reassignment.
 
 **Scene code** lives in app/Office.tsx, Room.tsx, Windows.tsx, People.tsx and Shapes.tsx. The movement simulation reserves both ends of each step. Keep furniture footprints and destination coordinates in app/routes.ts synchronized with Room.tsx when changing the layout.
+
+## Themes and phones
+
+Choose **Settings → Office settings → Office theme** to switch between Winter lodge, [Seaside studio](beach.png), [Rainy library](library.png) and [Orbital station](space.png). Winter scenery controls the snow and tree in Winter lodge. The theme and [agent appearance](appearance.png) persist in this browser. All options are available, including those marked for future Pro plans.
+
+On phones the [office and bottom navigation](mobile.png) stay together. Discovery and [plan approval](mobile-plan.png) use a full-screen conversation. Minimize it to return to the Run tab. The mobile renderer lowers its pixel ratio and turns off real-time shadows.
+
+Choose **Settings → Office settings → Enable notifications** to receive question and completion alerts. Browser permission and a secure context (HTTPS or localhost) are required. Keep the app open. On iOS, notification support may require installing the app on the Home Screen. Replay does not send alerts.
 
 ## Start
 
@@ -38,7 +46,7 @@ Open http://localhost:3000. Drag to pan, scroll to zoom and select a teammate to
 - Open **Settings → AI connections**. For local Ollama, start its service (`ollama serve` if needed), run `ollama pull qwen2.5:7b`, and select **Is Ollama running?**. Ollama does not require an API key.
 - For OpenAI, Anthropic, Gemini or OpenRouter, choose **Connect**, enter one key for the provider and set a password the first time. Every agent using that provider shares its key. **Test** checks the connection; **Remove** deletes the saved key. Existing agent keys move into AI connections the first time you unlock them.
 - Under **Team**, use **Apply to the whole team** to give all agents the same AI and model level, or edit each agent separately. Open **Advanced** to choose a specific model, use **Custom…**, edit system instructions, or enable model-dependent web search. Tests and messages save the agent settings and can incur provider charges.
-- Use **Add agent** or select an existing character to move to a free desk. Six desks maximum. Role names are editable. Keep Orchestrator, Tester and Reviewer for the standard workflow. The first teammate substitutes for a missing PM. The PM reviews if no other judge is available.
+- Use **Add agent** or select an existing character to move to a free desk. The office expands from six to fourteen desks. Role names are editable. Keep Orchestrator, Tester and Reviewer for the standard workflow. The first teammate substitutes for a missing PM. The PM reviews if no other judge is available.
 - Give the team a goal. Plans contain up to 30 tasks with earlier zero-based dependencies. Parallel batches wait for all members. Pause blocks new steps after current requests. Reassign waiting tasks using their dropdown. Stop aborts requests. Resume the latest stopped run from the Run tab. The browser saves checkpoints in IndexedDB. If the page closes during a batch, unfinished work may be repeated. Unlock provider keys before resuming.
 - Tester and Reviewer inspect the latest files and can request revisions. Execution is off by default. Treat model outputs and web content as untrusted. Inspect results before use.
 - Usage includes reviews. Totals include planning and summary. Static estimates in app/prices.ts cover selected model IDs, exclude tool fees and discounts, and may be stale. Local inference is counted as zero USD. A nonzero budget stops when known charges reach the limit. Unknown models trigger a warning and their usage is excluded from the spending limit. In-flight requests can exceed it.
@@ -97,3 +105,11 @@ URL=http://localhost:3000 node conversation.mjs
 ```
 
 These use simulated providers. The first checks malformed output, rate limits, interrupted responses, dependency isolation and retry. The second runs two Turkish goals and checks live updates and PNG export. They refresh the documentation screenshots.
+
+
+For the theme and phone checks, run the following against the production server with Playwright Chromium installed. These refresh the screenshots and use mock AI responses for the mobile flow.
+
+```sh
+node product.mjs 5
+node product.mjs 6
+```

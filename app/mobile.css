@@ -1,0 +1,201 @@
+@media (max-width: 760px) {
+  body {
+    overscroll-behavior: none;
+  }
+  body > header {
+    height: 56px;
+    padding: 7px 10px;
+    font-size: 18px;
+    gap: 6px;
+  }
+  body > header i {
+    width: 33px;
+    height: 33px;
+  }
+  body > header small {
+    display: none;
+  }
+  body > header .watch {
+    margin-left: auto;
+    font-size: 13px;
+    padding: 9px;
+  }
+  body > header button:last-child {
+    margin-left: 0;
+  }
+  body > main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: min(39dvh, 390px) minmax(0, 1fr);
+    height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom));
+  }
+  body main section {
+    height: auto;
+    padding-bottom: 62px;
+  }
+  body main section > div:has(> div > canvas) {
+    max-height: 100%;
+  }
+  body .sidebar {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-bottom: 18px;
+    padding-inline: 13px;
+  }
+  body .sidebar-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 6;
+    box-shadow: 0 -3px 16px #37295216;
+    padding: 6px 9px calc(6px + env(safe-area-inset-bottom));
+  }
+  body .sidebar-tabs button {
+    height: 56px;
+    gap: 3px;
+  }
+  body .goal-form {
+    padding: 5px;
+    width: 96%;
+    right: 2%;
+    bottom: 6px;
+    border-radius: 16px;
+  }
+  body .goal-form button {
+    min-height: 44px;
+    padding: 9px 12px;
+    white-space: nowrap;
+    font-size: 14px;
+    gap: 5px;
+  }
+  body nav {
+    top: 5px;
+    left: 6px;
+    background: #fff9;
+  }
+  body nav button {
+    padding: 6px;
+  }
+  body nav svg {
+    width: 16px;
+    height: 16px;
+  }
+  body .live-open {
+    left: auto;
+    right: 6px;
+    top: 5px;
+    padding: 6px;
+    font-size: 12px;
+  }
+  body .little {
+    transform: scale(0.58);
+  }
+  body .shade:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    padding: 0;
+  }
+  body .shade .talk {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: calc(22px + env(safe-area-inset-top)) 18px
+      calc(20px + env(safe-area-inset-bottom));
+    width: 100%;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    background: #fffaf4;
+  }
+  body .shade .talk > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 24px;
+  }
+  body .talk > div:first-child small {
+    margin: 0 auto;
+    padding: 4px 15px;
+  }
+  body .shade .talk svg {
+    width: min(32vw, 18dvh);
+  }
+  body .talk .lines {
+    padding: 0;
+    flex: 1;
+  }
+  body .talk .lines p {
+    font-size: 18px;
+    line-height: 1.5;
+    max-height: none;
+    box-shadow: 0 5px 18px #5635220a;
+  }
+  body .talk .choices {
+    gap: 10px;
+  }
+  body .talk .choices button {
+    flex: 1 1 40%;
+    min-height: 50px;
+    justify-content: center;
+    text-align: center;
+  }
+  body .talk .choices .primary {
+    flex-basis: 100%;
+  }
+  body .talk .min-talk {
+    top: 14px;
+    right: 12px;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  body input:not([type="checkbox"]),
+  body textarea,
+  body select {
+    font-size: 16px;
+  }
+  body .sidebar-panel button {
+    min-height: 44px;
+  }
+  body .market .filters button {
+    min-height: 40px;
+  }
+  body .playback progress {
+    display: none;
+  }
+  body header .playback {
+    font-size: 12px;
+    gap: 4px;
+    padding: 5px;
+    max-width: 99vw;
+  }
+  body .playback strong {
+    display: none;
+  }
+  body header .playback button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  body .case-tools strong {
+    font-size: 19px;
+  }
+  body .theatre .bar {
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 510px) and (max-width: 760px) {
+  body > main {
+    grid-template-rows: 120px minmax(0, 1fr);
+  }
+  body .shade .talk > div:first-child {
+    flex-direction: row;
+  }
+  body .shade .talk svg {
+    width: 48px;
+  }
+  body .talk > div:first-child small {
+    margin: 0;
+  }
+}

@@ -1,4 +1,6 @@
 "use client";
+import { useAlerts } from "./Alerts";
+import "./mobile.css";
 import { Preview } from "./Preview";
 import { loadLook } from "./look";
 import { Replays } from "./Replays";
@@ -59,6 +61,7 @@ function remember(key: string) {
 }
 
 export default function Home() {
+  useAlerts();
   const planOpen = view((s) => s.mode === "open");
   const [tab, setTab] = useState<Tab>("run");
   const [ready, setReady] = useState(false);
