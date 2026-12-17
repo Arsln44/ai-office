@@ -1,0 +1,108 @@
+@import "tailwindcss";
+body {
+  font:
+    700 15px "Nunito Variable",
+    sans-serif;
+  color: #302f50;
+}
+header,
+h2,
+button,
+small,
+i,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 12px 24px;
+  font-size: 23px;
+  font-weight: 950;
+  border-bottom: 1px solid #eee;
+}
+i,
+b {
+  display: grid;
+  place-items: center;
+  background: #7258e8;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+}
+b {
+  color: #39304b;
+  font-size: 12px;
+  white-space: pre;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 315px;
+  height: calc(100dvh - 65px);
+}
+section {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(#ced4f0 1px, transparent 1px) 0 0/22px 22px,
+    #eef1ff;
+}
+aside {
+  padding: 22px;
+  overflow: auto;
+}
+h2 {
+  font-size: 19px;
+  font-weight: 900;
+  margin-bottom: 16px;
+}
+button {
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 14px;
+  background: white;
+  text-align: left;
+}
+aside button {
+  width: 100%;
+  margin-bottom: 6px;
+  border: 1px solid #edeef6;
+}
+button:hover,
+.active {
+  background: #f2efff;
+  color: #6146cc;
+}
+small,
+p {
+  font-size: 13px;
+  color: #797d99;
+}
+small {
+  margin-left: auto;
+  background: #f5f6fb;
+  border-radius: 20px;
+  padding: 5px 10px;
+}
+nav {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  background: white;
+  border-radius: 16px;
+  gap: 0;
+  box-shadow: 0 5px 20px #37356212;
+}
+@media (max-width: 760px) {
+  main {
+    display: block;
+  }
+  section {
+    height: 60dvh;
+  }
+  header {
+    padding: 12px;
+  }
+}
