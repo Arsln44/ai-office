@@ -1,8 +1,9 @@
+import { WallPlan } from "./WallPlan";
 import { useMemo } from "react";
 import { Model, Parts } from "./Shapes";
 import { Windows } from "./Windows";
 import { useOffice, team } from "./store";
-import { useRun } from "./engine";
+
 import { desks, seats, tile, tableRow } from "./routes";
 const white = "#eedcc7",
   metal = "#60444a",
@@ -68,20 +69,6 @@ function interior(winter: boolean, agents: typeof team) {
     p.add("light", lx, 2.88, 3.7, 1.28, 0.38, 1.28, "#ffe1a1");
   }
   p.add("plank", 0, 4.55, -9.73, 4.32, 2.45, 0.16, slate);
-  p.add("plank", 0, 4.55, -9.62, 4.2, 2.32, 0.11, "#fafbf9");
-  for (let i = 0; i < 4; i++) {
-    b(
-      -1.5 + i,
-      5.34,
-      -9.54,
-      0.71,
-      0.16,
-      0.04,
-      ["#aabaca", "#879fb5", "#cbbdb0", "#8aa99a"][i],
-    );
-    if (i < 3) b(-1 + i, 4.51, -9.54, 0.013, 1.97, 0.03, "#cdd4da");
-  }
-
   const tz = tableRow * tile;
   b(0, 0.04, tz, 11.2, 0.065, 5.38, "#a37566");
   b(0, 0.078, tz, 10.94, 0.035, 5.12, "#b98e7d");
@@ -244,7 +231,7 @@ export function Room() {
   const agents = useOffice((s) => s.team),
     winter = useOffice((s) => s.winter);
   const parts = useMemo(() => interior(winter, agents), [winter, agents]);
-  const tasks = useRun((s) => s.tasks);
+
   return (
     <>
       <Windows winter={winter} />
@@ -273,24 +260,7 @@ export function Room() {
           />
         </group>
       ))}
-      {tasks.slice(0, 20).map((t, i) => (
-        <mesh
-          key={i}
-          position={[
-            -1.5 + t.status,
-            5.02 -
-              (tasks.slice(0, i).filter((x) => x.status === t.status).length %
-                5) *
-                0.29,
-            -9.53,
-          ]}
-        >
-          <boxGeometry args={[0.48, 0.23, 0.06]} />
-          <meshBasicMaterial
-            color={agents.find((x) => x.id === t.agent)?.color}
-          />
-        </mesh>
-      ))}
+      <WallPlan />
     </>
   );
 }

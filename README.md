@@ -39,15 +39,27 @@ Open http://localhost:3000. Drag to pan, scroll to zoom and select a teammate to
 - For OpenAI, Anthropic, Gemini or OpenRouter, choose **Connect**, enter one key for the provider and set a password the first time. Every agent using that provider shares its key. **Test** checks the connection; **Remove** deletes the saved key. Existing agent keys move into AI connections the first time you unlock them.
 - Under **Team**, use **Apply to the whole team** to give all agents the same AI and model level, or edit each agent separately. Open **Advanced** to choose a specific model, use **Custom…**, edit system instructions, or enable model-dependent web search. Tests and messages save the agent settings and can incur provider charges.
 - Use **Add agent** or select an existing character to move to a free desk. Six desks maximum. Role names are editable. Keep Orchestrator, Tester and Reviewer for the standard workflow. The first teammate substitutes for a missing PM. The PM reviews if no other judge is available.
-- Give the team a goal. Plans contain up to 30 tasks with earlier zero-based dependencies. Parallel batches wait for all members. Pause blocks new steps after current requests. Reassign waiting tasks using their dropdown. Stop aborts requests. Closing the tab ends the run.
+- Give the team a goal. Plans contain up to 30 tasks with earlier zero-based dependencies. Parallel batches wait for all members. Pause blocks new steps after current requests. Reassign waiting tasks using their dropdown. Stop aborts requests. Resume the latest stopped run from the Run tab. The browser saves checkpoints in IndexedDB. If the page closes during a batch, unfinished work may be repeated. Unlock provider keys before resuming.
 - Tester and Reviewer inspect the latest files and can request revisions. Execution is off by default. Treat model outputs and web content as untrusted. Inspect results before use.
-- Usage includes reviews. Totals include planning and summary. Static estimates in app/engine.ts cover a few model IDs, exclude tool fees and discounts, and may be stale. Local inference is counted as zero USD. A nonzero budget stops on unknown pricing or when reported usage meets the limit. In-flight requests can exceed it.
+- Usage includes reviews. Totals include planning and summary. Static estimates in app/prices.ts cover selected model IDs, exclude tool fees and discounts, and may be stale. Local inference is counted as zero USD. A nonzero budget stops when known charges reach the limit. Unknown models trigger a warning and their usage is excluded from the spending limit. In-flight requests can exceed it.
+
+## Checkpoints and the plan board
+
+In **Settings → Run settings**, choose which checkpoints require a reply. Autopilot skips user prompts. The team still researches the goal and creates a plan. Fast skips review, Balanced routes files and code to the Tester and writing to the Reviewer, and Thorough uses both when available.
+
+![Discovery with multiple choices](dialogue.png)
+
+Use **You decide** for a recommendation with a reason. Minimize the conversation and reopen it from **Run** or the character’s question mark. Ask for changes before accepting a plan or request a follow-up at delivery. The browser saves the brief and creates PROJECT.md if missing. The team receives this information as context. Avoid entering secrets in goals and answers.
+
+![Live corkboard with dependency threads](plan-board.png)
+
+Select the corkboard between the windows or choose **View plan**. Drag the background to pan, scroll to zoom, select a note for details or export the full board as PNG. Failed tasks can be reassigned and retried from **Run**. Dependencies remain blocked until prerequisites pass.
 
 ## Project files
 
 Each run has a separate local IndexedDB workspace. Open **Files → Project files** to switch runs, browse folders, inspect a version with its author and timestamp, compare it to its predecessor or download the latest tree as a ZIP. Projects and revisions are plaintext and persist until browser storage is cleared. Relevant files can be sent to the providers selected for this run. Never put credentials in them.
 
-Task agents can append a fenced block to a normal answer. Use relative paths and full text replacements, up to 60 files per block and 250,000 characters per file.
+The AI SDK requests structured messages and files. Text fallback also accepts fenced file blocks. Use relative paths and full text replacements, up to 60 files per block and 250,000 characters per file.
 
 ```files
 [{"path":"src/example.py","content":"print(42)"}]
@@ -76,3 +88,12 @@ npm start
 In another terminal run `npx playwright install chromium` then `npm test`. The movement test covers six simultaneous walkers, reserved cells and routes to break areas. The browser smoke test checks tabs, team settings, initial connection setup, encrypted key migration and a full mocked run. It does not require API credentials.
 
 Run `node calculator.mjs` against the running app to verify a mocked calculator project with real Python execution, an intentional failure, revision, reload and ZIP inspection.
+
+Run the additional browser tests from another terminal against the same server. Set URL to the app origin and CHROME_PATH to a local Chromium executable if needed.
+
+```sh
+URL=http://localhost:3000 node recovery.mjs
+URL=http://localhost:3000 node conversation.mjs
+```
+
+These use simulated providers. The first checks malformed output, rate limits, interrupted responses, dependency isolation and retry. The second runs two Turkish goals and checks live updates and PNG export. They refresh the documentation screenshots.

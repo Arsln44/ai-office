@@ -1,4 +1,22 @@
 export const strings = {
+  plan: {
+    view: "View plan",
+    goal: "Hedef",
+    research: "Araştırma",
+    approved: "ONAYLANDI",
+    empty: "Henüz plan yok — ekibine bir hedef ver",
+    task: "Task",
+    final: "Teslim",
+    out: "Zoom out",
+    in: "Zoom in",
+    fit: "Fit plan",
+    close: "Close plan",
+    export: "Export PNG",
+    dismiss: "Close details",
+    review: "Review",
+    files: "Files",
+    error: "Could not export plan.",
+  },
   talk: {
     title: "Checkpoints",
     auto: "Autopilot · decide for me",

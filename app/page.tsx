@@ -23,6 +23,8 @@ import { set, useOffice } from "./store";
 import { strings } from "./strings";
 import { loadTeam, Team } from "./Team";
 
+import { view } from "./planViewState";
+const PlanView = dynamic(() => import("./PlanView"), { ssr: false });
 const Files = dynamic(() => import("./Files"), { ssr: false });
 const Office = dynamic(() => import("./Office"), { ssr: false });
 const tabs = [
@@ -50,6 +52,7 @@ function remember(key: string) {
 }
 
 export default function Home() {
+  const planOpen = view((s) => s.mode === "open");
   const [tab, setTab] = useState<Tab>("run");
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -181,6 +184,7 @@ export default function Home() {
         </small>
         <Sound />
       </header>
+      {planOpen && <PlanView />}
       <main>
         <section>
           <Office />

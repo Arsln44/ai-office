@@ -1,3 +1,4 @@
+import { approach } from "./planViewState";
 import { Preferences, Notice } from "./Dialogue";
 import {
   ChartNoAxesColumn,
@@ -169,6 +170,7 @@ export function Board({
   return (
     <>
       <Notice />
+      <button onClick={approach}>{strings.plan.view}</button>
       {!steps.every(Boolean) && (
         <div className="panel-card">
           <h2>{copy.gettingStarted}</h2>

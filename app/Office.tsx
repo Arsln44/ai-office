@@ -1,3 +1,5 @@
+import { Focus } from "./WallPlan";
+import { view } from "./planViewState";
 import { DeskSignals } from "./DeskSignals";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
@@ -32,6 +34,8 @@ function Fit() {
   return null;
 }
 export default function Office() {
+  const open = view((s) => s.mode === "open");
+  const busy = view((s) => s.mode !== "room");
   const controls = useRef<any>(null);
   function zoom(n: number) {
     const c = controls.current.object;
@@ -46,6 +50,7 @@ export default function Office() {
   return (
     <>
       <Canvas
+        frameloop={open ? "never" : "always"}
         orthographic
         shadows
         dpr={[1, 1.5]}
@@ -70,8 +75,10 @@ export default function Office() {
         <People />
         <DeskSignals />
         <Fit />
+        <Focus control={controls} />
         <AdaptiveResolution />
         <OrbitControls
+          enabled={!busy}
           target={[0, 2.85, 0]}
           ref={controls}
           enableRotate={false}
