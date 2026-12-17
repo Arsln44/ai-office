@@ -1,4 +1,5 @@
 "use client";
+import { Settings } from "./Settings";
 import dynamic from "next/dynamic";
 import { Boxes, UsersRound, House } from "lucide-react";
 import { useOffice, set, demo } from "./store";
@@ -21,6 +22,7 @@ export default function Home() {
           <Office />
         </section>
         <aside>
+          <Settings />
           <button onClick={demo}>
             {useOffice.getState().demo ? "Stop demo" : "▷ Animation demo"}
           </button>

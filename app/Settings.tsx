@@ -1,0 +1,199 @@
+import { useEffect, useState } from "react";
+import { useOffice, set, motion } from "./store";
+import { ask, has, change, lock, unlock, type Agent } from "./client";
+import { get, set as save } from "idb-keyval";
+export function Settings() {
+  const { team, selected, unlocked } = useOffice();
+  const [pw, password] = useState(""),
+    [error, msg] = useState("");
+  useEffect(() => {
+    get("team").then((team) => {
+      if (team) set({ team });
+    });
+  }, []);
+  const a = team.find((x) => x.id === selected);
+  const free = [0, 1, 2, 3, 4, 5].filter((i) => !team.some((x) => x.id === i));
+  return (
+    <>
+      <details>
+        <summary>{unlocked ? "🔓 Vault open" : "🔒 Key vault"}</summary>
+        {unlocked ? (
+          <button onClick={lock}>Lock vault</button>
+        ) : (
+          <>
+            <input
+              type="password"
+              placeholder="Create / unlock · 8+ characters"
+              value={pw}
+              onChange={(e) => password(e.target.value)}
+            />
+            <button
+              disabled={pw.length < 8}
+              onClick={async () => {
+                try {
+                  await unlock(pw);
+                  password("");
+                  msg("");
+                } catch {
+                  msg("Wrong password or storage unavailable");
+                }
+              }}
+            >
+              Create / unlock
+            </button>
+            {error}
+          </>
+        )}
+      </details>
+      {a ? (
+        <Editor key={a.id + String(unlocked)} a={a} free={free} />
+      ) : (
+        free.length > 0 && (
+          <button
+            onClick={() => {
+              const id = free[0];
+              set({
+                team: [
+                  ...team,
+                  {
+                    ...team[0],
+                    uid: crypto.randomUUID(),
+                    id,
+                    name: "New agent",
+                    role: "Assistant",
+                    system: "",
+                    color: "#88ccff",
+                  },
+                ],
+                selected: id,
+              });
+            }}
+          >
+            ＋ Add agent
+          </button>
+        )
+      )}
+    </>
+  );
+}
+function Editor({ a, free }: { a: Agent; free: number[] }) {
+  const { team, unlocked } = useOffice();
+  const [key, secret] = useState(""),
+    [reply, show] = useState(""),
+    [prompt, write] = useState(""),
+    [busy, wait] = useState(false);
+  function edit(patch: Partial<Agent>) {
+    set({ team: team.map((x) => (x === a ? { ...a, ...patch } : x)) });
+  }
+  async function run(action: string) {
+    wait(true);
+    show("");
+    try {
+      if (key && a.provider !== "Ollama") {
+        await change(a, key);
+        secret("");
+      }
+      await save("team", team);
+      if (action) await ask(a, action, show);
+      else show("Saved");
+    } catch (e) {
+      show((e as Error).message);
+      motion(a.id, "Error");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <fieldset disabled={busy}>
+      <button onClick={() => set({ selected: -1 })}>← Back to team</button>
+      {(["name", "role", "model", "color"] as const).map((field) => (
+        <label key={field}>
+          {field}
+          <input
+            type={field === "color" ? "color" : "text"}
+            value={a[field]}
+            onChange={(e) => edit({ [field]: e.target.value })}
+          />
+        </label>
+      ))}
+      <label>
+        Desk
+        <select
+          value={a.id}
+          onChange={async (e) => {
+            const id = +e.target.value;
+            const next = team.map((x) => (x === a ? { ...a, id } : x));
+            await save("team", next);
+            set({ team: next, selected: id });
+          }}
+        >
+          {[a.id, ...free].map((i) => (
+            <option key={i} value={i}>
+              {i + 1}
+            </option>
+          ))}
+        </select>
+      </label>
+      <select
+        value={a.provider}
+        onChange={(e) => {
+          secret("");
+          edit({ provider: e.target.value, web: false });
+        }}
+      >
+        {["Ollama", "OpenAI", "Anthropic", "Gemini", "OpenRouter"].map((p) => (
+          <option key={p}>{p}</option>
+        ))}
+      </select>
+      {a.provider !== "Ollama" && (
+        <>
+          <input
+            type="password"
+            autoComplete="off"
+            disabled={!unlocked}
+            placeholder={
+              !unlocked ? "Unlock vault above" : has(a) ? "••••••••" : "API key"
+            }
+            value={key}
+            onChange={(e) => secret(e.target.value)}
+          />
+          <label>
+            <input
+              type="checkbox"
+              checked={a.web}
+              onChange={(e) => edit({ web: e.target.checked })}
+            />{" "}
+            Web search
+          </label>
+        </>
+      )}
+      <textarea
+        placeholder="System prompt"
+        value={a.system}
+        onChange={(e) => edit({ system: e.target.value })}
+      />
+      <button onClick={() => run("")}>Save</button>
+      <button onClick={() => run("Reply OK")}>Test connection</button>
+      <textarea
+        placeholder="Message agent"
+        value={prompt}
+        onChange={(e) => write(e.target.value)}
+      />
+      <button disabled={!prompt} onClick={() => run(prompt)}>
+        Send
+      </button>
+      <article>{reply || (busy ? "Connecting…" : "")}</article>
+      <button
+        disabled={team.length === 1}
+        onClick={async () => {
+          if (!confirm("Remove " + a.name + "?")) return;
+          const next = team.filter((x) => x !== a);
+          await save("team", next);
+          set({ team: next, selected: -1 });
+        }}
+      >
+        Remove agent
+      </button>
+    </fieldset>
+  );
+}

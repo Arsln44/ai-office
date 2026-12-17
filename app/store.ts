@@ -2,6 +2,11 @@ import { create } from "zustand";
 export const team = ["Luna", "Milo", "Mochi", "Poppy", "Coco"].map(
   (name, id) => ({
     name,
+    uid: String(id),
+    provider: "Ollama",
+    model: "llama3.2",
+    system: "",
+    web: false,
     id,
     role: ["Orchestrator", "Researcher", "Developer", "Tester", "Reviewer"][id],
     color: ["#ab93ff", "#73b8ff", "#5cd5ad", "#ffa467", "#fb8cb2"][id],
@@ -12,6 +17,7 @@ export const useOffice = create(() => ({
   selected: -1,
   states: {} as Record<number, string>,
   demo: false,
+  unlocked: false,
 }));
 export const set = useOffice.setState;
 export function motion(id: number, state: string) {
