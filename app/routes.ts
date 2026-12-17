@@ -2,35 +2,33 @@
 export const tile = 1.55;
 export type Cell = [number, number];
 export const desks: Cell[] = [
-  [-4, -3],
-  [0, -3],
-  [4, -3],
-  [-4, 3],
-  [0, 3],
-  [4, 3],
+  [-4, -4],
+  [0, -4],
+  [4, -4],
+  [-4, 0],
+  [0, 0],
+  [4, 0],
 ];
+export const tableRow = 4;
 export const seats: Cell[] = [
-  [-2, 0],
-  [-1, -1],
-  [1, -1],
-  [-1, 1],
-  [1, 1],
-  [2, 0],
+  [-3, 4],
+  [-1, 3],
+  [1, 3],
+  [-1, 5],
+  [1, 5],
+  [3, 4],
 ];
-export const stops: Record<string, Cell> = {
-  Coffee: [5, 0],
-  Window: [3, -4],
-};
+export const stops: Record<string, Cell> = { Coffee: [6, 0], Window: [3, -5] };
 export const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1];
 export function solid([x, z]: Cell) {
   return (
-    Math.abs(x) > 5 ||
-    z < -4 ||
-    z > 3 ||
-    (!z && Math.abs(x) < 2) ||
-    (Math.abs(x) === 5 && z === 2) ||
-    (Math.abs(x) >= 4 && z === -4) ||
-    (Math.abs(x) === 5 && Math.abs(z) === 1) ||
+    Math.abs(x) > 6 ||
+    z < -5 ||
+    z > 5 ||
+    (z === tableRow && Math.abs(x) <= 2) ||
+    (Math.abs(x) >= 5 && z === -5) ||
+    (x === -6 && Math.abs(z) <= 2) ||
+    (Math.abs(x) === 6 && z === 4) ||
     desks.some(([u, v]) => z === v + 1 && Math.abs(u - x) <= 1)
   );
 }

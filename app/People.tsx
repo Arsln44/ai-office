@@ -1,3 +1,5 @@
+import { Focus } from "./Focus";
+import { tableRow, tile } from "./routes";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -122,6 +124,8 @@ const captions: Record<string, string> = {
   Error: "!",
 };
 function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
+  const selected = useOffice((s) => s.selected === a.id);
+  const [hover, highlight] = useState(false);
   const i = style(a),
     parts = useMemo(
       () =>
@@ -150,7 +154,7 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
     const angle = moving
       ? Math.atan2(w.next![0] - w.cell[0], w.next![1] - w.cell[1])
       : meet
-        ? Math.atan2(-w.x, -w.z)
+        ? Math.atan2(-w.x, tableRow * tile - w.z)
         : act === "Window"
           ? Math.PI
           : act === "Coffee"
@@ -224,11 +228,19 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
   return (
     <group
       ref={root}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        highlight(true);
+      }}
+      onPointerOut={() => highlight(false)}
       onClick={(e) => {
         e.stopPropagation();
-        if (!useRun.getState().running) set({ selected: a.id });
+        if (!useRun.getState().running) set({ selected: selected ? -1 : a.id });
       }}
     >
+      {(hover || selected) && (
+        <Focus key={String(selected)} agent={a} selected={selected} />
+      )}
       <mesh position-y={0.11} rotation-x={-Math.PI / 2}>
         <circleGeometry args={[0.68, 20]} />
         <meshBasicMaterial
@@ -302,7 +314,7 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
           </group>
         </group>
       </group>
-      {bubble && (
+      {bubble && !selected && (
         <Html
           center
           position={[0, 3.34, 0]}
@@ -318,6 +330,7 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
 export function People() {
   const team = useOffice((s) => s.team);
   const walkers = useMemo(() => team.map((a) => new Walker(a.id)), [team]);
+  const transit = useRef(0);
   const timeline = useRef<ReturnType<typeof presentation> | null>(null);
   useEffect(() => {
     const events = presentation();
@@ -326,7 +339,14 @@ export function People() {
   }, []);
   useFrame(({ clock }, dt) => {
     if (!timeline.current) return;
-    const { phase, ids } = timeline.current.step(dt),
+    // Give the longer walk to the front row time to finish. Never stall the workflow.
+    const approaching = walkers.some(
+      (w) => !w.arrived && ["Plan", "Review", "Summary"].includes(w.action),
+    );
+    transit.current = approaching ? transit.current + Math.min(dt, 0.15) : 0;
+    const { phase, ids } = timeline.current.step(
+        approaching && transit.current < 10 ? 0 : dt,
+      ),
       { states } = useOffice.getState();
     advance(walkers, dt, clock.elapsedTime, states, phase, ids);
   }, -1);

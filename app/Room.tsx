@@ -3,11 +3,11 @@ import { Model, Parts } from "./Shapes";
 import { Windows } from "./Windows";
 import { useOffice, team } from "./store";
 import { useRun } from "./engine";
-import { desks, seats, tile } from "./routes";
-const white = "#efefeb",
-  metal = "#444e59",
+import { desks, seats, tile, tableRow } from "./routes";
+const white = "#eedcc7",
+  metal = "#60444a",
   oak = "#d6bea0",
-  slate = "#71818a";
+  slate = "#688681";
 function plant(p: Parts, x: number, z: number) {
   p.tube(x, 0.57, z, 1.08, 1.14, 1.08, white);
   p.tube(x, 1.14, z, 0.94, 0.04, 0.94, "#504c46");
@@ -31,49 +31,68 @@ function plant(p: Parts, x: number, z: number) {
 function interior(winter: boolean, agents: typeof team) {
   const p = new Parts(),
     { box: b, orb: o, tube: c } = p;
-  p.add("plank", 0, -0.27, 0, 20.27, 0.46, 15.3, "#929ba3");
-  for (let i = 0; i < 16; i++)
-    for (let j = 0; j < 12; j++)
-      p.add(
-        "plank",
-        (i - 7.5) * 1.25,
-        -0.035,
-        (j - 5.5) * 1.25,
-        1.248,
-        0.07,
-        1.248,
-        (i + j) % 2 ? "#c5c8ca" : "#c9cccd",
-      );
-  p.add("plank", 0, 3.8, -7.53, 20.2, 7.6, 0.38, white);
-  b(0, 0.16, -7.25, 20, 0.31, 0.1, "#b4b7b7");
+
+  p.add("plank", 0, -0.29, 0, 26.4, 0.5, 20.36, "#79524a");
+  for (let i = 0; i < 32; i++)
+    for (let j = 0; j < 6; j++) {
+      const l = Math.max(-13, -13 + 5.2 * j - (i % 3) * 1.7),
+        r = Math.min(13, -7.8 + 5.2 * j - (i % 3) * 1.7);
+      if (r - l > 0.01)
+        p.add(
+          "plank",
+          (l + r) / 2,
+          -0.07,
+          (i - 15.5) * 0.625,
+          r - l - 0.012,
+          0.15,
+          0.616,
+          ["#c18d6d", "#d0a080", "#c99976", "#cc9775"][(i * 3 + j) % 4],
+        );
+    }
+  p.add("plank", 0, 3.8, -10.03, 26.3, 7.6, 0.38, white);
+  b(0, 0.2, -9.74, 26, 0.42, 0.14, "#926451");
+  b(0, 7.58, -9.76, 26.3, 0.22, 0.47, "#8b6052");
   for (const s of [-1, 1]) {
-    p.add("plank", s * 10, 1.04, 0, 0.24, 2.1, 15.2, white);
-    b(s * 9.84, 0.14, 0, 0.08, 0.25, 15, "#b4b7b7");
-    p.add("plank", s * 4.55, 3.87, -7.29, 3.46, 6.48, 0.18, "#29333e");
-    b(s * 4.55, 0.63, -7.12, 3.55, 0.12, 0.47, "#39424a");
-    b(s * 4.55, 2.03, -7.1, 3.28, 0.065, 0.075, "#323d48");
+    p.add("plank", s * 13, 1.24, 0, 0.3, 2.55, 20.2, white);
+    b(s * 13, 2.56, 0, 0.38, 0.17, 20.28, "#956654");
+    const x = s * 5.25;
+    p.add("plank", x, 3.87, -9.79, 3.56, 6.56, 0.18, "#684847");
+    b(x, 0.61, -9.49, 3.85, 0.2, 0.69, "#a07557");
+    b(x, 3.87, -9.58, 0.115, 6.25, 0.16, "#a77e61");
+    for (const y of [2.83, 4.91]) b(x, y, -9.58, 3.29, 0.107, 0.16, "#a77e61");
+    if (winter) o(x, 0.77, -9.57, 3.27, 0.19, 0.36, "#dbe6f6");
+    const lx = s * 11.86;
+    c(lx, 0.13, 3.7, 0.91, 0.2, 0.91, metal);
+    c(lx, 1.67, 3.7, 0.09, 3.2, 0.09, metal);
+    p.add("pine", lx, 3.34, 3.7, 1.54, 1.11, 1.54, "#f7c986");
+    p.add("light", lx, 2.88, 3.7, 1.28, 0.38, 1.28, "#ffe1a1");
   }
-  // Recessed LED strips at the ceiling edge
-  p.add("plank", 0, 7.59, -7.13, 20.2, 0.18, 0.96, "#c6cacf");
-  p.add("plank", 0, 4.55, -7.23, 4.32, 2.45, 0.16, slate);
-  p.add("plank", 0, 4.55, -7.12, 4.2, 2.32, 0.11, "#fafbf9");
+  p.add("plank", 0, 4.55, -9.73, 4.32, 2.45, 0.16, slate);
+  p.add("plank", 0, 4.55, -9.62, 4.2, 2.32, 0.11, "#fafbf9");
   for (let i = 0; i < 4; i++) {
     b(
       -1.5 + i,
       5.34,
-      -7.04,
+      -9.54,
       0.71,
       0.16,
       0.04,
       ["#aabaca", "#879fb5", "#cbbdb0", "#8aa99a"][i],
     );
-    if (i < 3) b(-1 + i, 4.51, -7.04, 0.013, 1.97, 0.03, "#cdd4da");
+    if (i < 3) b(-1 + i, 4.51, -9.54, 0.013, 1.97, 0.03, "#cdd4da");
   }
-  c(0, 0.025, 0, 8.5, 0.04, 5.7, "#b5babe");
-  c(0, 0.58, 0, 1.67, 1.06, 0.91, metal);
-  c(0, 1.11, 0, 4.77, 0.17, 2.07, oak);
-  c(0, 1.21, 0, 4.75, 0.055, 2.05, "#e7d6bf");
-  b(0, 1.25, 0, 0.81, 0.03, 0.22, metal);
+
+  const tz = tableRow * tile;
+  b(0, 0.04, tz, 11.2, 0.065, 5.38, "#a37566");
+  b(0, 0.078, tz, 10.94, 0.035, 5.12, "#b98e7d");
+  for (const s of [-1, 1]) b(s * 2.92, 0.59, tz, 0.31, 1.05, 1.74, metal);
+  b(0, 1.12, tz, 7.56, 0.22, 2.02, "#a16d51");
+  b(0, 1.235, tz, 7.5, 0.065, 1.99, "#e5bf96");
+  b(0, 1.283, tz, 1.39, 0.04, 0.24, metal);
+  for (const s of [-1, 1]) {
+    b(s * 2.4, 1.3, tz, 0.77, 0.064, 0.87, slate);
+    b(s * 2.4, 1.34, tz, 0.64, 0.03, 0.77, "#fff0da");
+  }
   function chair(x: number, z: number, angle: number) {
     c(x, 0.19, z, 0.96, 0.09, 0.96, metal);
     c(x, 0.41, z, 0.14, 0.48, 0.14, metal);
@@ -81,12 +100,12 @@ function interior(winter: boolean, agents: typeof team) {
     p.add(
       "box",
       x - 0.52 * Math.sin(angle),
-      1.13,
+      z > 3 ? 0.83 : 1.13,
       z - 0.52 * Math.cos(angle),
       1.12,
-      1.13,
+      z > 3 ? 0.54 : 1.13,
       0.17,
-      "#56646f",
+      "#527470",
       0,
       -0.12,
       angle,
@@ -106,7 +125,16 @@ function interior(winter: boolean, agents: typeof team) {
         angle,
       );
   }
-  for (const [u, v] of seats) chair(u * tile, v * tile, Math.atan2(-u, -v));
+  for (const [u, v] of seats)
+    chair(
+      u * tile,
+      v * tile,
+      v === tableRow
+        ? (-Math.sign(u) * Math.PI) / 2
+        : v < tableRow
+          ? 0
+          : Math.PI,
+    );
   desks.forEach(([u, v], id) => {
     const x = u * tile,
       z = v * tile,
@@ -127,23 +155,56 @@ function interior(winter: boolean, agents: typeof team) {
     c(x + 1.2, 1.56, z + 1.19, 0.25, 0.01, 0.25, "#594333");
     if (id % 2) b(x - 1.22, 1.26, z + 1.35, 0.58, 0.09, 0.76, "#8c9d94");
   });
-  plant(p, -8.3, -5.98);
-  plant(p, -8.78, 2.56);
-  plant(p, 8.78, 3.3);
-  b(9, 0.72, 0, 1.46, 1.44, 3.3, white);
-  b(9, 1.48, 0, 1.58, 0.13, 3.39, oak);
-  b(9, 2.13, -0.5, 1.05, 1.17, 1.3, metal);
-  b(8.45, 2.42, -0.5, 0.27, 0.15, 0.8, "#222831");
+
+  // Side lounge and compact shelves
+  b(-11.46, 0.58, 0, 2.19, 0.77, 4.96, "#557675");
+  b(-12.37, 1.24, 0, 0.51, 1.62, 4.94, slate);
+  for (const s of [-1, 1]) {
+    b(-11.35, 0.99, s * 1.05, 1.76, 0.33, 1.99, "#829d91");
+    b(-11.41, 1.12, s * 2.29, 2.18, 0.9, 0.42, slate);
+    p.add(
+      "box",
+      -11.95,
+      1.52,
+      s * 1.38,
+      0.59,
+      0.9,
+      1.05,
+      s > 0 ? "#dcb48b" : "#c28170",
+      -0.33,
+    );
+  }
+  b(-11.41, 1.97, -9.04, 2.86, 3.94, 1.16, metal);
+  for (let j = 0; j < 4; j++) {
+    b(-11.41, 0.42 + j * 0.85, -8.39, 2.87, 0.14, 0.5, "#aa7857");
+    for (let i = 0; i < 8; i++)
+      b(
+        -12.49 + i * 0.292,
+        0.81 + j * 0.85,
+        -8.31,
+        0.26,
+        0.52 + (i % 3) * 0.07,
+        0.41,
+        [slate, "#c9a88b", "#977574", "#758095"][(i + j) % 4],
+      );
+  }
+  plant(p, -11.35, -5.62);
+  plant(p, 11.44, 7.51);
+  plant(p, -11.44, 7.51);
+  b(11.73, 0.72, 0, 1.46, 1.44, 3.3, white);
+  b(11.73, 1.48, 0, 1.58, 0.13, 3.39, oak);
+  b(11.73, 2.13, -0.5, 1.05, 1.17, 1.3, metal);
+  b(11.18, 2.42, -0.5, 0.27, 0.15, 0.8, "#222831");
   for (let i = 0; i < 2; i++)
-    c(8.76, 1.74, 0.58 + i * 0.44, 0.37, 0.37, 0.37, white);
+    c(11.49, 1.74, 0.58 + i * 0.44, 0.37, 0.37, 0.37, white);
   if (winter) {
-    c(7.93, 0.45, -6.02, 1.25, 0.9, 1.25, oak);
+    c(9.02, 0.45, -8.34, 1.25, 0.9, 1.25, oak);
     for (let i = 0; i < 4; i++)
       p.add(
         "pine",
-        7.93,
+        9.02,
         1.62 + i * 0.92,
-        -6.02,
+        -8.34,
         3.2 - i * 0.57,
         2.52,
         3.2 - i * 0.57,
@@ -153,9 +214,9 @@ function interior(winter: boolean, agents: typeof team) {
       const r = 1.44 - i * 0.125,
         a = i * 2.35;
       o(
-        7.93 + r * Math.sin(a),
+        9.02 + r * Math.sin(a),
         1 + i * 0.48,
-        -6.02 + r * Math.cos(a),
+        -8.34 + r * Math.cos(a),
         0.2,
         0.2,
         0.2,
@@ -166,16 +227,16 @@ function interior(winter: boolean, agents: typeof team) {
       const r = 1.66 - i * 0.033;
       p.add(
         "light",
-        7.93 + r * Math.sin(i * 0.66),
+        9.02 + r * Math.sin(i * 0.66),
         0.68 + i * 0.11,
-        -6.02 + r * Math.cos(i * 0.66),
+        -8.34 + r * Math.cos(i * 0.66),
         0.105,
         0.105,
         0.105,
         "#ffe2a4",
       );
     }
-    p.add("light", 7.93, 5.62, -6.02, 0.23, 0.23, 0.23, "#ffdc94");
+    p.add("light", 9.02, 5.62, -8.34, 0.23, 0.23, 0.23, "#ffdc94");
   }
   return p;
 }
@@ -190,17 +251,27 @@ export function Room() {
       <Model parts={parts} />
       {winter && (
         <pointLight
-          position={[8.12, 1.55, -5.47]}
+          position={[9.11, 1.75, -7.53]}
           color="#ffad45"
-          intensity={19}
+          intensity={40}
           distance={5}
         />
       )}
-      {[-6, 0, 6].map((x) => (
-        <mesh key={x} position={[x, 7.56, -6.62]}>
-          <boxGeometry args={[4.62, 0.11, 0.16]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          <pointLight
+            position={[s * 11.86, 2.8, 3.7]}
+            intensity={36}
+            distance={7}
+            color="#ffbe70"
+          />
+          <pointLight
+            position={[s * 2.9, 5.1, -8.78]}
+            intensity={15}
+            distance={6}
+            color="#ffd59b"
+          />
+        </group>
       ))}
       {tasks.slice(0, 20).map((t, i) => (
         <mesh
@@ -211,7 +282,7 @@ export function Room() {
               (tasks.slice(0, i).filter((x) => x.status === t.status).length %
                 5) *
                 0.29,
-            -7.03,
+            -9.53,
           ]}
         >
           <boxGeometry args={[0.48, 0.23, 0.06]} />

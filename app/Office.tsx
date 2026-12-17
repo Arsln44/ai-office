@@ -25,7 +25,7 @@ function Fit() {
   const { get, size } = useThree();
   useEffect(() => {
     const camera = get().camera;
-    camera.zoom = Math.min(size.width / 21.8, size.height / 19.25);
+    camera.zoom = Math.min(size.width / 27.6, size.height / 23.6);
     camera.updateProjectionMatrix();
   }, [get, size]);
   return null;
@@ -37,8 +37,8 @@ export default function Office() {
     c.zoom = n
       ? c.zoom * n
       : Math.min(
-          controls.current.domElement.clientWidth / 21.8,
-          controls.current.domElement.clientHeight / 19.25,
+          controls.current.domElement.clientWidth / 27.6,
+          controls.current.domElement.clientHeight / 23.6,
         );
     c.updateProjectionMatrix();
   }
@@ -50,20 +50,20 @@ export default function Office() {
         dpr={[1, 1.5]}
         camera={{ position: [0, 21.75, 16], zoom: 55 }}
       >
-        <hemisphereLight args={["#fffefa", "#e7edf4", 1.82]} />
+        <hemisphereLight args={["#ffe4cb", "#e8bcc2", 1.45]} />
         <directionalLight
           position={[-6, 16, 8]}
           castShadow
           shadow-mapSize={[1024, 1024]}
-          shadow-camera-left={-14}
-          shadow-camera-right={14}
-          shadow-camera-top={14}
-          shadow-camera-bottom={-14}
+          shadow-camera-left={-18}
+          shadow-camera-right={18}
+          shadow-camera-top={18}
+          shadow-camera-bottom={-18}
           shadow-normalBias={0.035}
           shadow-bias={-0.0004}
           shadow-radius={4}
-          intensity={1.12}
-          color="#fffaf3"
+          intensity={1.36}
+          color="#ffe3c5"
         />
         <Room />
         <People />

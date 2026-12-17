@@ -48,7 +48,7 @@ let seed = 7;
 Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 for (let iter = 0; iter < 20; iter++) {
   let ws = ids.map((id) => new Walker(id));
-  for (let f = 0; f < 500; f++) {
+  for (let f = 0; f < 560; f++) {
     const phase = f > 360 ? "Plan" : "";
     advance(ws, 1 / 20, 12 + f / 20, {}, phase, phase ? ids : []);
     const keys = ws

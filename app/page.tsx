@@ -46,7 +46,8 @@ export default function Home() {
               <button
                 key={a.id}
                 className={selected === a.id ? "active" : ""}
-                onClick={() => set({ selected: a.id })}
+                aria-pressed={selected === a.id}
+                onClick={() => set({ selected: selected === a.id ? -1 : a.id })}
               >
                 <b style={{ background: a.color }}>• ᴗ •</b>
                 <div>

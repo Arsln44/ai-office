@@ -6,13 +6,17 @@ A local, single-user 3D workspace for coordinating model calls. Built with Next.
 
 ## Explore the office
 
-The orthographic camera faces the windows at 50° elevation. Under **Office settings**, turn off **Winter scenery** to remove the snow and illuminated tree. The browser remembers this preference independently of the vault. Snow uses a small particle buffer per window. Furniture, character details and decorations use instanced geometry. The skyline is drawn at runtime on a canvas. No asset downloads or external 3D files are needed.
+Select a character in the scene or in the team list to open the editor. A pulsing ring in the agent’s color, a soft light and a name tag follow the selection. Hover for a lighter highlight. Select the same agent again or use **Back to team** to clear the selection.
 
-Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. A custom role gets a sixth look. Teammates mostly stay seated. One person at a time can take a short break for coffee or a skyline view, typically every three minutes per person. Work interrupts breaks.
+![Selected agent with name tag and halo](selected.png)
+
+The orthographic camera faces the windows at 50° elevation. Under **Office settings**, turn off **Winter scenery** to remove the snow and illuminated tree. The browser remembers this preference independently of the vault. Snow uses a small particle buffer per window. Furniture, character details and decorations use instanced geometry. Two six-pane windows look out onto a dark blue night. The lounge, bookshelves and coffee counter sit along the side walls. No asset downloads or external 3D files are needed.
+
+Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. A custom role gets a sixth look. Teammates mostly stay seated. One person at a time can take a short break for coffee or a look outside, typically every three minutes per person. Work interrupts breaks.
 
 ![Planning meeting with winter scenery switched off](planning.png)
 
-Planning and final reports bring the team to the oval table. During review the author meets the available judges. Short phases can finish on the board before their animations finish playing. The workflow runs independently of rendering. The wall board mirrors task status. Use the sidebar for full details and reassignment.
+Planning and final reports bring the team to the long table at the front of the room. During review the author meets the available judges. Short phases can finish on the board before their animations finish playing. The workflow runs independently of rendering. The wall board mirrors task status. Use the sidebar for full details and reassignment.
 
 **Scene code** lives in app/Office.tsx, Room.tsx, Windows.tsx, People.tsx and Shapes.tsx. The movement simulation reserves both ends of each step. Keep furniture footprints and destination coordinates in app/routes.ts synchronized with Room.tsx when changing the layout.
 
