@@ -1,122 +1,227 @@
+import {
+  ChartNoAxesColumn,
+  Check,
+  Circle,
+  Pause,
+  Play,
+  Square,
+} from "lucide-react";
+import type { Ref } from "react";
+import { change, patch, stop, useRun } from "./engine";
 import { useSandbox } from "./sandbox";
-import { useState } from "react";
 import { useOffice } from "./store";
-import { start, stop, columns, change, patch, useRun } from "./engine";
-import { Play, Square, Pause } from "lucide-react";
-export function Goal() {
-  const [goal, write] = useState("");
+import { strings } from "./strings";
+
+const copy = strings.run;
+
+export function Goal({
+  goal,
+  write,
+  submit,
+  connect,
+  ready,
+  connected,
+  input,
+}: {
+  goal: string;
+  write: (goal: string) => void;
+  submit: () => void;
+  connect: () => void;
+  ready: boolean;
+  connected: boolean;
+  input: Ref<HTMLInputElement>;
+}) {
   const { running, paused } = useRun();
   return (
     <form
+      className="goal-form"
       onSubmit={(e) => {
         e.preventDefault();
-        start(goal);
+        if (ready && connected && !running && goal.trim()) submit();
       }}
     >
       <input
+        ref={input}
         value={goal}
         onChange={(e) => write(e.target.value)}
-        disabled={running}
-        placeholder="Give your team a goal…"
+        aria-label={copy.goalLabel}
+        disabled={running || !ready || !connected}
+        placeholder={
+          !connected && ready ? strings.common.connectFirst : copy.goal
+        }
       />
       {running ? (
         <>
           <button type="button" onClick={() => patch({ paused: !paused })}>
             {paused ? <Play /> : <Pause />}
-            {paused ? "Resume" : "Pause"}
+            {paused ? copy.resume : copy.pause}
           </button>
-          <button type="button" onClick={stop}>
+          <button type="button" aria-label={copy.stop} onClick={stop}>
             <Square />
           </button>
         </>
+      ) : connected ? (
+        <button disabled={!ready || !goal.trim()}>
+          <Play size={16} fill="white" /> {copy.start}
+        </button>
       ) : (
-        <button disabled={!goal.trim()}>
-          <Play size={16} fill="white" /> Start
+        <button type="button" disabled={!ready} onClick={connect}>
+          {strings.common.connectFirst}
         </button>
       )}
     </form>
   );
 }
-export function Activity() {
-  const logs = useRun((s) => s.logs);
-  if (!logs.length) return null;
-  return (
-    <details open>
-      <summary>Activity</summary>
-      <article>{logs.join("\n")}</article>
-    </details>
-  );
-}
-export function Board() {
+
+export function RunSettings() {
   const enabled = useSandbox((s) => s.enabled);
-  const { tasks, report, parallel, logs, retries, budget, running } = useRun();
-  const team = useOffice((s) => s.team);
+  const { parallel, retries, budget, running } = useRun();
+  const teamSize = useOffice((s) => s.team.length);
   return (
-    <>
-      <details>
-        <summary>Workflow settings</summary>
-        <label>
-          <input
-            type="checkbox"
-            disabled={running}
-            checked={enabled}
-            onChange={(e) => useSandbox.setState({ enabled: e.target.checked })}
-          />{" "}
-          Run JS / Python tests (experimental)
-        </label>
-        <p>Offline workers · 5s per file</p>Parallel agents
+    <details className="panel-card">
+      <summary>{copy.settings}</summary>
+      <label>
+        {copy.parallel}
         <select
           value={parallel}
+          aria-describedby="parallel-help"
           onChange={(e) => patch({ parallel: +e.target.value })}
         >
-          {team.map((_, i) => (
+          {Array.from({ length: Math.max(teamSize, parallel) }, (_, i) => (
             <option key={i}>{i + 1}</option>
           ))}
         </select>
-        Retries
+      </label>
+      <p id="parallel-help">{copy.parallelHelp}</p>
+      <label>
+        {copy.revisions}
         <input
           type="number"
           min="0"
           max="10"
           disabled={running}
           value={retries}
+          aria-describedby="revisions-help"
           onChange={(e) =>
             patch({
               retries: Math.max(0, Math.min(10, Math.floor(+e.target.value))),
             })
           }
         />
-        USD budget (0 = off)
+      </label>
+      <p id="revisions-help">{copy.revisionsHelp}</p>
+      <label>
+        {copy.budget}
         <input
           type="number"
           min="0"
           step=".01"
           value={budget}
+          aria-describedby="budget-help"
           onChange={(e) => patch({ budget: Math.max(0, +e.target.value) })}
         />
-      </details>
-      {logs.length > 0 && <Meter />}
-      <Activity />
-      {!running && !report && (
-        <article className="hint">
-          Your team is ready
-          <p>Select a teammate to set up a model, or try the animation demo.</p>
-        </article>
+      </label>
+      <p id="budget-help">{copy.budgetHelp}</p>
+      <label>
+        <input
+          type="checkbox"
+          disabled={running}
+          checked={enabled}
+          aria-describedby="code-help"
+          onChange={(e) => useSandbox.setState({ enabled: e.target.checked })}
+        />{" "}
+        {copy.testCode}
+      </label>
+      <p id="code-help">{copy.testCodeHelp}</p>
+    </details>
+  );
+}
+
+export function Board({
+  goal,
+  status,
+  steps,
+  actions,
+}: {
+  goal: string;
+  status: string;
+  steps: [boolean, boolean, boolean];
+  actions: [() => void, () => void, () => void];
+}) {
+  const { tasks, report, logs, running, paused, usage } = useRun();
+  const team = useOffice((s) => s.team);
+  return (
+    <>
+      {!steps.every(Boolean) && (
+        <div className="panel-card">
+          <h2>{copy.gettingStarted}</h2>
+          <ol className="onboarding">
+            {copy.steps.map((label, index) => {
+              const done = steps[index];
+              return (
+                <li key={label}>
+                  <button
+                    aria-label={`${done ? copy.completed : copy.incomplete}: ${label}`}
+                    onClick={actions[index]}
+                  >
+                    {done ? (
+                      <Check size={16} aria-hidden="true" />
+                    ) : (
+                      <Circle size={16} aria-hidden="true" />
+                    )}
+                    {label}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       )}
-      {report && <article>{report}</article>}
+      <div className="panel-card">
+        <h2>
+          <ChartNoAxesColumn size={18} /> {copy.title}
+        </h2>
+        <p>
+          {running
+            ? paused
+              ? copy.paused
+              : copy.running
+            : goal
+              ? copy.finished
+              : copy.ready}
+        </p>
+        {goal && (
+          <p>
+            <strong>{copy.goalLabel}:</strong> {goal}
+          </p>
+        )}
+        {!goal && <p>{copy.noProgress}</p>}
+        {status && <p role="status">{status}</p>}
+        {!!usage.length && (
+          <div className="run-usage">
+            <strong>{copy.usage}</strong>
+            <Meter />
+          </div>
+        )}
+      </div>
       {tasks.length > 0 &&
-        columns.map((c, i) => (
-          <div key={c}>
-            <h2>{c}</h2>
-            {tasks
-              .filter((t) => t.status === i)
-              .map((t) => (
-                <article key={t.id}>
-                  {t.task}
+        copy.columns.map((column, index) => {
+          const group = tasks.filter((task) => task.status === index);
+          return (
+            <div className="run-column" key={column}>
+              <h2>
+                {column} <small>{group.length}</small>
+              </h2>
+              {group.map((task) => (
+                <article key={task.id}>
+                  {task.task}
                   <select
-                    disabled={!!t.status}
-                    value={t.agent}
-                    onChange={(e) => change(t.id, { agent: +e.target.value })}
+                    aria-label={copy.assignee}
+                    disabled={!!task.status}
+                    value={task.agent}
+                    onChange={(e) =>
+                      change(task.id, { agent: +e.target.value })
+                    }
                   >
                     {team.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -124,25 +229,41 @@ export function Board() {
                       </option>
                     ))}
                   </select>
-                  <Meter id={t.id} />
-                  {t.output}
+                  <Meter id={task.id} />
+                  {task.output}
                 </article>
               ))}
-          </div>
-        ))}
+            </div>
+          );
+        })}
+      {report && (
+        <div className="run-report">
+          <h2>{copy.report}</h2>
+          <article>{report}</article>
+        </div>
+      )}
+      {logs.length > 0 && (
+        <details className="panel-card" open>
+          <summary>{copy.activity}</summary>
+          <article>{logs.join("\n")}</article>
+        </details>
+      )}
     </>
   );
 }
+
 function Meter({ id }: { id?: number }) {
-  const u = useRun((s) => s.usage).filter(
-    (v) => id === undefined || v.id === id,
+  const usage = useRun((s) => s.usage).filter(
+    (entry) => id === undefined || entry.id === id,
   );
   return (
     <small>
-      {u.reduce((n, v) => n + v.tokens, 0)} tokens ·{" "}
-      {u.some((v) => v.unknown)
-        ? "Cost unknown"
-        : "≈ $" + u.reduce((n, v) => n + v.cost, 0).toFixed(6)}
+      {copy.tokens(usage.reduce((sum, entry) => sum + entry.tokens, 0))} ·{" "}
+      {usage.some((entry) => entry.unknown)
+        ? copy.unknownCost
+        : copy.cost(
+            usage.reduce((sum, entry) => sum + entry.cost, 0).toFixed(6),
+          )}
     </small>
   );
 }

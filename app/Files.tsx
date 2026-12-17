@@ -5,6 +5,9 @@ import hljs from "highlight.js/lib/common";
 import "highlight.js/styles/github.css";
 import { diffLines } from "diff";
 import { latest, load, runs, useProjects, type Project } from "./projects";
+import { strings } from "./strings";
+
+const copy = strings.files;
 
 function Tree({
   paths,
@@ -64,20 +67,24 @@ function Viewer({ project }: { project: Project }) {
           <>
             <strong>{path}</strong>
             <select
-              aria-label="Revision"
+              aria-label={copy.revision}
               value={version}
               onChange={(e) => setVersion(+e.target.value)}
             >
               {revisions
                 .map((v, i) => (
                   <option key={i} value={i === revisions.length - 1 ? -1 : i}>
-                    v{i + 1} · {v.author} · {new Date(v.time).toLocaleString()}
+                    {copy.revisionLabel(
+                      i + 1,
+                      v.author,
+                      new Date(v.time).toLocaleString(),
+                    )}
                   </option>
                 ))
                 .reverse()}
             </select>
             <button onClick={() => toggle(!diff)}>
-              {diff ? "Show code" : "View diff"}
+              {diff ? copy.code : copy.diff}
             </button>
             {diff ? (
               <pre>
@@ -98,7 +105,7 @@ function Viewer({ project }: { project: Project }) {
                     {line.added ? "+ " : line.removed ? "− " : "  "}
                     {line.value}
                   </span>
-                )) ?? "Diff too large"}
+                )) ?? copy.diffTooLarge}
               </pre>
             ) : (
               <pre>
@@ -113,7 +120,7 @@ function Viewer({ project }: { project: Project }) {
             )}
           </>
         ) : (
-          <p>{files.size ? "Choose a file" : "No files in this run yet."}</p>
+          <p>{files.size ? copy.choose : copy.empty}</p>
         )}
       </div>
     </div>
@@ -123,33 +130,41 @@ export default function Files() {
   const modal = useRef<HTMLDialogElement>(null);
   const current = useProjects((s) => s.current);
   const [past, list] = useState<Project[]>([]),
-    [id, select] = useState("");
+    [id, select] = useState(""),
+    [failed, setFailed] = useState(false);
   const items = [
     ...(current ? [current] : []),
     ...past.filter((p) => p.id !== current?.id),
   ];
   const project = items.find((p) => p.id === id) || items[0];
   return (
-    <>
+    <div className="panel-card">
+      <h2>{copy.title}</h2>
+      <p>{copy.description}</p>
       <button
         onClick={async () => {
           select("");
+          setFailed(false);
           modal.current!.showModal();
-          const saved = await Promise.all((await runs()).map(load));
-          list(
-            saved
-              .filter((p): p is Project => !!p)
-              .sort((a, b) => b.time - a.time),
-          );
+          try {
+            const saved = await Promise.all((await runs()).map(load));
+            list(
+              saved
+                .filter((p): p is Project => !!p)
+                .sort((a, b) => b.time - a.time),
+            );
+          } catch {
+            setFailed(true);
+          }
         }}
       >
-        <FolderOpen size={18} /> Project files
+        <FolderOpen size={18} /> {copy.title}
       </button>
       <dialog className="project-browser" ref={modal}>
         <h2>
-          Project files
+          {copy.title}
           <button
-            aria-label="Close files"
+            aria-label={copy.close}
             onClick={() => modal.current!.close()}
           >
             <X />
@@ -158,7 +173,7 @@ export default function Files() {
         {project ? (
           <>
             <select
-              aria-label="Project run"
+              aria-label={copy.project}
               value={project.id}
               onChange={(e) => select(e.target.value)}
             >
@@ -172,14 +187,14 @@ export default function Files() {
               disabled={!project.history.length}
               onClick={() => download(project)}
             >
-              Download ZIP
+              {copy.download}
             </button>
             <Viewer key={project.id} project={project} />
           </>
         ) : (
-          <p>Start a run to create a workspace.</p>
+          <p>{failed ? copy.loadError : copy.noRun}</p>
         )}
       </dialog>
-    </>
+    </div>
   );
 }

@@ -131,7 +131,7 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-form {
+.goal-form {
   display: flex;
   align-items: center;
   position: absolute;
@@ -143,12 +143,12 @@ form {
   padding: 7px;
   box-shadow: 0 6px 24px #37356218;
 }
-form input:not([type="checkbox"]) {
+.goal-form input:not([type="checkbox"]) {
   margin: 0;
   border: 0;
   min-width: 0;
 }
-form button {
+.goal-form button {
   background: #7054e7;
   color: white;
   padding: 11px 19px;
@@ -166,16 +166,16 @@ article {
     bottom: auto;
     top: 5px;
   }
-  form {
+  .goal-form {
     width: 92%;
   }
 }
-form button:not(:disabled),
-form button:disabled {
+.goal-form button:not(:disabled),
+.goal-form button:disabled {
   background: #7054e7;
   color: #fff;
 }
-form button:disabled {
+.goal-form button:disabled {
   opacity: 0.78;
 }
 .hint {
@@ -215,7 +215,7 @@ header button {
   header button {
     margin-left: auto;
   }
-  form button {
+  .goal-form button {
     padding: 10px;
   }
 }
@@ -237,7 +237,7 @@ section {
   );
 }
 nav,
-form {
+.goal-form {
   z-index: 4;
 }
 .agent-label {
@@ -332,4 +332,190 @@ form {
   color: #93f5c9;
   border: none;
   padding: 2px;
+}
+
+.sidebar {
+  min-width: 0;
+  padding: 0 16px 20px;
+  background: #fcfbff;
+}
+.sidebar-tabs {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 12px 0;
+  background: #fcfbff;
+  border-bottom: 1px solid #edeef6;
+}
+.sidebar-tabs button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 2px;
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+}
+.sidebar-tabs button[aria-selected="true"] {
+  color: #5439ba;
+  background: #ede8ff;
+  border-color: #d3c7ff;
+}
+.sidebar-panel {
+  padding-top: 12px;
+}
+.sidebar-panel[hidden] {
+  display: none;
+}
+.panel-card,
+.run-column,
+.run-report {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #edeef6;
+  border-radius: 14px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.sidebar .panel-card h2,
+.sidebar .run-column h2,
+.sidebar .run-report h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.panel-card p {
+  color: #655f7d;
+  margin: 0 0 8px;
+}
+.panel-card p:empty {
+  display: none;
+}
+.panel-card summary {
+  font-weight: 850;
+  margin: 0;
+}
+.panel-card details > :not(summary):first-of-type,
+details.panel-card > :not(summary):first-of-type {
+  margin-top: 10px;
+}
+.panel-card label {
+  display: block;
+}
+.panel-card label:has(input[type="checkbox"]) {
+  margin-bottom: 8px;
+}
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.sidebar .panel-actions button,
+.connection-dialog .panel-actions button {
+  width: auto;
+  margin: 0;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+.connection-list {
+  display: grid;
+  gap: 8px;
+}
+.connection-card {
+  padding: 10px;
+  background: #f7f5ff;
+  border-radius: 12px;
+}
+.connection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.connection-status {
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 20px;
+  background: #eeedf5;
+}
+.connection-status[data-status="connected"] {
+  color: #265746;
+  background: #e0f4e9;
+}
+.connection-status[data-status="error"] {
+  color: #8d293a;
+  background: #ffe8ec;
+}
+.connection-card a {
+  color: #583dbb;
+  font-size: 13px;
+  text-decoration: underline;
+}
+.masked-key {
+  letter-spacing: 0.1em;
+}
+.connection-dialog {
+  margin: auto;
+  width: min(92vw, 390px);
+  padding: 20px;
+  border: 1px solid #e8e1ff;
+  border-radius: 18px;
+  color: inherit;
+}
+.connection-dialog::backdrop {
+  background: #281d3a66;
+}
+.connection-dialog form {
+  margin-top: 12px;
+}
+.connection-dialog .panel-actions {
+  justify-content: flex-end;
+}
+.connection-dialog button {
+  border: 1px solid #edeef6;
+}
+.connection-dialog .panel-primary {
+  color: white;
+  background: #7054e7;
+}
+.migration-notice {
+  margin-top: 12px;
+  background: #f0edff;
+}
+.team-card b {
+  flex: none;
+}
+.team-card-role {
+  display: block;
+  color: #655f7d;
+  font-size: 12px;
+}
+.sidebar .team-card small,
+.sidebar .run-column small,
+.run-usage small {
+  width: fit-content;
+}
+.model-id,
+.run-column article {
+  overflow-wrap: anywhere;
+}
+.onboarding button {
+  background: #f7f5ff;
+}
+.onboarding button svg {
+  flex: none;
+}
+.run-column article,
+.run-report article {
+  margin-bottom: 0;
+}
+.run-column article + article {
+  margin-top: 8px;
+}
+.run-usage small {
+  margin: 4px 0 0;
 }
