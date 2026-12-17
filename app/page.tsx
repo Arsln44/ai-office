@@ -1,4 +1,5 @@
 "use client";
+import {restorePolicy} from "./council"
 import { useAlerts } from "./Alerts";
 import "./mobile.css";
 import { Preview } from "./Preview";
@@ -97,6 +98,7 @@ export default function Home() {
       try {
         await Promise.all([loadTeam(), loadLook(), loadCredentialStatus()]);
         initSettings();
+        restorePolicy();
         await restore();
         setRunGoal(useRun.getState().goal);
         if (!active) return;
