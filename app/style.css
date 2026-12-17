@@ -131,3 +131,42 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+form {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  bottom: 14px;
+  right: 4%;
+  width: min(68%, 650px);
+  background: white;
+  border-radius: 18px;
+  padding: 7px;
+  box-shadow: 0 6px 24px #37356218;
+}
+form input:not([type="checkbox"]) {
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+form button {
+  background: #7054e7;
+  color: white;
+  padding: 11px 19px;
+}
+article {
+  background: #f6f6ff;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  max-height: 330px;
+  overflow: auto;
+}
+@media (max-width: 850px) {
+  nav {
+    bottom: auto;
+    top: 5px;
+  }
+  form {
+    width: 92%;
+  }
+}

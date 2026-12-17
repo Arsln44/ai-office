@@ -1,3 +1,4 @@
+import { useRun } from "./engine";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { RoundedBox, OrbitControls, Html } from "@react-three/drei";
 import { useRef, useEffect } from "react";
@@ -182,6 +183,7 @@ function Plant({ x, z }: { x: number; z: number }) {
   );
 }
 function Room() {
+  const tasks = useRun((s) => s.tasks);
   const agents = useOffice((s) => s.team);
   return (
     <>
@@ -200,11 +202,29 @@ function Room() {
       ))}
       {piece(0, 1.98, -4.13, 5, 2.15, 0.2, wood)}
       {piece(0, 1.98, -4, 4.8, 1.95, 0.1, white)}
-      {team.map((a, i) => (
-        <group key={i}>
-          {piece(i * 0.85 - 1.7, 2.38, -3.9, 0.6, 0.46, 0.1, a.color)}
-        </group>
-      ))}
+      {tasks.length
+        ? tasks.map((t, i) => (
+            <group key={i}>
+              {piece(
+                t.status * 1.1 - 1.65,
+                2.65 -
+                  (tasks.slice(0, i).filter((x) => x.status === t.status)
+                    .length %
+                    5) *
+                    0.34,
+                -3.9,
+                0.82,
+                0.27,
+                0.1,
+                ["#ffd488", "#80bcff", "#ae93ff", "#65cc99"][t.status],
+              )}
+            </group>
+          ))
+        : team.map((a, i) => (
+            <group key={i}>
+              {piece(i * 0.85 - 1.7, 2.38, -3.9, 0.6, 0.46, 0.1, a.color)}
+            </group>
+          ))}
       <Plant x={-4.5} z={-3.55} />
       <Plant x={4.5} z={-3.5} />
       <Plant x={4.55} z={3.5} />
