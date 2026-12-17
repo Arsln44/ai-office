@@ -63,6 +63,15 @@ try {
     });
   });
   await page.goto(process.env.URL || "http://localhost:3000");
+  await page.waitForSelector("canvas");
+  await page.evaluate(() => {
+    window.signals = new Set();
+    new MutationObserver(() =>
+      document
+        .querySelectorAll(".desk-event")
+        .forEach((el) => window.signals.add(el.getAttribute("aria-label"))),
+    ).observe(document.body, { subtree: true, childList: true });
+  });
   await page.getByText("Workflow settings").click();
   await page.getByLabel(/Run JS/).check();
   await page.fill("form input", goal);
@@ -75,6 +84,10 @@ try {
   assert.match(results[0].error, /AssertionError/);
   assert.match(results[1].output, /4 operations passed/);
   assert(reviewed);
+  const signals = await page.evaluate(() => [...window.signals]);
+  console.log("Desk signals", signals);
+  assert(signals.includes("Running tests"));
+  assert(signals.some((label) => label.startsWith("Saved ")));
   await page.reload();
   await page.getByRole("button", { name: "Project files" }).click();
   await page

@@ -1,3 +1,4 @@
+import { DeskSignals } from "./DeskSignals";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { useEffect, useRef } from "react";
@@ -67,6 +68,7 @@ export default function Office() {
         />
         <Room />
         <People />
+        <DeskSignals />
         <Fit />
         <AdaptiveResolution />
         <OrbitControls

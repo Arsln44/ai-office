@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { snapshot } from "./context";
-export const useSandbox = create(() => ({ enabled: false }));
+export const useSandbox = create(() => ({
+  enabled: false,
+  active: {} as Record<string, number>,
+}));
 type Result = { ok: boolean; output: string; error?: string };
 // Only fixed, locally installed runtime assets are fetched by the parent.
 // The child has a unique opaque origin and passes its private port to the worker.
@@ -86,6 +89,7 @@ export async function execute(
 export async function testFiles(
   run: string,
   task: number,
+  tester: string,
   signal: AbortSignal,
   log: (s: string) => void,
 ) {
@@ -105,7 +109,15 @@ export async function testFiles(
     for (const f of candidates.slice(0, 3)) {
       signal.throwIfAborted();
       log("Tester · Running " + f.path);
-      const result = await execute(f.path, sources, signal);
+      function mark(delta: number) {
+        useSandbox.setState((s) => ({
+          active: { ...s.active, [tester]: (s.active[tester] || 0) + delta },
+        }));
+      }
+      mark(1);
+      const result = await execute(f.path, sources, signal).finally(() =>
+        mark(-1),
+      );
       signal.throwIfAborted();
       log(
         f.path +

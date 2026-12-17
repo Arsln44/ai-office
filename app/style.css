@@ -316,3 +316,20 @@ form {
     grid-template-rows: 30% 1fr;
   }
 }
+.desk-event {
+  display: grid;
+  place-items: center;
+  color: #377862;
+  background: #f6fff9;
+  border: 1px solid #b7daca;
+  padding: 4px;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px #21153033;
+  animation: appear 0.18s ease-out;
+}
+.desk-event[aria-label="Running tests"] {
+  background: #303941;
+  color: #93f5c9;
+  border: none;
+  padding: 2px;
+}
