@@ -71,3 +71,27 @@ meeting("", [], true);
 assert.deepEqual(events.step(0.1).ids, []);
 events.unsubscribe();
 console.log("Breaks, concurrent meetings and cancellation passed");
+
+// Simulate a quarter hour without model activity. Count the trip home too.
+const quiet = ids.map((id) => new Walker(id));
+const lastBreak = new Map();
+for (let frame = 0; frame < 9000; frame++) {
+  const now = frame / 10;
+  advance(quiet, 0.1, now, {}, "", []);
+  const away = quiet.filter(
+    (w) =>
+      !w.arrived ||
+      w.action ||
+      w.cell[0] !== desks[w.id][0] ||
+      w.cell[1] !== desks[w.id][1],
+  );
+  assert(away.length <= 1);
+  for (const w of away) {
+    if (w.action && lastBreak.get(w.id) !== w.until) {
+      assert(w.until - (lastBreak.get(w.id) ?? -Infinity) >= 150);
+      lastBreak.set(w.id, w.until);
+    }
+  }
+}
+assert.equal(lastBreak.size, 6);
+console.log("Quiet office break frequency and exclusivity passed");

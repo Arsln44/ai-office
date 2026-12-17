@@ -1,7 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Group } from "three";
+import { Group, MathUtils, Color } from "three";
 import { Model, Parts } from "./Shapes";
 import { set, useOffice, team } from "./store";
 import { presentation } from "./meetings";
@@ -9,7 +9,7 @@ import { Walker, advance } from "./walk";
 import { useRun } from "./engine";
 const ink = "#32253b",
   cream = "#fff2d4",
-  gold = "#ffbc47";
+  gold = "#b69f77";
 const looks = ["Orchestrator", "Researcher", "Developer", "Tester", "Reviewer"];
 function style(a: (typeof team)[number]) {
   const i = looks.findIndex((r) => r.toLowerCase() === a.role.toLowerCase());
@@ -19,12 +19,12 @@ function doll(i: number, color: string) {
   const p = new Parts(),
     { orb: o, box: b } = p;
   const hair = [
-      "#753e52",
-      "#7f482d",
+      "#544149",
+      "#644935",
       "#25233c",
-      "#ac523c",
-      "#59354b",
-      "#bf7648",
+      "#956650",
+      "#43393e",
+      "#86614b",
     ][i],
     skin = ["#ffceac", "#d68962", "#ffddba", "#ffbb91", "#c88662", "#ffe1be"][
       i
@@ -69,7 +69,7 @@ function doll(i: number, color: string) {
         0.47,
         0.33,
         0.29,
-        i === 0 ? "#ed5d79" : color,
+        i === 0 ? "#b98790" : color,
         s * 0.4,
       );
     o(0.46, 2.62, 0.53, 0.21, 0.21, 0.18, gold);
@@ -90,14 +90,14 @@ function doll(i: number, color: string) {
   }
   if (i === 2) {
     p.add("ring", 0, 1.98, 0, 1.86, 1.77, 1, ink);
-    b(0, 1.33, 0.33, 1.01, 0.23, 0.5, "#287a78");
+    b(0, 1.33, 0.33, 1.01, 0.23, 0.5, "#556956");
   }
   if (i === 3 || i === 5) {
     o(0, 2.51, -0.04, 1.74, 0.95, 1.57, color);
     p.tube(0, 2.43, -0.01, 1.76, 0.25, 1.61, color);
     o(0, 3, 0, 0.43, 0.43, 0.43, cream);
-    b(0, 1.34, 0.23, 1.07, 0.23, 0.7, "#ed5456");
-    b(0.28, 1.1, 0.48, 0.24, 0.57, 0.13, "#ed5456");
+    b(0, 1.34, 0.23, 1.07, 0.23, 0.7, "#84736c");
+    b(0.28, 1.1, 0.48, 0.24, 0.57, 0.13, "#84736c");
   }
   if (i === 3) {
     p.add("ring", 0.64, 1.27, 0.74, 0.59, 0.59, 0.58, ink);
@@ -123,7 +123,11 @@ const captions: Record<string, string> = {
 };
 function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
   const i = style(a),
-    parts = useMemo(() => doll(i, a.color), [i, a.color]);
+    parts = useMemo(
+      () =>
+        doll(i, new Color(a.color).lerp(new Color("#979899"), 0.25).getStyle()),
+      [i, a.color],
+    );
   const root = useRef<Group>(null),
     torso = useRef<Group>(null),
     eyes = useRef<Group>(null),
@@ -136,14 +140,13 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime + i * 2.3,
       moving = !!w.next,
-      step = Math.sin(t * 15),
+      step = Math.sin(t * 9),
       state = useOffice.getState().states[w.id] || "Idle",
       act = w.arrived ? w.action : "";
     const meet = ["Plan", "Review", "Summary"].includes(act);
-    const seated =
-      w.arrived && (!act || meet || act === "Lounge" || act === "Host");
+    const seated = w.arrived && (!act || meet);
     const idle = state === "Idle" && !act && !moving;
-    const gesture = Math.pow(Math.max(0, Math.cos(t * 0.98)), 5);
+    const gesture = Math.pow(Math.max(0, Math.cos(t * 0.22 + 2)), 65);
     const angle = moving
       ? Math.atan2(w.next![0] - w.cell[0], w.next![1] - w.cell[1])
       : meet
@@ -152,42 +155,39 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
           ? Math.PI
           : act === "Coffee"
             ? 1.57
-            : act === "Water"
-              ? -0.87
-              : act === "Chat"
-                ? w.cell[0] === 3
-                  ? 1.57
-                  : -1.57
-                : act === "Host"
-                  ? w.cell[0] > 0
-                    ? -1.57
-                    : 1.57
-                  : idle && i === 2
-                    ? gesture * 5
-                    : 0;
+            : idle
+              ? gesture * 0.08
+              : 0;
     root.current!.rotation.y +=
       Math.atan2(
         Math.sin(angle - root.current!.rotation.y),
         Math.cos(angle - root.current!.rotation.y),
-      ) * Math.min(1, dt * 10);
+      ) *
+      (1 - Math.exp(-dt * 7));
     const body = torso.current!;
     root.current!.position.set(
       w.x,
-      (seated ? 0.27 : 0) +
-        (moving
-          ? 0.11 * Math.abs(step)
-          : state === "Success"
-            ? 0.28 * Math.abs(Math.sin(t * 6))
-            : 0),
+      MathUtils.damp(
+        root.current!.position.y,
+        seated ? 0.27 : moving ? 0.036 * Math.abs(step) : 0,
+        12,
+        dt,
+      ),
       w.z,
     );
-    body.rotation.x = moving
-      ? 0.1
-      : -0.28 - (idle && i === 1 ? gesture * 0.28 : 0);
-    body.rotation.z = moving
-      ? 0.08 * step
-      : 0.032 * Math.sin(t * 2) + (idle && i === 4 ? 0.18 * gesture : 0);
-    body.position.y = 0.038 * Math.sin(t * 3);
+    body.rotation.x = MathUtils.damp(
+      body.rotation.x,
+      moving ? 0.06 : -0.28 + (idle && i !== 0 ? gesture * 0.09 : 0),
+      9,
+      dt,
+    );
+    body.rotation.z = MathUtils.damp(
+      body.rotation.z,
+      moving ? 0.033 * step : 0,
+      10,
+      dt,
+    );
+    body.position.y = 0.012 * Math.sin(t * 1.65);
     eyes.current!.scale.y = t % 3.8 < 0.14 ? 0.08 : 1;
     const drink = act === "Coffee" || (idle && i === 0 && gesture > 0.04);
     cup.current!.visible = drink;
@@ -199,17 +199,17 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
         1.02 +
         (state === "Typing"
           ? 0.11 * step * s
-          : act === "Stretch" || state === "Success" || (idle && i === 3)
-            ? gesture * 0.79
+          : state === "Success"
+            ? 0.09
             : drink && j
               ? 0.51 * gesture
               : meet
-                ? 0.17 * Math.sin(t * 5 + s)
+                ? 0.09 * Math.sin(t * 3 + s)
                 : 0);
-      arm.position.z = 0.42 + (moving ? 0.33 * step * s : 0);
+      arm.position.z = 0.42 + (moving ? 0.21 * step * s : 0);
       feet.current!.children[j].position.z = seated
         ? 0.42
-        : 0.13 + (moving ? 0.34 * step * s : 0);
+        : 0.13 + (moving ? 0.23 * step * s : 0);
     }
     const text = moving
       ? ""

@@ -25,7 +25,7 @@ function Fit() {
   const { get, size } = useThree();
   useEffect(() => {
     const camera = get().camera;
-    camera.zoom = Math.min(size.width / 21.8, size.height / 18.4);
+    camera.zoom = Math.min(size.width / 21.8, size.height / 19.25);
     camera.updateProjectionMatrix();
   }, [get, size]);
   return null;
@@ -38,7 +38,7 @@ export default function Office() {
       ? c.zoom * n
       : Math.min(
           controls.current.domElement.clientWidth / 21.8,
-          controls.current.domElement.clientHeight / 18.4,
+          controls.current.domElement.clientHeight / 19.25,
         );
     c.updateProjectionMatrix();
   }
@@ -48,9 +48,9 @@ export default function Office() {
         orthographic
         shadows
         dpr={[1, 1.5]}
-        camera={{ position: [0, 21, 16], zoom: 55 }}
+        camera={{ position: [0, 21.75, 16], zoom: 55 }}
       >
-        <hemisphereLight args={["#fff0df", "#f0ac99", 1.26]} />
+        <hemisphereLight args={["#fffefa", "#e7edf4", 1.82]} />
         <directionalLight
           position={[-6, 16, 8]}
           castShadow
@@ -62,30 +62,15 @@ export default function Office() {
           shadow-normalBias={0.035}
           shadow-bias={-0.0004}
           shadow-radius={4}
-          intensity={1.57}
-          color="#ffebdb"
-        />
-        {[-9, 9].map((x) => (
-          <pointLight
-            key={x}
-            position={[x, 2.53, 3.32]}
-            intensity={37}
-            color="#ffc060"
-            distance={7}
-          />
-        ))}
-        <pointLight
-          position={[0, 4, -5]}
-          intensity={30}
-          color="#ffcb77"
-          distance={10}
+          intensity={1.12}
+          color="#fffaf3"
         />
         <Room />
         <People />
         <Fit />
         <AdaptiveResolution />
         <OrbitControls
-          target={[0, 2.1, 0]}
+          target={[0, 2.85, 0]}
           ref={controls}
           enableRotate={false}
           mouseButtons={{ LEFT: 2, MIDDLE: 1, RIGHT: 2 }}

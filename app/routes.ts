@@ -19,10 +19,7 @@ export const seats: Cell[] = [
 ];
 export const stops: Record<string, Cell> = {
   Coffee: [5, 0],
-  Window: [2, -4],
-  Lounge: [-5, 0],
-  Water: [-3, 0],
-  Stretch: [2, 2],
+  Window: [3, -4],
 };
 export const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1];
 export function solid([x, z]: Cell) {
@@ -31,7 +28,7 @@ export function solid([x, z]: Cell) {
     z < -4 ||
     z > 3 ||
     (!z && Math.abs(x) < 2) ||
-    (x === -4 && z === 1) ||
+    (Math.abs(x) === 5 && z === 2) ||
     (Math.abs(x) >= 4 && z === -4) ||
     (Math.abs(x) === 5 && Math.abs(z) === 1) ||
     desks.some(([u, v]) => z === v + 1 && Math.abs(u - x) <= 1)

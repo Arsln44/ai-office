@@ -1,279 +1,183 @@
-import { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { Group } from "three";
+import { useMemo } from "react";
 import { Model, Parts } from "./Shapes";
 import { Windows } from "./Windows";
 import { useOffice, team } from "./store";
 import { useRun } from "./engine";
 import { desks, seats, tile } from "./routes";
-const cream = "#ffe3b7",
-  oak = "#bc744c",
-  walnut = "#64394a",
-  pink = "#e78378",
-  ink = "#34314c",
-  mint = "#67b599",
-  gold = "#ffc052";
-function plant(p: Parts, x: number, y: number, z: number, k: number) {
-  p.tube(x, y + 0.35 * k, z, 0.81 * k, 0.7 * k, 0.81 * k, cream);
-  for (let i = -2; i <= 2; i++)
+const white = "#efefeb",
+  metal = "#444e59",
+  oak = "#d6bea0",
+  slate = "#71818a";
+function plant(p: Parts, x: number, z: number) {
+  p.tube(x, 0.57, z, 1.08, 1.14, 1.08, white);
+  p.tube(x, 1.14, z, 0.94, 0.04, 0.94, "#504c46");
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4,
+      h = 1.4 + (i % 4) * 0.3;
     p.add(
       "orb",
-      x + i * 0.17 * k,
-      y + (1.22 - 0.09 * Math.abs(i)) * k,
-      z + (i % 2) * 0.18 * k,
-      0.36 * k,
-      1.24 * k,
-      0.4 * k,
-      i % 2 ? "#36846a" : "#7eba71",
-      -i * 0.45,
+      x + Math.cos(a) * 0.42,
+      1.06 + h * 0.35,
+      z + Math.sin(a) * 0.42,
+      0.41,
+      h,
+      0.39,
+      i % 2 ? "#487660" : "#74947a",
+      -0.55 * Math.cos(a),
+      0.55 * Math.sin(a),
     );
+  }
 }
 function interior(winter: boolean, agents: typeof team) {
   const p = new Parts(),
     { box: b, orb: o, tube: c } = p;
-  b(0, -0.41, 0, 20.3, 0.73, 15.4, walnut);
-  for (let i = 0; i < 24; i++)
-    for (let j = 0; j < 5; j++) {
-      const l = Math.max(-10, -10 + 5 * j - (i % 3) * 1.6),
-        r = Math.min(10, -5 + 5 * j - (i % 3) * 1.6);
-      if (r > l)
-        p.add(
-          "plank",
-          (l + r) / 2,
-          -0.07,
-          i * 0.625 - 7.19,
-          r - l - 0.015,
-          0.15,
-          0.616,
-          ["#c98658", "#d89767", "#d48f62", "#d99464"][(i * 3 + j) % 4],
-        );
-    }
-  for (let i = -10; i <= 10; i += 2.5) b(i, 3, -7.22, 0.15, 6, 0.3, walnut);
-  for (const y of [0.14, 4.65, 6]) b(0, y, -7.21, 20.2, 0.18, 0.38, walnut);
-  if (winter)
-    for (let i = -9; i <= 9; i++) o(i, 0.3, -7.18, 1.7, 0.3, 0.47, "#e5efff");
+  p.add("plank", 0, -0.27, 0, 20.27, 0.46, 15.3, "#929ba3");
+  for (let i = 0; i < 16; i++)
+    for (let j = 0; j < 12; j++)
+      p.add(
+        "plank",
+        (i - 7.5) * 1.25,
+        -0.035,
+        (j - 5.5) * 1.25,
+        1.248,
+        0.07,
+        1.248,
+        (i + j) % 2 ? "#c5c8ca" : "#c9cccd",
+      );
+  p.add("plank", 0, 3.8, -7.53, 20.2, 7.6, 0.38, white);
+  b(0, 0.16, -7.25, 20, 0.31, 0.1, "#b4b7b7");
   for (const s of [-1, 1]) {
-    b(10 * s, 1.13, 0, 0.34, 2.36, 15.3, "#975755");
-    b(10 * s, 2.34, 0, 0.45, 0.15, 15.3, cream);
-    for (let i = 0; i < 15; i++) b(9.8 * s, 1, i - 7, 0.14, 2, 0.08, oak);
+    p.add("plank", s * 10, 1.04, 0, 0.24, 2.1, 15.2, white);
+    b(s * 9.84, 0.14, 0, 0.08, 0.25, 15, "#b4b7b7");
+    p.add("plank", s * 4.55, 3.87, -7.29, 3.46, 6.48, 0.18, "#29333e");
+    b(s * 4.55, 0.63, -7.12, 3.55, 0.12, 0.47, "#39424a");
+    b(s * 4.55, 2.03, -7.1, 3.28, 0.065, 0.075, "#323d48");
   }
-  // woven oval with border and stitches
-  c(0, 0.024, 0, 9.9, 0.032, 6.9, "#8b4446");
-  c(0, 0.05, 0, 9.62, 0.03, 6.64, "#f2b980");
-  c(0, 0.067, 0, 9.32, 0.026, 6.33, "#b95250");
-  for (let i = 0; i < 54; i++) {
-    const t = (i * Math.PI) / 27;
+  // Recessed LED strips at the ceiling edge
+  p.add("plank", 0, 7.59, -7.13, 20.2, 0.18, 0.96, "#c6cacf");
+  p.add("plank", 0, 4.55, -7.23, 4.32, 2.45, 0.16, slate);
+  p.add("plank", 0, 4.55, -7.12, 4.2, 2.32, 0.11, "#fafbf9");
+  for (let i = 0; i < 4; i++) {
+    b(
+      -1.5 + i,
+      5.34,
+      -7.04,
+      0.71,
+      0.16,
+      0.04,
+      ["#aabaca", "#879fb5", "#cbbdb0", "#8aa99a"][i],
+    );
+    if (i < 3) b(-1 + i, 4.51, -7.04, 0.013, 1.97, 0.03, "#cdd4da");
+  }
+  c(0, 0.025, 0, 8.5, 0.04, 5.7, "#b5babe");
+  c(0, 0.58, 0, 1.67, 1.06, 0.91, metal);
+  c(0, 1.11, 0, 4.77, 0.17, 2.07, oak);
+  c(0, 1.21, 0, 4.75, 0.055, 2.05, "#e7d6bf");
+  b(0, 1.25, 0, 0.81, 0.03, 0.22, metal);
+  function chair(x: number, z: number, angle: number) {
+    c(x, 0.19, z, 0.96, 0.09, 0.96, metal);
+    c(x, 0.41, z, 0.14, 0.48, 0.14, metal);
+    p.add("box", x, 0.67, z, 1.17, 0.25, 1.02, slate, 0, 0, angle);
     p.add(
       "box",
-      4.5 * Math.cos(t),
-      0.09,
-      3 * Math.sin(t),
-      0.16,
-      0.025,
-      0.09,
-      cream,
+      x - 0.52 * Math.sin(angle),
+      1.13,
+      z - 0.52 * Math.cos(angle),
+      1.12,
+      1.13,
+      0.17,
+      "#56646f",
       0,
-      0,
-      -t,
+      -0.12,
+      angle,
     );
+    for (const s of [-1, 1])
+      p.add(
+        "box",
+        x + 0.56 * s * Math.cos(angle),
+        0.92,
+        z - 0.56 * s * Math.sin(angle),
+        0.09,
+        0.12,
+        0.65,
+        metal,
+        0,
+        0,
+        angle,
+      );
   }
-  c(0, 0.58, 0, 2, 0.98, 1.35, walnut);
-  c(0, 1.07, 0, 4.83, 0.27, 2.09, oak);
-  c(0, 1.22, 0, 4.78, 0.08, 2.04, cream);
-  plant(p, 0, 1.25, 0, 0.43);
-  for (const s of [-1, 1]) {
-    b(s * 1.3, 1.28, 0, 0.63, 0.05, 0.73, s < 0 ? mint : pink);
-    b(s * 1.3, 1.32, 0, 0.52, 0.045, 0.62, "#fff4df");
-  }
-  function chair(x: number, z: number, color: string) {
-    c(x, 0.18, z, 1.15, 0.12, 1.15, walnut);
-    c(x, 0.4, z, 0.22, 0.48, 0.22, walnut);
-    b(x, 0.61, z, 1.23, 0.29, 1.1, color);
-  }
-  for (const [u, v] of seats) chair(u * tile, v * tile, "#528e8e");
+  for (const [u, v] of seats) chair(u * tile, v * tile, Math.atan2(-u, -v));
   desks.forEach(([u, v], id) => {
     const x = u * tile,
       z = v * tile,
-      a = agents.find((t) => t.id === id),
-      col = a?.color || "#b49785";
-    chair(x, z, col);
-    b(x, 0.95, z - 0.51, 1.23, 0.87, 0.23, col);
+      a = agents.find((t) => t.id === id);
+    chair(x, z, 0);
     for (const s of [-1, 1])
-      b(x + s * 1.42, 0.55, z + 1.27, 0.23, 1.11, 1.23, walnut);
-    b(x, 1.05, z + 1.26, 3.63, 0.24, 1.44, oak);
-    b(x, 1.18, z + 1.26, 3.56, 0.06, 1.38, cream);
+      for (const d of [-1, 1])
+        b(x + s * 1.56, 0.55, z + 1.26 + d * 0.52, 0.105, 1.1, 0.105, metal);
+    p.add("plank", x, 1.11, z + 1.26, 3.63, 0.15, 1.48, oak);
+    p.add("plank", x, 1.19, z + 1.26, 3.62, 0.04, 1.47, white);
     if (!a) return;
-    b(x, 1.24, z + 0.9, 1.16, 0.07, 0.39, ink);
-    for (let i = 0; i < 8; i++)
-      b(x - 0.45 + i * 0.13, 1.28, z + 0.9, 0.1, 0.03, 0.28, "#aeacbe");
-    b(x, 1.32, z + 1.68, 0.31, 0.37, 0.21, ink);
-    b(x, 1.69, z + 1.68, 1.51, 0.92, 0.16, ink);
-    b(x, 1.69, z + 1.78, 1.4, 0.82, 0.07, "#585477");
-    o(x, 1.69, z + 1.83, 0.22, 0.22, 0.05, col);
-    c(x + 0.99, 1.39, z + 1, 0.34, 0.38, 0.34, col);
-    c(x + 0.99, 1.59, z + 1, 0.27, 0.02, 0.27, walnut);
-    p.add("ring", x + 1.17, 1.4, z + 1, 0.24, 0.28, 0.24, col);
-    if (/Research|Review/i.test(a.role))
-      for (let i = 0; i < 3; i++)
-        b(
-          x - 1.14,
-          1.3 + i * 0.14,
-          z + 1.29,
-          0.83,
-          0.14,
-          0.58,
-          [pink, mint, gold][i],
-        );
-    else if (/Developer/i.test(a.role)) {
-      p.add("ring", x - 1.2, 1.59, z + 1.25, 0.61, 0.67, 0.35, ink);
-      for (const s of [-1, 1])
-        o(x - 1.2 + s * 0.29, 1.4, z + 1.25, 0.23, 0.39, 0.32, col);
-    } else plant(p, x - 1.22, 1.22, z + 1.23, 0.48);
-    if (id % 2 === 0) {
-      b(x + 1.37, 1.52, z + 1.76, 0.52, 0.6, 0.1, walnut);
-      b(x + 1.37, 1.52, z + 1.83, 0.4, 0.49, 0.03, col);
-      o(x + 1.37, 1.57, z + 1.85, 0.21, 0.21, 0.04, cream);
-    }
+    b(x, 1.24, z + 0.94, 1.08, 0.06, 0.33, slate);
+    b(x, 1.25, z + 1.62, 0.66, 0.07, 0.39, metal);
+    b(x, 1.43, z + 1.62, 0.13, 0.36, 0.12, metal);
+    p.add("plank", x, 1.77, z + 1.62, 1.69, 0.94, 0.092, "#303941");
+    b(x, 1.77, z + 1.68, 0.16, 0.09, 0.03, slate);
+    c(x + 1.2, 1.38, z + 1.19, 0.31, 0.35, 0.31, slate);
+    c(x + 1.2, 1.56, z + 1.19, 0.25, 0.01, 0.25, "#594333");
+    if (id % 2) b(x - 1.22, 1.26, z + 1.35, 0.58, 0.09, 0.76, "#8c9d94");
   });
-  // Library and sofa
-  b(-8.46, 1.77, -6.73, 2.95, 3.57, 0.88, walnut);
-  for (let j = 0; j < 4; j++) {
-    b(-8.46, j * 0.8 + 0.43, -6.23, 2.94, 0.13, 0.58, oak);
-    for (let i = 0; i < 10; i++)
-      b(
-        -9.61 + i * 0.253,
-        j * 0.8 + 0.77,
-        -6.15,
-        0.23,
-        0.48 + (i % 3) * 0.065,
-        0.38,
-        [mint, pink, cream, "#7f76ad", gold][(i + j * 2) % 5],
-      );
-  }
-  b(-8.45, 0.5, 0, 2.6, 0.8, 3.95, "#427274");
-  b(-9.42, 1.24, 0, 0.67, 1.65, 4.1, mint);
-  for (const s of [-1, 1]) {
-    b(-8.19, 0.95, s * 1.7, 2.5, 1, 0.48, mint);
-    p.add(
-      "box",
-      -8.82,
-      1.32,
-      s * 0.93,
-      0.64,
-      0.95,
-      0.94,
-      s > 0 ? pink : gold,
-      -0.27,
-    );
-  }
-  plant(p, -6.3, 0, 1.25, 0.89);
-  b(9, 0.79, 0, 1.65, 1.57, 3.9, walnut);
-  b(9, 1.58, 0, 1.84, 0.17, 4, cream);
-  b(9, 2.26, -0.58, 1.2, 1.33, 1.38, ink);
-  b(8.4, 2.29, -0.58, 0.15, 0.96, 1.14, oak);
-  b(8.23, 2.55, -0.58, 0.41, 0.23, 0.7, ink);
-  for (let i = 0; i < 3; i++)
-    c(8.61, 1.85, 0.48 + 0.47 * i, 0.39, 0.39, 0.39, [cream, pink, mint][i]);
-  // board on the short return wall above the coffee counter
-  b(8.57, 1.06, -1.91, 2.82, 2.12, 0.14, walnut);
-  b(8.57, 3.16, -1.86, 2.91, 2.23, 0.23, walnut);
-  b(8.57, 3.16, -1.7, 2.72, 2.04, 0.12, cream);
-  for (let i = 0; i < 4; i++)
-    b(
-      7.6 + i * 0.64,
-      3.94,
-      -1.6,
-      0.53,
-      0.16,
-      0.04,
-      [gold, mint, pink, "#8977c2"][i],
-    );
-  for (const x of [-9.15, 9.15]) {
-    plant(p, x, 0, 5.57, 1.09);
-    c(x, 0.14, 3.32, 0.85, 0.25, 0.85, walnut);
-    c(x, 1.62, 3.32, 0.11, 3, 0.11, walnut);
-    p.add("pine", x, 3.05, 3.32, 1.39, 1, 1.39, gold);
-    p.add("light", x, 2.65, 3.32, 1.15, 0.4, 1.15, "#fff5a7");
-  }
-  for (const x of [-5, 0, 5]) {
-    c(x, 5.48, -6.83, 0.045, 1.06, 0.045, walnut);
-    p.add("light", x, 4.84, -6.83, 0.48, 0.57, 0.48, "#fff1b1");
-  }
+  plant(p, -8.3, -5.98);
+  plant(p, -8.78, 2.56);
+  plant(p, 8.78, 3.3);
+  b(9, 0.72, 0, 1.46, 1.44, 3.3, white);
+  b(9, 1.48, 0, 1.58, 0.13, 3.39, oak);
+  b(9, 2.13, -0.5, 1.05, 1.17, 1.3, metal);
+  b(8.45, 2.42, -0.5, 0.27, 0.15, 0.8, "#222831");
+  for (let i = 0; i < 2; i++)
+    c(8.76, 1.74, 0.58 + i * 0.44, 0.37, 0.37, 0.37, white);
   if (winter) {
+    c(7.93, 0.45, -6.02, 1.25, 0.9, 1.25, oak);
     for (let i = 0; i < 4; i++)
       p.add(
         "pine",
-        8.27,
-        1.48 + i * 0.91,
-        -5.94,
-        3.4 - i * 0.59,
-        2.56,
-        3.4 - i * 0.59,
-        i % 2 ? "#327761" : "#20564e",
+        7.93,
+        1.62 + i * 0.92,
+        -6.02,
+        3.2 - i * 0.57,
+        2.52,
+        3.2 - i * 0.57,
+        i % 2 ? "#30594c" : "#25473e",
       );
-    for (let i = 0; i < 26; i++) {
-      const r = 1.51 - i * 0.042;
+    for (let i = 0; i < 8; i++) {
+      const r = 1.44 - i * 0.125,
+        a = i * 2.35;
       o(
-        8.27 + r * Math.sin(i * 2.4),
-        0.56 + i * 0.16,
-        -5.94 + r * Math.cos(i * 2.4),
-        0.26,
-        0.26,
-        0.26,
-        i % 2 ? pink : gold,
+        7.93 + r * Math.sin(a),
+        1 + i * 0.48,
+        -6.02 + r * Math.cos(a),
+        0.2,
+        0.2,
+        0.2,
+        i % 2 ? "#ab4641" : "#dca855",
       );
     }
-    for (let i = 0; i < 3; i++) {
-      b(7.75 + i * 0.79, 0.42, -4.49, 0.73, 0.8, 0.72, [pink, gold, mint][i]);
-      b(7.75 + i * 0.79, 0.43, -4.49, 0.14, 0.82, 0.74, cream);
-      p.add(
-        "box",
-        8.27,
-        5.48,
-        -5.94,
-        0.21,
-        0.91,
-        0.19,
-        gold,
-        (i * Math.PI) / 3,
-      );
-    }
-  } else plant(p, 8.65, 0, -5.94, 1.7);
-  return p;
-}
-function Fairy() {
-  const ref = useRef<Group>(null);
-  const lights = useMemo(() => {
-    const p = new Parts();
-    for (let i = 0; i < 52; i++) {
-      const r = 1.77 - i * 0.024;
+    for (let i = 0; i < 38; i++) {
+      const r = 1.66 - i * 0.033;
       p.add(
         "light",
-        8.27 + r * Math.sin(i * 0.51),
-        0.61 + i * 0.083,
-        -5.94 + r * Math.cos(i * 0.51),
-        0.14,
-        0.14,
-        0.14,
-        "#fff6a0",
+        7.93 + r * Math.sin(i * 0.66),
+        0.68 + i * 0.11,
+        -6.02 + r * Math.cos(i * 0.66),
+        0.105,
+        0.105,
+        0.105,
+        "#ffe2a4",
       );
     }
-    return p;
-  }, []);
-  useFrame(({ clock }) => {
-    const mesh = ref.current!.children[0] as import("three").Mesh<
-      import("three").BufferGeometry,
-      import("three").MeshBasicMaterial
-    >;
-    mesh.material.color.setScalar(
-      0.74 + 0.26 * Math.sin(clock.elapsedTime * 2),
-    );
-  });
-  return (
-    <group ref={ref}>
-      <Model parts={lights} />
-    </group>
-  );
+    p.add("light", 7.93, 5.62, -6.02, 0.23, 0.23, 0.23, "#ffdc94");
+  }
+  return p;
 }
 export function Room() {
   const agents = useOffice((s) => s.team),
@@ -284,17 +188,30 @@ export function Room() {
     <>
       <Windows winter={winter} />
       <Model parts={parts} />
-      {winter && <Fairy />}
+      {winter && (
+        <pointLight
+          position={[8.12, 1.55, -5.47]}
+          color="#ffad45"
+          intensity={19}
+          distance={5}
+        />
+      )}
+      {[-6, 0, 6].map((x) => (
+        <mesh key={x} position={[x, 7.56, -6.62]}>
+          <boxGeometry args={[4.62, 0.11, 0.16]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      ))}
       {tasks.slice(0, 20).map((t, i) => (
         <mesh
           key={i}
           position={[
-            7.6 + t.status * 0.64,
-            3.55 -
+            -1.5 + t.status,
+            5.02 -
               (tasks.slice(0, i).filter((x) => x.status === t.status).length %
                 5) *
                 0.29,
-            -1.59,
+            -7.03,
           ]}
         >
           <boxGeometry args={[0.48, 0.23, 0.06]} />

@@ -9,7 +9,7 @@ export const team = ["Luna", "Milo", "Mochi", "Poppy", "Coco"].map(
     web: false,
     id,
     role: ["Orchestrator", "Researcher", "Developer", "Tester", "Reviewer"][id],
-    color: ["#ab93ff", "#73b8ff", "#5cd5ad", "#ffa467", "#fb8cb2"][id],
+    color: ["#89929c", "#465c77", "#879681", "#c2ae98", "#c692a0"][id],
   }),
 );
 export const useOffice = create(() => ({

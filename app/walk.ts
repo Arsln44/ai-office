@@ -10,7 +10,7 @@ export class Walker {
   rest = 0;
   constructor(public id: number) {
     this.cell = this.goal = desks[id];
-    this.rest = 8 + id * 3;
+    this.rest = 60 + id * 24 + Math.random() * 30;
   }
   get x() {
     return (
@@ -56,37 +56,23 @@ export function advance(
       t > w.until
     ) {
       w.go(home, "");
-      if (!ids.length && state === "Idle" && w.arrived && t > w.rest) {
-        const choice = [...Object.keys(stops), "Chat"][
-          Math.floor(Math.random() * 6)
-        ];
-        const other = all.find(
-          (o) =>
-            o !== w &&
-            o.arrived &&
-            !o.action &&
-            (!states[o.id] || states[o.id] === "Idle") &&
-            !ids.includes(o.id),
-        );
-        if (choice === "Chat" && other) {
-          const [x, z] = other.cell;
-          w.go([x + (x > 0 ? -1 : 1), z], "Chat");
-          other.go(other.cell, "Host");
-          other.until = t + 10;
-          other.rest = t + 24;
-        } else if (
-          stops[choice] &&
-          !all.some((o) => same(o.goal, stops[choice]))
-        )
-          w.go(stops[choice], choice);
+      // Include the walk back in the exclusive break slot.
+      if (
+        !ids.length &&
+        state === "Idle" &&
+        t > w.rest &&
+        all.every((o) => o.arrived && !o.action && same(o.cell, desks[o.id]))
+      ) {
+        const choice = Math.random() < 0.5 ? "Window" : "Coffee";
+        w.go(stops[choice], choice);
         w.until = t + 10;
-        w.rest = t + 22 + Math.random() * 18;
+        w.rest = t + 150 + Math.random() * 90;
       }
     }
   }
   for (const w of all) {
     if (w.next) {
-      w.progress += Math.min(dt, 0.15) * 3.4;
+      w.progress += Math.min(dt, 0.15) * 2.65;
       if (w.progress >= 1) {
         w.cell = w.next;
         w.next = undefined;

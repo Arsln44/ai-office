@@ -6,9 +6,9 @@ A local, single-user 3D workspace for coordinating model calls. Built with Next.
 
 ## Explore the office
 
-The orthographic camera faces the windows at 50° elevation. Under **Office settings**, turn off **Winter scenery** to remove the snow, tree and presents. The browser remembers this preference independently of the vault. Snow uses a single particle buffer. Furniture, character details and decorations use instanced geometry. The skyline is drawn at runtime on a canvas. No asset downloads or external 3D files are needed.
+The orthographic camera faces the windows at 50° elevation. Under **Office settings**, turn off **Winter scenery** to remove the snow and illuminated tree. The browser remembers this preference independently of the vault. Snow uses a small particle buffer per window. Furniture, character details and decorations use instanced geometry. The skyline is drawn at runtime on a canvas. No asset downloads or external 3D files are needed.
 
-Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. A custom role gets a sixth look. When free, teammates can stretch, chat, rest on the couch, get coffee, water a plant or visit the window. Work interrupts breaks.
+Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. A custom role gets a sixth look. Teammates mostly stay seated. One person at a time can take a short break for coffee or a skyline view, typically every three minutes per person. Work interrupts breaks.
 
 ![Planning meeting with winter scenery switched off](planning.png)
 

@@ -220,8 +220,8 @@ header button {
   }
 }
 .speech {
-  background: #fff9ea;
-  color: #663e45;
+  background: #ffffff;
+  color: #435361;
   white-space: nowrap;
   border-radius: 16px;
   padding: 6px 10px;
@@ -231,9 +231,9 @@ header button {
 section {
   background: radial-gradient(
     ellipse at 50% 55%,
-    #b78881,
-    #57435b 70%,
-    #322c49
+    #e5eaed,
+    #cbd2d9 70%,
+    #b9c2cd
   );
 }
 nav,
