@@ -6,6 +6,19 @@ const task = z.object({
   stage: z.string(),
 });
 export const formats = {
+  minutes: z.object({
+    digest: z.string(),
+    actions: z
+      .array(
+        z.object({
+          owner: z.number().int(),
+          task: z.string().min(1),
+          update: z.number().int(),
+        }),
+      )
+      .max(8),
+    questions: z.array(z.string()),
+  }),
   agenda: z.object({
     question: z.string(),
     context: z.string(),

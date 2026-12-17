@@ -57,6 +57,21 @@ export function Market({
         )}
         {error}
         <div className="shelves">
+          {["All", "Business"].includes(category) &&
+            "ada meeting assistant toplantı asistanı".includes(
+              q.toLowerCase(),
+            ) && (
+              <article>
+                <Portrait agent={{ ...team[0], color: "#657888", id: 1 }} />
+                <h2>Ada</h2>
+                <strong>Meeting assistant · Toplantı Asistanı</strong>
+                <p>
+                  Records decisions, owners and open questions. Uses a low-cost
+                  model on the coordinator’s provider.
+                </p>
+                <footer>Built in · On team</footer>
+              </article>
+            )}
           {catalog.map((p) => {
             if (
               (category !== "All" && p.category !== category) ||

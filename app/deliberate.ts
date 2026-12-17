@@ -9,6 +9,7 @@ type Synthesis = z.infer<typeof formats.synthesis>;
 type Entry = { name: string; text: string };
 export type Result = { choice: string; reason: string };
 export type Session = {
+  end?:()=>void;
   kind: Trigger;
   question: string;
   context: string;
