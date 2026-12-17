@@ -150,6 +150,49 @@ try {
     await click("Exit replay");
     assert.equal(calls, 0);
   }
+  if (stage === 5) {
+    await click("Settings", "tab");
+    await p.getByText("Office settings", { exact: true }).click();
+    const theme = p.getByLabel("Office theme");
+    assert.equal(await theme.inputValue(), "winter");
+    for (const t of ["beach", "library", "space"]) {
+      await theme.selectOption(t);
+      await p.waitForTimeout(2400);
+      await shot(t);
+    }
+    await click("Team", "tab");
+    await p.getByRole("button", { name: /Milo/ }).click();
+    await p.getByText("Appearance", { exact: true }).click();
+    await p.getByLabel("Beanie", { exact: true }).selectOption("on");
+    await p.getByLabel("Outfit", { exact: true }).selectOption("#629887");
+    await p
+      .getByText("Appearance", { exact: true })
+      .evaluate((el) =>
+        el
+          .closest("aside")
+          .scrollTo(
+            0,
+            el.getBoundingClientRect().top -
+              el.closest("aside").getBoundingClientRect().top +
+              el.closest("aside").scrollTop -
+              100,
+          ),
+      );
+    await shot("appearance");
+    await click("Save");
+    await p.getByText("Saved", { exact: true }).waitFor();
+    await p.reload();
+    await click("Settings", "tab");
+    await p.getByText("Office settings", { exact: true }).click();
+    assert.equal(await theme.inputValue(), "space");
+    await click("Team", "tab");
+    await p.getByRole("button", { name: /Milo/ }).click();
+    await p.getByText("Appearance", { exact: true }).click();
+    assert.equal(
+      await p.getByLabel("Beanie", { exact: true }).inputValue(),
+      "on",
+    );
+  }
   assert.deepEqual(errors, []);
   console.log("Product stage passed", stage);
 } finally {

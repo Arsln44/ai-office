@@ -1,3 +1,4 @@
+import { look, themes } from "./look";
 import { WallPlan } from "./WallPlan";
 import { useMemo } from "react";
 import { Model, Parts } from "./Shapes";
@@ -29,7 +30,12 @@ function plant(p: Parts, x: number, z: number) {
     );
   }
 }
-function interior(winter: boolean, agents: typeof team) {
+function interior(
+  winter: boolean,
+  agents: typeof team,
+  theme: (typeof themes)[number],
+) {
+  const white = theme.wall;
   const p = new Parts(),
     { box: b, orb: o, tube: c } = p;
 
@@ -47,7 +53,7 @@ function interior(winter: boolean, agents: typeof team) {
           r - l - 0.012,
           0.15,
           0.616,
-          ["#c18d6d", "#d0a080", "#c99976", "#cc9775"][(i * 3 + j) % 4],
+          theme.floor[(i * 3 + j) % 4],
         );
     }
   p.add("plank", 0, 3.8, -10.03, 26.3, 7.6, 0.38, white);
@@ -67,13 +73,13 @@ function interior(winter: boolean, agents: typeof team) {
     const lx = s * 11.86;
     c(lx, 0.13, 3.7, 0.91, 0.2, 0.91, metal);
     c(lx, 1.67, 3.7, 0.09, 3.2, 0.09, metal);
-    p.add("pine", lx, 3.34, 3.7, 1.54, 1.11, 1.54, "#f7c986");
+    p.add("pine", lx, 3.34, 3.7, 1.54, 1.11, 1.54, theme.decor);
     p.add("light", lx, 2.88, 3.7, 1.28, 0.38, 1.28, "#ffe1a1");
   }
   p.add("plank", 0, 4.55, -9.73, 4.32, 2.45, 0.16, slate);
   const tz = tableRow * tile;
   b(0, 0.04, tz, 11.2, 0.065, 5.38, "#a37566");
-  b(0, 0.078, tz, 10.94, 0.035, 5.12, "#b98e7d");
+  b(0, 0.078, tz, 10.94, 0.035, 5.12, theme.rug);
   for (const s of [-1, 1]) b(s * 2.92, 0.59, tz, 0.31, 1.05, 1.74, metal);
   b(0, 1.12, tz, 7.56, 0.22, 2.02, "#a16d51");
   b(0, 1.235, tz, 7.5, 0.065, 1.99, "#e5bf96");
@@ -133,15 +139,7 @@ function interior(winter: boolean, agents: typeof team) {
       mid = side * (13 + width / 2);
     b(mid, -0.29, 0, width, 0.5, 20.36, "#79524a");
     for (let i = 0; i < 32; i++)
-      b(
-        mid,
-        -0.07,
-        (i - 15.5) * 0.625,
-        width,
-        0.15,
-        0.616,
-        ["#c18d6d", "#d0a080", "#c99976", "#cc9775"][i % 4],
-      );
+      b(mid, -0.07, (i - 15.5) * 0.625, width, 0.15, 0.616, theme.floor[i % 4]);
     b(mid, 3.8, -10.03, width, 7.6, 0.38, white);
     b(side * (13 + width), 1.24, 0, 0.3, 2.55, 20.2, white);
 
@@ -205,19 +203,21 @@ function interior(winter: boolean, agents: typeof team) {
       -0.33,
     );
   }
-  b(-11.41, 1.97, -9.04, 2.86, 3.94, 1.16, metal);
-  for (let j = 0; j < 4; j++) {
-    b(-11.41, 0.42 + j * 0.85, -8.39, 2.87, 0.14, 0.5, "#aa7857");
-    for (let i = 0; i < 8; i++)
-      b(
-        -12.49 + i * 0.292,
-        0.81 + j * 0.85,
-        -8.31,
-        0.26,
-        0.52 + (i % 3) * 0.07,
-        0.41,
-        [slate, "#c9a88b", "#977574", "#758095"][(i + j) % 4],
-      );
+  if (theme.object !== "shelves" && theme.object !== "planet") {
+    b(-11.41, 1.97, -9.04, 2.86, 3.94, 1.16, metal);
+    for (let j = 0; j < 4; j++) {
+      b(-11.41, 0.42 + j * 0.85, -8.39, 2.87, 0.14, 0.5, "#aa7857");
+      for (let i = 0; i < 8; i++)
+        b(
+          -12.49 + i * 0.292,
+          0.81 + j * 0.85,
+          -8.31,
+          0.26,
+          0.52 + (i % 3) * 0.07,
+          0.41,
+          [slate, "#c9a88b", "#977574", "#758095"][(i + j) % 4],
+        );
+    }
   }
   plant(p, -11.35, -5.62);
   plant(p, 11.44, 7.51);
@@ -269,12 +269,71 @@ function interior(winter: boolean, agents: typeof team) {
     }
     p.add("light", 9.02, 5.62, -8.34, 0.23, 0.23, 0.23, "#ffdc94");
   }
+  if (theme.object === "palm") {
+    c(9, 2, -7.8, 0.45, 4, 0.45, "#ad7146");
+    for (let j = 0; j < 9; j++) {
+      const angle = j * 0.7;
+      p.add(
+        "orb",
+        9 + Math.sin(angle),
+        4.1 + 0.23 * Math.cos(j * 3),
+        -7.8 + Math.cos(angle),
+        0.93,
+        0.32,
+        2.9,
+        j % 2 ? "#3b9c7c" : "#78b876",
+        0,
+        0.28,
+        angle,
+      );
+    }
+    o(9.1, 3.8, -7.35, 0.66, 0.7, 0.64, "#865537");
+  }
+  if (theme.object === "shelves") {
+    for (const x of [-9, 9]) {
+      b(x, 2.8, -9.1, 3, 5.7, 0.85, "#633d32");
+      for (let i = 0; i < 5; i++) {
+        b(x, 0.5 + i, -8.54, 3, 0.13, 0.42, oak);
+        for (let j = 0; j < 8; j++)
+          b(
+            x - 1.22 + j * 0.34,
+            1 + i,
+            -8.58,
+            0.29,
+            0.7 + (j % 3) * 0.07,
+            0.42,
+            ["#865049", "#558578", "#d2ad6a", "#516583"][(i + j) % 4],
+          );
+      }
+    }
+  }
+  if (theme.object === "planet") {
+    for (const x of [-9, 9]) {
+      p.add("ring", x, 3.6, -9.55, 6.3, 6.3, 0.9, "#9de5ff");
+      o(x, 3.6, -9.29, 3.3, 3.3, 0.86, "#38547b");
+      for (let j = 0; j < 5; j++)
+        p.add(
+          "light",
+          x - 1.2 + j * 0.6,
+          3.6,
+          -8.78,
+          0.18,
+          0.18,
+          0.18,
+          j % 2 ? "#9ae9f2" : "#cfbaff",
+        );
+    }
+  }
   return p;
 }
 export function Room() {
+  const theme = look((s) => s.theme);
   const agents = useOffice((s) => s.team),
-    winter = useOffice((s) => s.winter);
-  const parts = useMemo(() => interior(winter, agents), [winter, agents]);
+    winter = useOffice((s) => s.winter) && theme.object === "tree";
+  const parts = useMemo(
+    () => interior(winter, agents, theme),
+    [winter, agents, theme],
+  );
 
   return (
     <>
@@ -294,13 +353,13 @@ export function Room() {
             position={[s * 11.86, 2.8, 3.7]}
             intensity={36}
             distance={7}
-            color="#ffbe70"
+            color={theme.lamp}
           />
           <pointLight
             position={[s * 2.9, 5.1, -8.78]}
             intensity={15}
             distance={6}
-            color="#ffd59b"
+            color={theme.id === "winter" ? "#ffd59b" : theme.light}
           />
         </group>
       ))}

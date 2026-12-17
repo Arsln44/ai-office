@@ -1,3 +1,4 @@
+import type { Outfit } from "./look";
 import { create } from "zustand";
 import { DEFAULT_OLLAMA_MODEL } from "./models";
 import type { CloudProvider } from "./credentials";
@@ -9,6 +10,7 @@ export const team = ["Luna", "Milo", "Mochi", "Poppy", "Coco"].map(
     model: DEFAULT_OLLAMA_MODEL,
     system: "",
     replace: false,
+    outfit: {} as Outfit,
     packageId: [
       "orchestrator",
       "researcher",

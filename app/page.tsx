@@ -1,5 +1,6 @@
 "use client";
 import { Preview } from "./Preview";
+import { loadLook } from "./look";
 import { Replays } from "./Replays";
 import { player } from "./replay";
 import { Dialogue } from "./Dialogue";
@@ -91,7 +92,7 @@ export default function Home() {
     let active = true;
     async function initialize() {
       try {
-        await Promise.all([loadTeam(), loadCredentialStatus()]);
+        await Promise.all([loadTeam(), loadLook(), loadCredentialStatus()]);
         initSettings();
         await restore();
         setRunGoal(useRun.getState().goal);

@@ -1,3 +1,5 @@
+import { Canvas } from "@react-three/fiber";
+import type { Outfit } from "./look";
 import { player } from "./replay";
 import catalog from "./catalog.json";
 import { chat } from "./checkpoints";
@@ -23,17 +25,16 @@ function style(a: (typeof team)[number]) {
   );
   return i >= 0 ? i : index < 0 ? 5 : index;
 }
-function doll(i: number, color: string) {
+function doll(i: number, base: string, outfit: Outfit = {}) {
+  const color = outfit.shirt || base;
+  const wear = (part: string, defaultOn: boolean) =>
+    outfit[part] ? outfit[part] === "on" : defaultOn;
+
   const p = new Parts(),
     { orb: o, box: b } = p;
-  const hair = [
-      "#544149",
-      "#644935",
-      "#25233c",
-      "#956650",
-      "#43393e",
-      "#86614b",
-    ][i],
+  const hair =
+      outfit.hair ||
+      ["#544149", "#644935", "#25233c", "#956650", "#43393e", "#86614b"][i],
     skin = ["#ffceac", "#d68962", "#ffddba", "#ffbb91", "#c88662", "#ffe1be"][
       i
     ];
@@ -47,7 +48,7 @@ function doll(i: number, color: string) {
     o(s * 0.41, 1.75, 0.678, 0.2, 0.094, 0.07, "#ff8680");
     o(s * 0.69, 1.86, 0.13, 0.25, 0.32, 0.23, skin);
     p.add("orb", s * 0.39, 2.42, 0.47, 0.87, 0.46, 0.48, hair, -s * 0.45);
-    if (i === 1 || i === 4)
+    if (wear("glasses", i === 1 || i === 4))
       p.add(
         "ring",
         s * 0.285,
@@ -59,15 +60,16 @@ function doll(i: number, color: string) {
         i === 1 ? ink : gold,
       );
     if (i === 0) o(s * 0.65, 2.38, -0.2, 0.62, 0.68, 0.64, hair);
-    if (i === 2) {
+    if (wear("headphones", i === 2)) {
       o(s * 0.77, 1.89, 0.04, 0.37, 0.74, 0.68, ink);
       o(s * 0.87, 1.89, 0.04, 0.27, 0.49, 0.5, color);
     }
     if (i === 4) o(s * 0.62, 1.59, -0.18, 0.53, 1.37, 0.7, hair);
   }
-  if (i === 1 || i === 4) b(0, 1.97, 0.81, 0.15, 0.04, 0.05, ink);
+  if (wear("glasses", i === 1 || i === 4))
+    b(0, 1.97, 0.81, 0.15, 0.04, 0.05, ink);
   o(0, 1.73, 0.799, 0.14, 0.07, 0.045, ink);
-  if (i === 0 || i === 4) {
+  if (wear("bow", i === 0 || i === 4)) {
     for (const s of [-1, 1])
       p.add(
         "orb",
@@ -96,14 +98,16 @@ function doll(i: number, color: string) {
     b(-0.39, 1.02, 0.55, 0.56, 0.67, 0.17, "#306d60");
     b(-0.39, 1.18, 0.65, 0.4, 0.1, 0.04, gold);
   }
-  if (i === 2) {
+  if (wear("headphones", i === 2)) {
     p.add("ring", 0, 1.98, 0, 1.86, 1.77, 1, ink);
     b(0, 1.33, 0.33, 1.01, 0.23, 0.5, "#556956");
   }
-  if (i === 3 || i === 5) {
+  if (wear("hat", i === 3 || i === 5)) {
     o(0, 2.51, -0.04, 1.74, 0.95, 1.57, color);
     p.tube(0, 2.43, -0.01, 1.76, 0.25, 1.61, color);
     o(0, 3, 0, 0.43, 0.43, 0.43, cream);
+  }
+  if (wear("scarf", i === 3 || i === 5)) {
     b(0, 1.34, 0.23, 1.07, 0.23, 0.7, "#84736c");
     b(0.28, 1.1, 0.48, 0.24, 0.57, 0.13, "#84736c");
   }
@@ -135,8 +139,12 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
   const i = style(a),
     parts = useMemo(
       () =>
-        doll(i, new Color(a.color).lerp(new Color("#979899"), 0.25).getStyle()),
-      [i, a.color],
+        doll(
+          i,
+          new Color(a.color).lerp(new Color("#979899"), 0.25).getStyle(),
+          a.outfit,
+        ),
+      [i, a.color, a.outfit],
     );
   const root = useRef<Group>(null),
     torso = useRef<Group>(null),
@@ -375,5 +383,29 @@ export function People() {
         <Person key={a.uid} a={a} w={walkers[i]} />
       ))}
     </>
+  );
+}
+
+export function Avatar({ agent }: { agent: (typeof team)[number] }) {
+  const parts = useMemo(() => {
+    const p = doll(style(agent), agent.color, agent.outfit);
+    for (const x of [-1, 1]) {
+      p.orb(x * 0.277, 1.935, 0.764, 0.12, 0.22, 0.12, ink);
+      p.orb(x * 0.49, 0.94, 0.26, 0.34, 0.42, 0.34, cream);
+    }
+    return p;
+  }, [agent]);
+  return (
+    <Canvas
+      orthographic
+      frameloop="demand"
+      camera={{ position: [0, 0, 7], zoom: 57 }}
+    >
+      <ambientLight intensity={1.7} />
+      <directionalLight position={[3, 4, 6]} intensity={2} />
+      <group position-y={-1.79}>
+        <Model parts={parts} />
+      </group>
+    </Canvas>
   );
 }

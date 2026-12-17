@@ -1,3 +1,4 @@
+import { Appearance } from "./Appearance";
 import { Market } from "./Market";
 import { repository } from "./roster";
 import { desks } from "./routes";
@@ -164,6 +165,7 @@ export function Team({
           uid: crypto.randomUUID(),
           id,
           name: copy.newAgent,
+          outfit: {},
           role: copy.assistant,
           packageId: "",
           replace: false,
@@ -397,6 +399,7 @@ function Editor({
               onChange={(e) => edit({ system: e.target.value })}
             />
           </label>
+          <Appearance agent={draft} edit={edit} />
           <details>
             <summary>{copy.advanced}</summary>
             <label>

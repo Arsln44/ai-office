@@ -1,3 +1,4 @@
+import { themes, look, changeTheme } from "./look";
 import { Play, Square } from "lucide-react";
 import { RunSettings } from "./Board";
 import { Connections, type RequestUnlock } from "./Connections";
@@ -14,6 +15,7 @@ export function Settings({
   ready: boolean;
 }) {
   const { winter, demo: playing } = useOffice();
+  const theme = look((s) => s.theme);
   const running = useRun((s) => s.running);
   return (
     <>
@@ -22,9 +24,23 @@ export function Settings({
       <details className="panel-card">
         <summary>{strings.office.title}</summary>
         <label>
+          Office theme
+          <select
+            value={theme.id}
+            onChange={(e) => void changeTheme(e.target.value)}
+          >
+            {themes.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
           <input
             type="checkbox"
-            checked={winter}
+            disabled={theme.id !== "winter"}
+            checked={winter && theme.id === "winter"}
             onChange={(e) => {
               set({ winter: e.target.checked });
               localStorage.setItem("winter", String(e.target.checked));

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "winter",
+    "title": "Winter lodge",
+    "pro": false,
+    "floor": ["#c18d6d", "#d0a080", "#c99976", "#cc9775"],
+    "wall": "#eedcc7",
+    "sky": "#202f49",
+    "light": "#ffe3c5",
+    "lamp": "#ffbe70",
+    "decor": "#f7c986",
+    "rug": "#b98e7d",
+    "object": "tree"
+  },
+  {
+    "id": "beach",
+    "title": "Seaside studio",
+    "pro": true,
+    "floor": ["#deb88d", "#edd6b0", "#dec798", "#e8cda8"],
+    "wall": "#fff5dd",
+    "sky": "#88d9ef",
+    "light": "#fff3dd",
+    "lamp": "#ffe9b0",
+    "decor": "#60baba",
+    "rug": "#87c6bd",
+    "object": "palm"
+  },
+  {
+    "id": "library",
+    "title": "Rainy library",
+    "pro": true,
+    "floor": ["#875739", "#965e40", "#7e5035", "#946145"],
+    "wall": "#987556",
+    "sky": "#546679",
+    "light": "#ffdfac",
+    "lamp": "#b3eaad",
+    "decor": "#207554",
+    "rug": "#536959",
+    "object": "shelves"
+  },
+  {
+    "id": "space",
+    "title": "Orbital station",
+    "pro": true,
+    "floor": ["#788ca1", "#6b829b", "#7d99b1", "#7088a0"],
+    "wall": "#8296b8",
+    "sky": "#0d1235",
+    "light": "#b3d5ff",
+    "lamp": "#6ee7ff",
+    "decor": "#4775bb",
+    "rug": "#475984",
+    "object": "planet"
+  }
+]

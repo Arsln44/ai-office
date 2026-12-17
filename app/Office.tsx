@@ -1,3 +1,4 @@
+import { look } from "./look";
 import { Display } from "./Preview";
 import { useOffice } from "./store";
 import { Focus } from "./WallPlan";
@@ -44,6 +45,7 @@ function Fit() {
   return null;
 }
 export default function Office() {
+  const theme = look((s) => s.theme);
   const open = view((s) => s.mode === "open");
   const busy = view((s) => s.mode !== "room");
   const controls = useRef<any>(null);
@@ -66,7 +68,13 @@ export default function Office() {
         dpr={[1, 1.5]}
         camera={{ position: [0, 21.75, 16], zoom: 55 }}
       >
-        <hemisphereLight args={["#ffe4cb", "#e8bcc2", 1.45]} />
+        <hemisphereLight
+          args={[
+            theme.id === "winter" ? "#ffe4cb" : theme.light,
+            theme.id === "space" ? "#6265a4" : "#e8bcc2",
+            theme.id === "beach" ? 1.85 : 1.45,
+          ]}
+        />
         <directionalLight
           position={[-6, 16, 8]}
           castShadow
@@ -79,7 +87,7 @@ export default function Office() {
           shadow-bias={-0.0004}
           shadow-radius={4}
           intensity={1.36}
-          color="#ffe3c5"
+          color={theme.light}
         />
         <Room />
         <Display />

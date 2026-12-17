@@ -25,6 +25,7 @@ export async function recruit(ids: string[], provider?: ModelProvider) {
       role: p.role,
       packageId: key,
       replace: false,
+      outfit: {},
       system: "",
       color: p.color,
       provider: source,

@@ -6,11 +6,18 @@ import "./dialogue.css";
 const c = strings.talk;
 export function Portrait({ agent: a }: { agent: Agent }) {
   const i = a.id % 5;
-  const hair = ["#543c41", "#785543", "#393342", "#a66c4e", "#614539"][i];
+  const wear = (part: string, on: boolean) =>
+    a.outfit?.[part] ? a.outfit[part] === "on" : on;
+  const hair =
+    a.outfit?.hair ||
+    ["#543c41", "#785543", "#393342", "#a66c4e", "#614539"][i];
   return (
     <svg viewBox="0 0 140 145" aria-hidden="true">
       <circle cx="70" cy="74" r="64" fill={a.color} opacity=".28" />
-      <path d="M30 137Q34 99 70 99T110 137Q70 154 30 137" fill={a.color} />
+      <path
+        d="M30 137Q34 99 70 99T110 137Q70 154 30 137"
+        fill={a.outfit?.shirt || a.color}
+      />
       <rect x="18" y="12" width="104" height="100" rx="44" fill={hair} />
       {i === 0 && <circle cx="70" cy="18" r="18" fill={hair} />}
       <rect x="24" y="34" width="92" height="79" rx="38" fill="#ffdabd" />
@@ -27,7 +34,7 @@ export function Portrait({ agent: a }: { agent: Agent }) {
           <ellipse cx={x} cy="75" rx="5" ry="7" fill="#402d30" />
           <circle cx={x + 1} cy="72" r="2" fill="white" />
           <ellipse cx={x} cy="90" rx="8" ry="4" fill="#ec9886" opacity=".5" />
-          {i === 1 && (
+          {wear("glasses", i === 1) && (
             <circle
               cx={x}
               cy="75"
@@ -39,8 +46,10 @@ export function Portrait({ agent: a }: { agent: Agent }) {
           )}
         </g>
       ))}
-      {i === 1 && <path d="M67 74h6" stroke="#463f44" strokeWidth="3" />}
-      {i === 2 && (
+      {wear("glasses", i === 1) && (
+        <path d="M67 74h6" stroke="#463f44" strokeWidth="3" />
+      )}
+      {wear("headphones", i === 2) && (
         <path
           d="M17 83V63a53 53 0 01106 0v20"
           stroke={a.color}
@@ -48,8 +57,15 @@ export function Portrait({ agent: a }: { agent: Agent }) {
           fill="none"
         />
       )}
-      {i === 3 && <path d="M15 44Q35 -25 106 13L126 44Z" fill={a.color} />}
-      {i === 4 && <path d="M85 14L123 38V10L86 38Z" fill={a.color} />}
+      {wear("hat", i === 3) && (
+        <path d="M15 44Q35 -25 106 13L126 44Z" fill={a.color} />
+      )}
+      {wear("bow", i === 4) && (
+        <path d="M85 14L123 38V10L86 38Z" fill={a.color} />
+      )}
+      {wear("scarf", false) && (
+        <path d="M42 113h56" stroke="#897262" strokeWidth="9" />
+      )}
       <path
         className="mouth"
         d="M64 91Q70 99 76 91Z"

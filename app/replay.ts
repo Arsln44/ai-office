@@ -53,6 +53,7 @@ function publicAgent(a: Cast[number]) {
     color,
     packageId,
     replace: false,
+    outfit: a.outfit ?? {},
     provider: "",
     model: "",
     system: "",
