@@ -64,8 +64,19 @@ export function ask(
   usage?: (i: number, o: number) => void,
   log?: (line: string) => void,
   format?: Format,
+  single = false,
 ) {
-  return requestChat(a, prompt, update, signal, usage, log, true, format);
+  return requestChat(
+    a,
+    prompt,
+    update,
+    signal,
+    usage,
+    log,
+    true,
+    format,
+    single,
+  );
 }
 
 export function testProvider(
@@ -111,6 +122,7 @@ async function requestChat(
   log: ((line: string) => void) | undefined,
   trackAgent: boolean,
   format?: Format,
+  single = false,
 ) {
   if (trackAgent)
     set((s) => ({ chatErrors: { ...s.chatErrors, [a.uid]: undefined } }));
@@ -136,6 +148,7 @@ async function requestChat(
       );
     } catch (error) {
       signal?.throwIfAborted();
+      if (single) throw error;
       if (!(error instanceof ChatError)) throw error;
       if (format && error.code === "unknown") {
         format = undefined;

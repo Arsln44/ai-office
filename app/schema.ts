@@ -6,6 +6,39 @@ const task = z.object({
   stage: z.string(),
 });
 export const formats = {
+  agenda: z.object({
+    question: z.string(),
+    context: z.string(),
+    options: z.array(z.string()),
+    participants: z.array(z.number().int()),
+  }),
+  opinion: z.object({
+    position: z.string(),
+    reasoning: z.string(),
+    risks: z.string(),
+    recommendation: z.string(),
+    evidence: z.string(),
+    pass: z.boolean(),
+  }),
+  synthesis: z.object({
+    summary: z.string(),
+    conflict: z.string(),
+    responders: z.array(z.number().int()),
+    options: z.array(
+      z.object({
+        title: z.string(),
+        pros: z.string(),
+        cons: z.string(),
+        time: z.string(),
+        cost: z.string(),
+        risk: z.string(),
+      }),
+    ),
+    recommendation: z.string(),
+    changesScope: z.boolean(),
+    changesBudget: z.boolean(),
+    changesDelivery: z.boolean(),
+  }),
   plan: z.object({ tasks: z.array(task).min(1).max(30) }),
   review: z.object({
     verdict: z.enum(["pass", "fail"]),
