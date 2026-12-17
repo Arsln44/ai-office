@@ -293,7 +293,7 @@ form {
   display: grid;
   grid-template-columns: 26% 1fr;
   gap: 16px;
-  height: calc(100% - 116px);
+  height: calc(100% - 170px);
 }
 .browser-grid > div {
   min-width: 0;

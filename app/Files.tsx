@@ -1,3 +1,4 @@
+import { download } from "./archive";
 import { useRef, useState } from "react";
 import { FolderOpen, FileCode2, X } from "lucide-react";
 import hljs from "highlight.js/lib/common";
@@ -167,6 +168,12 @@ export default function Files() {
                 </option>
               ))}
             </select>
+            <button
+              disabled={!project.history.length}
+              onClick={() => download(project)}
+            >
+              Download ZIP
+            </button>
             <Viewer key={project.id} project={project} />
           </>
         ) : (
