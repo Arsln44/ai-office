@@ -37,6 +37,16 @@ export function Goal() {
     </form>
   );
 }
+export function Activity() {
+  const logs = useRun((s) => s.logs);
+  if (!logs.length) return null;
+  return (
+    <details open>
+      <summary>Activity</summary>
+      <article>{logs.join("\n")}</article>
+    </details>
+  );
+}
 export function Board() {
   const enabled = useSandbox((s) => s.enabled);
   const { tasks, report, parallel, logs, retries, budget, running } = useRun();
@@ -85,15 +95,8 @@ export function Board() {
           onChange={(e) => patch({ budget: Math.max(0, +e.target.value) })}
         />
       </details>
-      {logs.length > 0 && (
-        <>
-          <Meter />
-          <details open>
-            <summary>Activity</summary>
-            <article>{logs.join("\n")}</article>
-          </details>
-        </>
-      )}
+      {logs.length > 0 && <Meter />}
+      <Activity />
       {!running && !report && (
         <article className="hint">
           Your team is ready

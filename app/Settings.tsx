@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useOffice, set, motion } from "./store";
-import { ask, has, change, lock, unlock, type Agent } from "./client";
+import { ask, has, change, lock, unlock, ChatError, type Agent } from "./client";
+import { logActivity } from "./engine";
 import { get, set as save } from "idb-keyval";
 export function Settings() {
   const { team, selected, unlocked } = useOffice();
@@ -94,6 +95,11 @@ export function Settings() {
 }
 function Editor({ a, free }: { a: Agent; free: number[] }) {
   const { team, unlocked } = useOffice();
+  const failure = useOffice((s) => s.chatErrors[a.uid]);
+  const chatError =
+    failure?.provider === a.provider && failure.model === a.model
+      ? failure.message
+      : "";
   const [key, secret] = useState(""),
     [reply, show] = useState(""),
     [prompt, write] = useState(""),
@@ -110,10 +116,14 @@ function Editor({ a, free }: { a: Agent; free: number[] }) {
         secret("");
       }
       await save("team", team);
-      if (action) await ask(a, action, show);
+      if (action) await ask(a, action, show, undefined, undefined, logActivity);
       else show("Saved");
     } catch (e) {
-      show((e as Error).message);
+      show(
+        e instanceof ChatError
+          ? e.message
+          : "Could not save agent settings. Check the key vault and browser storage.",
+      );
       motion(a.id, "Error");
     } finally {
       wait(false);
@@ -198,7 +208,9 @@ function Editor({ a, free }: { a: Agent; free: number[] }) {
       <button disabled={!prompt} onClick={() => run(prompt)}>
         Send
       </button>
-      <article>{reply || (busy ? "Connecting…" : "")}</article>
+      <article aria-live="polite">
+        {reply || (busy ? "Connecting…" : chatError)}
+      </article>
       <button
         disabled={team.length === 1}
         onClick={async () => {

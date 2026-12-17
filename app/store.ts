@@ -16,6 +16,10 @@ export const useOffice = create(() => ({
   team,
   selected: -1,
   states: {} as Record<number, string>,
+  chatErrors: {} as Record<
+    string,
+    { provider: string; model: string; message: string } | undefined
+  >,
   demo: false,
   winter: true,
   unlocked: false,

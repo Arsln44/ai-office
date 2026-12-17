@@ -1,7 +1,7 @@
 "use client";
 import { Sound, History } from "./Extras";
 import { useEffect, useRef } from "react";
-import { Board, Goal } from "./Board";
+import { Activity, Board, Goal } from "./Board";
 import { useRun } from "./engine";
 import { Settings } from "./Settings";
 import dynamic from "next/dynamic";
@@ -35,7 +35,7 @@ export default function Home() {
         </section>
         <aside ref={panel}>
           <Files />
-          {(selected === -1 || running) && <Board />}
+          {selected === -1 || running ? <Board /> : <Activity />}
           <fieldset disabled={running}>
             <Settings />
             <button onClick={demo}>
