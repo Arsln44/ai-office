@@ -1,0 +1,78 @@
+.live-open {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+}
+.theatre {
+  position: fixed;
+  inset: 0;
+  background: #e7e4f2;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px;
+}
+.theatre pre {
+  max-height: 13vh;
+  max-width: 95%;
+  overflow: auto;
+  color: #902f38;
+}
+.theatre .bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.theatre iframe,
+.little iframe {
+  width: 100%;
+  height: 100%;
+  background: white;
+  border: 0;
+}
+.phone,
+.desktop {
+  overflow: hidden;
+  box-shadow: 0 12px 44px #42385244;
+  min-height: 0;
+}
+.phone {
+  width: min(395px, 98%);
+  height: 790px;
+  border: 11px solid #292733;
+  border-radius: 43px;
+}
+.desktop {
+  width: min(1220px, 96%);
+  height: 80%;
+  border: 7px solid white;
+  border-top: 26px solid white;
+  border-radius: 19px;
+}
+.little {
+  width: 132px;
+  height: 82px;
+  position: relative;
+  overflow: hidden;
+  border: 4px solid #463d47;
+  border-radius: 5px;
+}
+.little iframe {
+  width: 992px;
+  height: 592px;
+  transform-origin: left top;
+  transform: scale(0.125);
+  pointer-events: none;
+}
+.little button,
+.little button:hover {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}

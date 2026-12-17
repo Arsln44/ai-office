@@ -1,3 +1,4 @@
+import { Display } from "./Preview";
 import { useOffice } from "./store";
 import { Focus } from "./WallPlan";
 import { view } from "./planViewState";
@@ -81,6 +82,7 @@ export default function Office() {
           color="#ffe3c5"
         />
         <Room />
+        <Display />
         <People />
         <DeskSignals />
         <Fit />

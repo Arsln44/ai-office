@@ -5,3 +5,5 @@ node_modules
 *.tsbuildinfo
 /public/python/
 /eval-results/
+/public/esbuild.wasm
+/public/react-preview.js

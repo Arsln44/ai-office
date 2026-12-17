@@ -1,4 +1,5 @@
 "use client";
+import { Preview } from "./Preview";
 import { Dialogue } from "./Dialogue";
 import { initSettings } from "./checkpoints";
 
@@ -191,6 +192,7 @@ export default function Home() {
       <main>
         <section>
           <Office />
+          <Preview />
           <Dialogue />
           <Goal
             goal={goal}

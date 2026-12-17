@@ -117,3 +117,6 @@ dialog.market {
   display: block;
   margin-bottom: 8px;
 }
+.market .shelves article {
+  max-height: none;
+}
