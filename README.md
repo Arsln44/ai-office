@@ -113,3 +113,30 @@ For the theme and phone checks, run the following against the production server 
 node product.mjs 5
 node product.mjs 6
 ```
+
+## Decision meetings
+
+Open **Settings → Decision meetings** to enable pre-approval plan reviews and configure triggers. Plan reviews are opt-in to avoid adding model calls to existing workflows. The other triggers are enabled by default. Set a meeting limit of 1–24 calls (default 8). The estimate uses model rates and assumed token counts. Actual usage also counts toward the run budget.
+
+During task execution use **Run → Call meeting / change requirements** to submit an agenda or a scope change. Two rejected attempts on one task, a contract conflict, a decision request or a completed task marked `milestone: true` can also start a meeting. A blocked contributor or reviewer can return this field with its structured result.
+
+```json
+{
+  "needs_decision": {
+    "question": "Which storage contract should both clients implement?",
+    "options": ["Local data", "Hosted data"],
+    "effects": ["Works offline", "Requires accounts and hosting"],
+    "contractConflict": true
+  }
+}
+```
+
+The coordinator selects relevant specialists. They can pass, cite evidence or flag a disagreement. At most one reply round runs when capacity permits. Use **Take the floor** to add information, then choose or edit a decision and its rationale. Ending without confirming does not authorize a decision. If the limit leaves too little evidence for synthesis, a human decides. Autopilot requires a recommendation with no flagged change to scope, budget or deliverable. This assessment depends on the coordinator model. Explicit scope changes always require confirmation.
+
+Ada, the built-in store assistant, uses a lower-cost model from the coordinator's provider when mapped, or its configured model for Ollama. No extra key is required. If minutes generation fails, the transcript is retained and no actions are inferred. Confirmed decisions appear in `PROJECT.md` under **Kararlar**, on the plan board and in subsequent task context. Find minutes under **Run**, **Past meeting minutes** and `meetings/` in project files. Actions update waiting work or add Kanban tasks.
+
+![Meeting at the decision table](decision-meeting.png)
+
+### Verify without API keys
+
+Run `node council.test.mjs` with Node 24. With the production app running and Playwright Chromium installed, run `node meetings.mjs`. Set `URL` or `CHROME_PATH` for a different server or Chromium binary. The browser suite intercepts model calls. Three runs cover plan review with a live interruption, two rejections with an autonomous decision, and the one-call limit. The suite checks the project file, minutes, task and decision card.

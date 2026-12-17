@@ -21,7 +21,12 @@ export function CouncilPanel() {
     );
   const last = s.entries.at(-1);
   return (
-    <div className="council" role="region" aria-label="Decision meeting">
+    <div
+      className="council"
+      data-seated={s.seated}
+      role="region"
+      aria-label="Decision meeting"
+    >
       <div className="bar">
         <strong>
           {triggers[s.kind]} · {s.stage}
@@ -106,7 +111,7 @@ export function CouncilPanel() {
           )}
         </div>
         <div className="minutes">
-          <b>Ada · Live minutes</b>
+          <strong className="minute-title">Ada · Live minutes</strong>
           {s.entries.map((e, i) => (
             <p key={i}>
               <strong>{e.name}</strong> {e.text}
@@ -120,6 +125,8 @@ export function CouncilPanel() {
           e.preventDefault();
           if (!draft.trim()) return;
           speak(draft);
+          select("");
+          explain("");
           write("");
           if (deciding) s.answer?.({ choice: "__update__", reason: "" });
         }}
@@ -154,13 +161,14 @@ export function CouncilPanel() {
 }
 import { requests, useRun } from "./engine";
 import { policy } from "./council";
-import { useProjects, latest } from "./projects";
+import { useProjects, latest, load, runs, type Project } from "./projects";
 export function MeetingControls() {
   const call = requests((s) => s.call),
     prefs = policy(),
     [text, write] = useState("");
   const project = useProjects((s) => s.current);
   const run = useRun((s) => s.runId);
+  const [archives, setArchives] = useState<Project[]>([]);
   const history =
     project && run === project.id
       ? [...latest(project).values()].filter((f) =>
@@ -202,6 +210,43 @@ export function MeetingControls() {
           )}
         </details>
       )}
+      <details
+        className="panel-card"
+        onToggle={async (e) => {
+          if (!e.currentTarget.open) return;
+          const past = (
+            await Promise.all(
+              (await runs()).filter((id) => id !== run).map(load),
+            )
+          ).filter(
+            (p): p is Project =>
+              !!p && p.history.some((f) => /^meetings\/\d+\.md$/.test(f.path)),
+          );
+          setArchives(past.sort((a, b) => b.time - a.time));
+        }}
+      >
+        <summary>Past meeting minutes</summary>
+        {archives.length === 0 && <p>No previous meetings.</p>}
+        {archives.map((p) => (
+          <details key={p.id}>
+            <summary>
+              {new Date(p.time).toLocaleDateString()} · {p.goal}
+            </summary>
+            {[...latest(p).values()]
+              .filter((f) => /^meetings\/\d+\.md$/.test(f.path))
+              .map((f) => (
+                <details key={f.path}>
+                  <summary>{f.path}</summary>
+                  <div
+                    style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                  >
+                    {f.content}
+                  </div>
+                </details>
+              ))}
+          </details>
+        ))}
+      </details>
       {history.map((f) => (
         <details className="panel-card" key={f.path}>
           <summary>Minutes · {f.path}</summary>

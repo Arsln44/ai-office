@@ -91,6 +91,16 @@ export async function record(
       const existing = latest(old);
       const history = old.history.slice();
       for (const [path, content] of writes) {
+        if (
+          task >= 0 &&
+          (path === "PROJECT.md" || path.startsWith("meetings/")) &&
+          existing.has(path)
+        )
+          throw Error(
+            "Project decisions and minutes are managed by the meeting assistant. Omit " +
+              path,
+          );
+
         for (const key of existing.keys())
           if (path.startsWith(key + "/") || key.startsWith(path + "/"))
             throw Error("File and folder conflict: " + path);

@@ -6,6 +6,14 @@ const task = z.object({
   deps: z.array(z.number().int().nonnegative()),
   stage: z.string(),
 });
+const decisionRequest = z
+  .object({
+    question: z.string().min(1),
+    options: z.array(z.string()),
+    effects: z.array(z.string()),
+    contractConflict: z.boolean().optional(),
+  })
+  .nullish();
 export const formats = {
   minutes: z.object({
     digest: z.string(),
@@ -55,19 +63,13 @@ export const formats = {
   }),
   plan: z.object({ tasks: z.array(task).min(1).max(30) }),
   review: z.object({
+    needs_decision: decisionRequest,
     verdict: z.enum(["pass", "fail"]),
     reasons: z.array(z.string()),
     corrections: z.array(z.string()),
   }),
   files: z.object({
-    needs_decision: z
-      .object({
-        question: z.string().min(1),
-        options: z.array(z.string()),
-        effects: z.array(z.string()),
-        contractConflict: z.boolean().optional(),
-      })
-      .nullish(),
+    needs_decision: decisionRequest,
     message: z.string(),
     files: z.array(z.object({ path: z.string(), content: z.string() })),
   }),
@@ -108,6 +110,7 @@ export function decision(raw: string) {
   if (/^\s*(?:[{`]|\[)/.test(raw)) return formats.review.parse(json(raw));
   const pass = /^\s*(?:\*\*)?pass(?:\*\*)?[.!]?\s*$/i.test(raw);
   return {
+    needs_decision: undefined,
     verdict: pass ? "pass" : "fail",
     reasons: [],
     corrections: pass ? [] : [raw],

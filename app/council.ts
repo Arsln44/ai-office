@@ -59,3 +59,22 @@ export function allowance(limit: number) {
     },
   };
 }
+
+// Auto decisions fail closed on missing or material impact assessments.
+export function withinMandate(
+  kind: Trigger,
+  impact?: {
+    changesScope: boolean;
+    changesBudget: boolean;
+    changesDelivery: boolean;
+  },
+) {
+  return (
+    !!impact &&
+    kind !== "scope" &&
+    kind !== "manual" &&
+    impact.changesScope === false &&
+    impact.changesBudget === false &&
+    impact.changesDelivery === false
+  );
+}

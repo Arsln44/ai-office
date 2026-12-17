@@ -12,3 +12,15 @@ assert.equal(trigger({ kind: "scope" }), "scope");
 const b = allowance(8);
 for (let i = 0; i < 6; i++) assert.ok(b.take(2));
 assert.ok(!b.take(2) && b.take(1) && b.take() && !b.take());
+import { withinMandate } from "./app/council.ts";
+const clear = {
+  changesScope: false,
+  changesBudget: false,
+  changesDelivery: false,
+};
+assert.ok(withinMandate("dispute", clear));
+for (const key of Object.keys(clear))
+  assert.ok(!withinMandate("decision", { ...clear, [key]: true }));
+for (const kind of ["manual", "scope"]) assert.ok(!withinMandate(kind, clear));
+assert.ok(!withinMandate("decision"));
+console.log("Meeting trigger, budget and mandate checks passed");

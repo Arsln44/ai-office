@@ -1,3 +1,4 @@
+import { withinMandate } from "./council";
 import { ask, type Agent } from "./client";
 import { price } from "./prices";
 import {
@@ -61,12 +62,8 @@ export async function hold(input: Input) {
       const safe =
         s.auto &&
         auto &&
-        kind !== "scope" &&
-        kind !== "manual" &&
         summary &&
-        !summary.changesBudget &&
-        !summary.changesScope &&
-        !summary.changesDelivery &&
+        withinMandate(kind, summary) &&
         summary.recommendation.trim() &&
         s.options.includes(summary.recommendation) &&
         s.agents.length > 1 &&

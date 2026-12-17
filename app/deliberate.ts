@@ -174,7 +174,9 @@ export function discussion(input: Input) {
             .join(" · "),
     );
   }
+  let heard = 0;
   async function summarize(final: boolean) {
+    heard = current().messages.length;
     revise({ stage: "Synthesis" });
     const s = await call(
       pm,
@@ -229,7 +231,10 @@ export function discussion(input: Input) {
     signal.throwIfAborted();
     const first = await summarize(false);
     const replies = guests.filter(
-      (a) => !opinions.get(a.id)?.pass && first?.responders.includes(a.id),
+      (a) =>
+        opinions.has(a.id) &&
+        !opinions.get(a.id)?.pass &&
+        first?.responders.includes(a.id),
     );
     const conflict = first?.conflict.trim() && replies.length === 2;
     const affected = conflict
@@ -244,6 +249,13 @@ export function discussion(input: Input) {
       signal.throwIfAborted();
       await summarize(true);
     }
+    if (heard < current().messages.length && cap.used + 1 < current().limit)
+      await summarize(true);
+    if (heard < current().messages.length)
+      note(
+        pm.name,
+        "Call limit reached. Consider the latest user message manually.",
+      );
     if (current().summary) note(pm.name, current().summary!.summary);
     else
       note(
