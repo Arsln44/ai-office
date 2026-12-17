@@ -36,6 +36,9 @@ export const useRun = create(() => ({
 }));
 export const patch = useRun.setState;
 const get = useRun.getState;
+export function logActivity(line: string) {
+  patch((s) => ({ logs: [line, ...s.logs] }));
+}
 export function change(id: number, next: Partial<Task>) {
   patch((s) => ({
     tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...next } : t)),
@@ -68,9 +71,7 @@ export async function start(goal: string) {
     signal.throwIfAborted();
   }
   const report = (report: string) => patch({ report });
-  function log(line: string) {
-    patch((s) => ({ logs: [line, ...s.logs] }));
-  }
+  const log = logActivity;
   function meter(a: Agent, id = -1) {
     return (i: number, o: number) => {
       const prices: Record<string, number[]> = {
@@ -118,6 +119,7 @@ export async function start(goal: string) {
       report,
       signal,
       meter(pm),
+      log,
     );
     const tasks = plan
       .parse(JSON.parse(raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1)))
@@ -169,6 +171,7 @@ export async function start(goal: string) {
           (output) => change(t.id, { output }),
           signal,
           meter(a, t.id),
+          log,
         );
         signal.throwIfAborted();
         const output = await record(runId, a, t.id, response);
@@ -202,6 +205,7 @@ export async function start(goal: string) {
               change(t.id, { output: output + "\n\nReview: " + review }),
             signal,
             meter(judge, t.id),
+            log,
           );
           const review = tests.some((r) => !r.ok)
             ? verdict + evidence
@@ -251,6 +255,7 @@ export async function start(goal: string) {
       report,
       signal,
       meter(pm),
+      log,
     );
   } catch (e) {
     report(signal.aborted ? "Stopped" : (e as Error).message);
