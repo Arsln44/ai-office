@@ -60,6 +60,21 @@ try {
   await p.getByText("Verified preview", { exact: true }).first().waitFor();
   await p.frameLocator(".little iframe").getByText("Menu ready").waitFor();
   assert(evidence);
+  await p.reload();
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await click("Watch demo");
+  const requests = [];
+  p.on("request", (r) => {
+    if (r.url().endsWith("/api/chat")) requests.push(r.url());
+  });
+  await click("▶ Website");
+  await p.getByLabel("Playback speed").selectOption("8");
+  await p.getByText("Verified preview", { exact: true }).first().waitFor();
+  await p.frameLocator(".little iframe").getByText("Menu ready").waitFor();
+  await click("Exit replay");
+  assert.deepEqual(requests, []);
+  console.log("Saved run replayed after reload without model calls");
+
   console.log("HTML/CSS/JS errors reached Tester and revision refreshed");
 } finally {
   await b.close();

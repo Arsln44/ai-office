@@ -1,5 +1,7 @@
 "use client";
 import { Preview } from "./Preview";
+import { Replays } from "./Replays";
+import { player } from "./replay";
 import { Dialogue } from "./Dialogue";
 import { initSettings } from "./checkpoints";
 
@@ -71,6 +73,8 @@ export default function Home() {
     resolve: (ok: boolean) => void;
   } | null>(null);
   const office = useOffice();
+  const playback = player((s) => s.active);
+  const playingGoal = player((s) => s.title);
   const connected = connectedProviders(office);
   const panel = useRef<HTMLElement>(null);
   const goalInput = useRef<HTMLInputElement>(null);
@@ -186,10 +190,11 @@ export default function Home() {
         <small>
           <House size={16} /> {app.workspace}
         </small>
+        <Replays />
         <Sound />
       </header>
       {planOpen && <PlanView />}
-      <main>
+      <main inert={playback}>
         <section>
           <Office />
           <Preview />
@@ -278,7 +283,7 @@ export default function Home() {
                     }}
                   />
                   <Board
-                    goal={runGoal}
+                    goal={playback ? playingGoal : runGoal}
                     status={status}
                     steps={[hasConnection, reviewed, started]}
                     actions={[openConnections, () => visit("team"), focusGoal]}

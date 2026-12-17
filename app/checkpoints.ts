@@ -49,6 +49,7 @@ export type Card = {
 export const chat = create(() => ({
   card: null as Card | null,
   mini: false,
+  reply: null as null | { value: string },
   send: (_value: string, _action?: string) => {
     void _value;
     void _action;
@@ -72,6 +73,7 @@ export function wait(card: Card, signal: AbortSignal) {
     chat.setState({
       send: (value, action = "next") => {
         signal.removeEventListener("abort", abort);
+        chat.setState({ reply: { value: value || action } });
         resolve({ value, action });
       },
     });

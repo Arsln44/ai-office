@@ -1,0 +1,278 @@
+[
+  {
+    "id": "0",
+    "title": "Coffee ordering app",
+    "events": [
+      {
+        "at": 0,
+        "agent": 1,
+        "motion": "Speak",
+        "message": "Which ordering experience should we prototype?",
+        "reply": "",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 5700,
+        "agent": 1,
+        "motion": "Thinking",
+        "message": "",
+        "reply": "Pickup on a phone",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 8300,
+        "agent": 1,
+        "motion": "Walking:0",
+        "message": "",
+        "reply": "",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 12700,
+        "agent": 0,
+        "motion": "Speak",
+        "message": "Build a mobile ordering prototype and request a quality check.",
+        "reply": "",
+        "status": 0,
+        "task": "Build a mobile ordering prototype",
+        "file": null
+      },
+      {
+        "at": 18200,
+        "agent": 0,
+        "motion": "Walking:2",
+        "message": "",
+        "reply": "Approved",
+        "status": 0,
+        "task": "Build a mobile ordering prototype",
+        "file": null
+      },
+      {
+        "at": 21800,
+        "agent": 2,
+        "motion": "Typing",
+        "message": "",
+        "reply": "",
+        "status": 1,
+        "task": "Build a mobile ordering prototype",
+        "file": null
+      },
+      {
+        "at": 27200,
+        "agent": 3,
+        "motion": "Thinking",
+        "message": "",
+        "reply": "",
+        "status": 2,
+        "task": "Build a mobile ordering prototype",
+        "file": {
+          "path": "index.html",
+          "content": "<style>body{background:#eedccc;padding:3em;font:24px sans-serif}</style><h1>Roast & Co.</h1>Latte \u2615 <button onclick=\"this.textContent='Added'\">Add</button>"
+        }
+      },
+      {
+        "at": 32600,
+        "agent": 0,
+        "motion": "Speak",
+        "message": "Ready for review in index.html.",
+        "reply": "",
+        "status": 3,
+        "task": "Build a mobile ordering prototype",
+        "file": {
+          "path": "index.html",
+          "content": "<style>body{background:#eedccc;padding:3em;font:24px sans-serif}</style><h1>Roast & Co.</h1>Latte \u2615 <button onclick=\"this.textContent='Added'\">Add</button>"
+        }
+      }
+    ]
+  },
+  {
+    "id": "1",
+    "title": "Social media campaign",
+    "events": [
+      {
+        "at": 0,
+        "agent": 1,
+        "motion": "Speak",
+        "message": "Which channel should we plan for?",
+        "reply": "",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 5700,
+        "agent": 1,
+        "motion": "Thinking",
+        "message": "",
+        "reply": "Instagram",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 8300,
+        "agent": 1,
+        "motion": "Walking:0",
+        "message": "",
+        "reply": "",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 12700,
+        "agent": 0,
+        "motion": "Speak",
+        "message": "Draft a four-week calendar and request a quality check.",
+        "reply": "",
+        "status": 0,
+        "task": "Draft a four-week calendar",
+        "file": null
+      },
+      {
+        "at": 18200,
+        "agent": 0,
+        "motion": "Walking:2",
+        "message": "",
+        "reply": "Approved",
+        "status": 0,
+        "task": "Draft a four-week calendar",
+        "file": null
+      },
+      {
+        "at": 21800,
+        "agent": 2,
+        "motion": "Typing",
+        "message": "",
+        "reply": "",
+        "status": 1,
+        "task": "Draft a four-week calendar",
+        "file": null
+      },
+      {
+        "at": 27200,
+        "agent": 3,
+        "motion": "Thinking",
+        "message": "",
+        "reply": "",
+        "status": 2,
+        "task": "Draft a four-week calendar",
+        "file": {
+          "path": "calendar.md",
+          "content": "# January\\nWeek 1 \u00b7 Meet the roaster\\nWeek 2 \u00b7 Vote for a blend\\nWeek 3 \u00b7 Espresso lesson\\nWeek 4 \u00b7 Customer stories"
+        }
+      },
+      {
+        "at": 32600,
+        "agent": 0,
+        "motion": "Speak",
+        "message": "Ready for review in calendar.md.",
+        "reply": "",
+        "status": 3,
+        "task": "Draft a four-week calendar",
+        "file": {
+          "path": "calendar.md",
+          "content": "# January\\nWeek 1 \u00b7 Meet the roaster\\nWeek 2 \u00b7 Vote for a blend\\nWeek 3 \u00b7 Espresso lesson\\nWeek 4 \u00b7 Customer stories"
+        }
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "title": "Competitor research",
+    "events": [
+      {
+        "at": 0,
+        "agent": 1,
+        "motion": "Speak",
+        "message": "What matters most in the comparison?",
+        "reply": "",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 5700,
+        "agent": 1,
+        "motion": "Thinking",
+        "message": "",
+        "reply": "Price and coverage",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 8300,
+        "agent": 1,
+        "motion": "Walking:0",
+        "message": "",
+        "reply": "",
+        "status": 0,
+        "task": "",
+        "file": null
+      },
+      {
+        "at": 12700,
+        "agent": 0,
+        "motion": "Speak",
+        "message": "Compare two illustrative offers and request a quality check.",
+        "reply": "",
+        "status": 0,
+        "task": "Compare two illustrative offers",
+        "file": null
+      },
+      {
+        "at": 18200,
+        "agent": 0,
+        "motion": "Walking:2",
+        "message": "",
+        "reply": "Approved",
+        "status": 0,
+        "task": "Compare two illustrative offers",
+        "file": null
+      },
+      {
+        "at": 21800,
+        "agent": 2,
+        "motion": "Typing",
+        "message": "",
+        "reply": "",
+        "status": 1,
+        "task": "Compare two illustrative offers",
+        "file": null
+      },
+      {
+        "at": 27200,
+        "agent": 3,
+        "motion": "Thinking",
+        "message": "",
+        "reply": "",
+        "status": 2,
+        "task": "Compare two illustrative offers",
+        "file": {
+          "path": "report.md",
+          "content": "# Fixture comparison\\nA costs $10 in two cities. B costs $15 nationwide. Verify actual offers before purchase."
+        }
+      },
+      {
+        "at": 32600,
+        "agent": 0,
+        "motion": "Speak",
+        "message": "Ready for review in report.md.",
+        "reply": "",
+        "status": 3,
+        "task": "Compare two illustrative offers",
+        "file": {
+          "path": "report.md",
+          "content": "# Fixture comparison\\nA costs $10 in two cities. B costs $15 nationwide. Verify actual offers before purchase."
+        }
+      }
+    ]
+  }
+]

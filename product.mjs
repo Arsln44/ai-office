@@ -59,6 +59,12 @@ try {
       });
     });
   }
+  let calls = 0;
+  if (stage === 4)
+    await p.route("**/api/chat", (route) => {
+      calls++;
+      return route.abort();
+    });
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.locator("canvas").first().waitFor();
   if (stage === 1) {
@@ -129,6 +135,20 @@ try {
     await shot("preview");
     await click("Desktop");
     await click("Close preview");
+  }
+  if (stage === 4) {
+    await click("Watch demo");
+    await p.getByRole("button", { name: /Coffee ordering app/ }).click();
+    await click("Pause replay");
+    await shot("replay");
+    await p.getByLabel("Playback speed").selectOption("8");
+    await click("Resume replay");
+    await p
+      .getByText("Ready for review in index.html.", { exact: true })
+      .first()
+      .waitFor();
+    await click("Exit replay");
+    assert.equal(calls, 0);
   }
   assert.deepEqual(errors, []);
   console.log("Product stage passed", stage);

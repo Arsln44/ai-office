@@ -1,0 +1,58 @@
+header .watch {
+  background: #eee9ff;
+  font-size: 14px;
+  color: #6250b4;
+  white-space: nowrap;
+}
+header .playback {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 6px;
+  z-index: 2000;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  background: #382d48;
+  color: white;
+  font-size: 14px;
+  border-radius: 20px;
+  width: max-content;
+  max-width: 96vw;
+  box-shadow: 0 4px 20px #33274444;
+}
+.playback span {
+  position: absolute;
+  top: 104%;
+  background: #6952cf;
+  border-radius: 12px;
+  padding: 8px;
+}
+.playback button,
+.playback select {
+  width: auto;
+  color: #48396a;
+  margin: 0;
+  background: #fff;
+  padding: 8px;
+  height: auto;
+}
+.playback strong {
+  max-width: 26vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.reel {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.reel button {
+  font-size: 17px;
+  flex: 1;
+  color: #614eb3;
+}

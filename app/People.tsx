@@ -1,3 +1,4 @@
+import { player } from "./replay";
 import catalog from "./catalog.json";
 import { chat } from "./checkpoints";
 import { Focus } from "./Focus";
@@ -354,6 +355,8 @@ export function People() {
   }, []);
   useFrame(({ clock }, dt) => {
     if (!timeline.current) return;
+    const playback = player.getState();
+    if (playback.active && playback.paused) return;
     // Give the longer walk to the front row time to finish. Never stall the workflow.
     const approaching = walkers.some(
       (w) => !w.arrived && ["Plan", "Review", "Summary"].includes(w.action),
@@ -363,7 +366,8 @@ export function People() {
         approaching && transit.current < 10 ? 0 : dt,
       ),
       { states } = useOffice.getState();
-    advance(walkers, dt, clock.elapsedTime, states, phase, ids);
+    for (let pass = 0; pass < (playback.active ? playback.speed : 1); pass++)
+      advance(walkers, dt, clock.elapsedTime, states, phase, ids);
   }, -1);
   return (
     <>
