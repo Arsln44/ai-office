@@ -241,11 +241,12 @@ function Room() {
   );
 }
 function Fit() {
-  const { camera, size } = useThree();
+  const { get, size } = useThree();
   useEffect(() => {
+    const camera = get().camera;
     camera.zoom = Math.min(size.width / 15, size.height / 11.5);
     camera.updateProjectionMatrix();
-  }, [camera, size]);
+  }, [get, size]);
   return null;
 }
 export default function Office() {

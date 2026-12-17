@@ -82,6 +82,12 @@ export function Board() {
           </details>
         </>
       )}
+      {!running && !report && (
+        <article className="hint">
+          Your team is ready
+          <p>Select a teammate to set up a model, or try the animation demo.</p>
+        </article>
+      )}
       {report && <article>{report}</article>}
       {tasks.length > 0 &&
         columns.map((c, i) => (

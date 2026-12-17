@@ -170,3 +170,52 @@ article {
     width: 92%;
   }
 }
+form button:not(:disabled),
+form button:disabled {
+  background: #7054e7;
+  color: #fff;
+}
+form button:disabled {
+  opacity: 0.78;
+}
+.hint {
+  font-weight: 900;
+  background: linear-gradient(115deg, #f0edff, #eef8ff);
+  padding: 15px;
+}
+.hint p {
+  margin-top: 4px;
+}
+aside summary {
+  font-size: 14px;
+  color: #645d83;
+}
+aside button {
+  font-weight: 800;
+}
+aside fieldset {
+  min-width: 0;
+}
+aside h2 {
+  margin-top: 18px;
+}
+aside button.active {
+  border-color: #897aea;
+}
+aside article:empty {
+  display: none;
+}
+header button {
+  padding: 6px;
+}
+@media (max-width: 490px) {
+  header small {
+    display: none;
+  }
+  header button {
+    margin-left: auto;
+  }
+  form button {
+    padding: 10px;
+  }
+}

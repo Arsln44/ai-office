@@ -6,8 +6,9 @@
   "scripts": {
     "test": "node smoke.mjs",
     "build": "next build --webpack",
-    "dev": "next dev --webpack",
-    "start": "next start"
+    "dev": "next dev --webpack -H 127.0.0.1",
+    "start": "next start -H 127.0.0.1",
+    "lint": "eslint app"
   },
   "repository": {
     "type": "git",
@@ -45,5 +46,9 @@
     "typescript": "^5.9.3",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3"
   }
 }

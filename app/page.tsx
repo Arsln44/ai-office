@@ -1,4 +1,6 @@
 "use client";
+import { Sound, History } from "./Extras";
+import { useEffect, useRef } from "react";
 import { Board, Goal } from "./Board";
 import { useRun } from "./engine";
 import { Settings } from "./Settings";
@@ -9,6 +11,10 @@ const Office = dynamic(() => import("./Office"), { ssr: false });
 export default function Home() {
   const running = useRun((s) => s.running);
   const { team, selected, states } = useOffice();
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    panel.current?.scrollTo(0, 0);
+  }, [selected, running]);
   return (
     <>
       <header>
@@ -19,14 +25,15 @@ export default function Home() {
         <small>
           <House size={16} /> Main workspace
         </small>
+        <Sound />
       </header>
       <main>
         <section>
           <Office />
           <Goal />
         </section>
-        <aside>
-          <Board />
+        <aside ref={panel}>
+          {(selected === -1 || running) && <Board />}
           <fieldset disabled={running}>
             <Settings />
             <button onClick={demo}>
@@ -50,6 +57,7 @@ export default function Home() {
               </button>
             ))}
           </fieldset>
+          <History />
         </aside>
       </main>
     </>
