@@ -1,3 +1,4 @@
+import type { Brief } from "./checkpoints";
 import { create } from "zustand";
 import { createStore, get, keys, set, update } from "idb-keyval";
 import { z } from "zod";
@@ -13,6 +14,7 @@ type Revision = {
 };
 export type Project = {
   id: string;
+  brief?: Brief;
   goal: string;
   time: number;
   history: Revision[];
@@ -112,4 +114,18 @@ export async function record(
   if (saved && useProjects.getState().current?.id === id)
     useProjects.setState({ current: saved });
   return summary;
+}
+
+export async function saveBrief(id: string, brief: Brief) {
+  await update<Project>(
+    id,
+    (old) => {
+      if (!old) throw Error("Missing project");
+      return { ...old, brief };
+    },
+    store(),
+  );
+  useProjects.setState((s) =>
+    s.current?.id === id ? { current: { ...s.current, brief } } : {},
+  );
 }

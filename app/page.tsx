@@ -1,4 +1,6 @@
 "use client";
+import { Dialogue } from "./Dialogue";
+import { initSettings } from "./checkpoints";
 
 import dynamic from "next/dynamic";
 import {
@@ -79,6 +81,7 @@ export default function Home() {
     async function initialize() {
       try {
         await Promise.all([loadTeam(), loadCredentialStatus()]);
+        initSettings();
         await restore();
         setRunGoal(useRun.getState().goal);
         if (!active) return;
@@ -181,6 +184,7 @@ export default function Home() {
       <main>
         <section>
           <Office />
+          <Dialogue />
           <Goal
             goal={goal}
             write={setGoal}

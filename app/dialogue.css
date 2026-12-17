@@ -1,0 +1,120 @@
+.shade:not([hidden]) {
+  position: absolute;
+  inset: 0 0 78px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  background: #33233239;
+  backdrop-filter: blur(1.6px);
+  z-index: 6;
+  padding: 2%;
+}
+.talk {
+  display: grid;
+  grid-template-columns: 23% 1fr;
+  align-items: center;
+  background: #fff9f0f5;
+  border: 2px solid #fff;
+  border-radius: 26px;
+  box-shadow: 0 14px 50px #38213650;
+  width: min(800px, 100%);
+  max-height: 100%;
+  position: relative;
+  overflow: auto;
+  padding: 22px;
+  gap: 4%;
+  color: #473741;
+}
+.talk > div:first-child {
+  text-align: center;
+  font-size: 21px;
+}
+.talk small {
+  display: block;
+  font-size: 13px;
+}
+.talk > div:first-child small {
+  color: white;
+  border-radius: 20px;
+  padding: 3px;
+  font-weight: 800;
+  text-shadow: 0 1px 4px #25203099;
+}
+.lines {
+  min-width: 0;
+  padding-right: 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lines p {
+  background: white;
+  border-radius: 4px 18px 18px;
+  padding: 12px 15px;
+  margin: 8px 0 15px;
+  max-height: 34vh;
+  overflow: auto;
+  font-weight: 750;
+}
+.choices {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.talk button {
+  background: #fff;
+  border: 1px solid #e4d5ca;
+  color: #554752;
+  border-radius: 14px;
+  padding: 9px 13px;
+  font-weight: 800;
+}
+.choices input {
+  width: 100%;
+  padding: 10px;
+}
+.talk .primary,
+.talk [aria-pressed="true"],
+.talk button:hover {
+  background: #705b86;
+  color: white;
+}
+.talk .min-talk {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 5px 10px;
+}
+.talking svg {
+  animation: breathe 1.3s ease-in-out alternate infinite;
+}
+.talking .mouth {
+  animation: breathe 0.2s infinite alternate;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes breathe {
+  to {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+@media (max-width: 650px) {
+  .shade:not([hidden]) {
+    position: fixed;
+    inset: 0;
+  }
+  .talk {
+    display: block;
+    padding: 12px;
+  }
+  .talk > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .talk svg {
+    width: 60px;
+  }
+  .lines {
+    padding: 0;
+  }
+}

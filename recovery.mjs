@@ -17,7 +17,7 @@ try {
     done = 0;
   await p.route("**/api/chat", (route) => {
     const { prompt, role } = route.request().postDataJSON();
-    let text = "Recovered";
+    let text = JSON.stringify({ message: "Recovered", files: [] });
     if (prompt.startsWith("PLAN_JSON")) {
       if (!plan++) return route.fulfill({ status: 429 });
       text =
@@ -59,7 +59,7 @@ try {
   await retry.click();
   await p
     .locator(".run-report article")
-    .filter({hasText:"Recovered"})
+    .filter({ hasText: "Recovered" })
     .waitFor();
   assert.equal(done, 2);
   console.log("Recovery OK");

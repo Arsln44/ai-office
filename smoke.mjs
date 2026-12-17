@@ -25,6 +25,9 @@ async function enterPassword(page, action, value = password) {
 
 async function testSidebar() {
   const p = await browser.newPage({ viewport: { width: 1100, height: 740 } });
+  await p.addInitScript(
+    () => window === window.top && localStorage.setItem("auto", "true"),
+  );
   p.setDefaultTimeout(45_000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.stack));
@@ -51,15 +54,17 @@ async function testSidebar() {
     runRequests.push(data);
     return ok(
       route,
-      prompt.startsWith("PLAN_JSON")
-        ? JSON.stringify([{ task: "Draft", role: "Developer", deps: [] }])
-        : prompt.startsWith("AUDIT_RESULT")
-          ? reviews++
-            ? "PASS"
-            : "Please revise"
-          : prompt.startsWith("Summarize")
-            ? "Report ready"
-            : "Drafted",
+      prompt.startsWith("RESEARCH")
+        ? JSON.stringify({ message: "Evidence" })
+        : prompt.startsWith("PLAN_JSON")
+          ? JSON.stringify([{ task: "Draft", role: "Developer", deps: [] }])
+          : prompt.startsWith("AUDIT_RESULT")
+            ? reviews++
+              ? "PASS"
+              : "Please revise"
+            : prompt.startsWith("Summarize")
+              ? JSON.stringify({ message: "Report ready" })
+              : "Drafted",
     );
   });
   await p.goto(url);
@@ -182,7 +187,7 @@ async function testSidebar() {
     .waitFor({ timeout: 60000 });
   assert.equal(await tab(p, "Run").getAttribute("aria-selected"), "true");
   assert.equal(reviews, 3);
-  assert.equal(runRequests.length, 7);
+  assert.equal(runRequests.length, 8);
   assert(
     runRequests.every(
       (data) =>
@@ -194,7 +199,7 @@ async function testSidebar() {
   await p.getByRole("heading", { name: /^Done/ }).waitFor();
   assert.match(
     await p.getByRole("tabpanel", { name: "Run" }).innerText(),
-    /84 tokens/,
+    /96 tokens/,
   );
   assert.deepEqual(errors, []);
   await p.close();

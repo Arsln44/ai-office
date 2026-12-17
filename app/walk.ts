@@ -46,13 +46,14 @@ export function advance(
   for (const w of all) {
     const state = states[w.id] || "Idle";
     const home = desks[w.id];
-    if (ids.includes(w.id) && phase) w.go(seats[w.id], phase);
+    if (state === "Speak") w.go([0, 2], "Speak");
+    else if (ids.includes(w.id) && phase) w.go(seats[w.id], phase);
     else if (state.startsWith("Walking:")) {
       const [x, z] = desks[Number(state.split(":")[1])];
       w.go([x + (x > 0 ? -1 : 1), z], "Handoff");
     } else if (
       state !== "Idle" ||
-      ["Plan", "Summary", "Review", "Handoff"].includes(w.action) ||
+      ["Plan", "Summary", "Review", "Handoff", "Speak"].includes(w.action) ||
       t > w.until
     ) {
       w.go(home, "");

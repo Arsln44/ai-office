@@ -95,3 +95,10 @@ for (let frame = 0; frame < 9000; frame++) {
 }
 assert.equal(lastBreak.size, 6);
 console.log("Quiet office break frequency and exclusivity passed");
+for (const id of ids) {
+  const group = desks.map((_, i) => new Walker(i));
+  for (let i = 0; i < 450; i++)
+    advance(group, 1 / 30, i / 30, { [id]: "Speak" }, "", []);
+  assert.deepEqual(group[id].cell, [0, 2]);
+}
+console.log("Every speaker can reach the front aisle");

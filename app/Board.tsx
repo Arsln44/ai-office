@@ -1,3 +1,4 @@
+import { Preferences, Notice } from "./Dialogue";
 import {
   ChartNoAxesColumn,
   Check,
@@ -80,6 +81,7 @@ export function RunSettings() {
   return (
     <details className="panel-card">
       <summary>{copy.settings}</summary>
+      <Preferences />
       <label>
         {copy.quality}
         <select
@@ -166,6 +168,7 @@ export function Board({
   const team = useOffice((s) => s.team);
   return (
     <>
+      <Notice />
       {!steps.every(Boolean) && (
         <div className="panel-card">
           <h2>{copy.gettingStarted}</h2>

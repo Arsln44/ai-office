@@ -1,3 +1,4 @@
+import { chat } from "./checkpoints";
 import { Focus } from "./Focus";
 import { tableRow, tile } from "./routes";
 import { useFrame } from "@react-three/fiber";
@@ -139,6 +140,7 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
     feet = useRef<Group>(null),
     cup = useRef<Group>(null),
     water = useRef<Group>(null);
+  const pending = chat((s) => s.mini && s.card?.agent.id === a.id);
   const [bubble, say] = useState("");
   const last = useRef("");
   useFrame(({ clock }, dt) => {
@@ -314,14 +316,23 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
           </group>
         </group>
       </group>
-      {bubble && !selected && (
+      {(pending || bubble) && !selected && (
         <Html
           center
           position={[0, 3.34, 0]}
           style={{ pointerEvents: "none" }}
           zIndexRange={[3, 1]}
         >
-          <span className="speech">{bubble}</span>
+          {pending ? (
+            <button
+              style={{ pointerEvents: "auto" }}
+              onClick={() => chat.setState({ mini: false })}
+            >
+              ?
+            </button>
+          ) : (
+            <span className="speech">{bubble}</span>
+          )}
         </Html>
       )}
     </group>

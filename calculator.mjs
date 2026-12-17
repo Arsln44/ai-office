@@ -8,6 +8,9 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({ viewport: { width: 910, height: 640 } });
+  await page.addInitScript(
+    () => window === window.top && localStorage.setItem("auto", "true"),
+  );
   page.setDefaultTimeout(90000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -23,7 +26,9 @@ try {
   await page.route("**/api/chat", (route) => {
     const { prompt, role } = route.request().postDataJSON();
     let text = "";
-    if (prompt.startsWith("PLAN_JSON"))
+    if (prompt.startsWith("RESEARCH"))
+      text = JSON.stringify({ message: "Evidence" });
+    else if (prompt.startsWith("PLAN_JSON"))
       text = JSON.stringify([{ task: goal, role: "Developer", deps: [] }]);
     else if (prompt.startsWith("AUDIT_RESULT")) {
       if (role === "Tester") {
@@ -38,7 +43,8 @@ try {
           prompt.includes("assert calculate");
         text = "PASS";
       }
-    } else if (prompt.startsWith("Summarize")) text = "Calculator verified";
+    } else if (prompt.startsWith("Summarize"))
+      text = JSON.stringify({ message: "Calculator verified" });
     else {
       attempts++;
       text =
@@ -105,6 +111,7 @@ try {
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download ZIP" }).click();
   const zip = unzipSync(await readFile(await (await pending).path()));
+  assert.match(strFromU8(zip["PROJECT.md"]), /Evidence/);
   assert.equal(strFromU8(zip["src/calculator.py"]), calculator);
   assert.equal(strFromU8(zip["src/test_calculator.py"]), tests);
   assert.deepEqual(errors, []);
