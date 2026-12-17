@@ -1,64 +1,18 @@
-import { get, set as save } from "idb-keyval";
 import { set, team, motion } from "./store";
 import { chatErrorMessages, type ChatErrorCode } from "./chat-errors";
+import { providerKey, saveProviderKey } from "./credentials";
+import { modelProviders } from "./models";
+export { lock, unlock } from "./credentials";
 export type Agent = (typeof team)[number];
-let key: CryptoKey | undefined, salt: Uint8Array<ArrayBuffer>;
-let keys: Record<string, string> = {};
-const enc = new TextEncoder();
-export const index = (a: Agent) => a.uid + "-" + a.provider;
+
 export function has(a: Agent) {
-  return !!keys[index(a)];
-}
-export function lock() {
-  key = undefined;
-  keys = {};
-  set({ unlocked: false });
-}
-export async function unlock(password: string) {
-  const vault = await get("vault");
-  salt = vault?.salt ?? crypto.getRandomValues(new Uint8Array(16));
-  const raw = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(password),
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
-  const derived = await crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
-    raw,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"],
-  );
-  keys = vault
-    ? JSON.parse(
-        new TextDecoder().decode(
-          await crypto.subtle.decrypt(
-            { name: "AES-GCM", iv: vault.iv },
-            derived,
-            vault.data,
-          ),
-        ),
-      )
-    : {};
-  key = derived;
-  await persist(keys);
-  set({ unlocked: true });
-}
-async function persist(next: typeof keys) {
-  if (!key) throw Error("Unlock first");
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    key,
-    enc.encode(JSON.stringify(next)),
-  );
-  await save("vault", { iv, data, salt });
-  if (key) keys = next;
+  return !!providerKey(a.provider);
 }
 export async function change(a: Agent, value: string) {
-  await persist({ ...keys, [index(a)]: value });
+  const provider = modelProviders.find(
+    (p) => p !== "Ollama" && p === a.provider,
+  );
+  if (provider && provider !== "Ollama") await saveProviderKey(provider, value);
 }
 
 export class ChatError extends Error {
@@ -159,7 +113,7 @@ async function askOnce(
     signal,
     body: JSON.stringify({
       ...a,
-      key: keys[index(a)] || "",
+      key: providerKey(a.provider) || "",
       prompt,
       system: "Your role: " + a.role + ". " + a.system,
     }),
