@@ -1,3 +1,4 @@
+import { MeetingControls } from "./CouncilPanel";
 import { approach } from "./planViewState";
 import { Preferences, Notice } from "./Dialogue";
 import {
@@ -170,6 +171,7 @@ export function Board({
   return (
     <>
       <Notice />
+      <MeetingControls />
       <button onClick={approach}>{strings.plan.view}</button>
       {!steps.every(Boolean) && (
         <div className="panel-card">

@@ -36,7 +36,8 @@ function arrange(cards: Shape[]) {
   graph.setDefaultEdgeLabel(() => ({}));
   const jobs = cards.filter((n) => n.deps || n.kind === "delivery");
   const evidence = cards.filter(
-    (n) => n.kind === "answer" || n.kind === "research",
+    (n) =>
+      n.kind === "answer" || n.kind === "research" || n.kind === "decision",
   );
   const nodes = new Map<string, Point & { width: number; height: number }>();
   const links: Link[] = [];
@@ -128,6 +129,14 @@ export default function PlanView() {
         kind: "research",
         title: c.research,
         text: brief.research,
+      });
+    for (const d of brief.decisions || [])
+      cards.push({
+        id: d.path,
+        title: "KARAR · " + d.title,
+        text: d.text,
+        kind: "decision",
+        approved: true,
       });
     for (const task of tasks)
       cards.push({

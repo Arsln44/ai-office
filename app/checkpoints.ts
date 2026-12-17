@@ -5,6 +5,7 @@ import { motion } from "./store";
 import { z } from "zod";
 type Question = z.infer<typeof formats.questions>["questions"][number];
 export type Brief = {
+  decisions?: { title: string; text: string; path: string }[];
   questions?: Question[];
   answers: { question: string; answer: string }[];
   summary: string;

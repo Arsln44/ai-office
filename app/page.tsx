@@ -1,5 +1,8 @@
 "use client";
-import {restorePolicy} from "./council"
+import { CouncilPanel } from "./CouncilPanel";
+import { room } from "./deliberate";
+import "./council.css";
+import { restorePolicy } from "./council";
 import { useAlerts } from "./Alerts";
 import "./mobile.css";
 import { Preview } from "./Preview";
@@ -78,6 +81,7 @@ export default function Home() {
     resolve: (ok: boolean) => void;
   } | null>(null);
   const office = useOffice();
+  const activeMeeting = room((s) => !!s.current);
   const playback = player((s) => s.active);
   const playingGoal = player((s) => s.title);
   const connected = connectedProviders(office);
@@ -199,6 +203,7 @@ export default function Home() {
         <Replays />
         <Sound />
       </header>
+      {activeMeeting && <CouncilPanel />}
       {planOpen && <PlanView />}
       <main inert={playback}>
         <section>

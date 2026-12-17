@@ -1,5 +1,6 @@
 import { z } from "zod";
 const task = z.object({
+  milestone: z.boolean().optional(),
   task: z.string().min(1),
   role: z.string(),
   deps: z.array(z.number().int().nonnegative()),
@@ -59,6 +60,14 @@ export const formats = {
     corrections: z.array(z.string()),
   }),
   files: z.object({
+    needs_decision: z
+      .object({
+        question: z.string().min(1),
+        options: z.array(z.string()),
+        effects: z.array(z.string()),
+        contractConflict: z.boolean().optional(),
+      })
+      .nullish(),
     message: z.string(),
     files: z.array(z.object({ path: z.string(), content: z.string() })),
   }),

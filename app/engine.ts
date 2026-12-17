@@ -1,3 +1,9 @@
+import { trigger, type Trigger } from "./council";
+import { hold, secretary } from "./resolveMeeting";
+import { latest } from "./projects";
+export const requests = create(() => ({
+  call: null as null | ((kind: "manual" | "scope", question: string) => void),
+}));
 import { diagnostics, refresh } from "./previewEngine";
 import type { Template } from "./Gallery";
 import { saveBrief } from "./projects";
@@ -14,7 +20,7 @@ import {
 import { useSandbox, testFiles } from "./sandbox";
 import { context } from "./context";
 import { begin, record, load, useProjects } from "./projects";
-import { meeting, review } from "./meetings";
+import { meeting } from "./meetings";
 import { create } from "zustand";
 import { plan, resolve, decision, fileText, type Format } from "./schema";
 import { price } from "./prices";
@@ -161,6 +167,156 @@ export async function start(goal: string, resume = false, template?: Template) {
       await saveBrief(runId, brief);
       await checkpoint();
     };
+    let queue = Promise.resolve();
+    const pending: Task[] = [];
+    function consult(
+      kind: Trigger,
+      question: string,
+      detail = "",
+      task?: Task,
+    ) {
+      let decisionText = "";
+      const doWork = async () => {
+        await gate();
+        const result = await hold({
+          pm,
+          team,
+          auto: prefs.auto && kind !== "manual",
+          signal,
+          meter,
+          kind,
+          question,
+          context: [
+            goal,
+            detail,
+            brief.research,
+            brief.plan,
+            JSON.stringify(get().tasks.map((t) => [t.id, t.task, t.agent])),
+            JSON.stringify(brief.decisions),
+            context(
+              runId,
+              question + " " + detail,
+              task ? [task.id, ...task.deps] : [],
+            ),
+          ].join("\n"),
+        });
+        if (!result) return;
+        signal.throwIfAborted();
+        const { session, choice, reason, digest, actions, questions } = result;
+        const files = await load(runId);
+        if (!files) throw Error("Project missing");
+        const history = latest(files);
+        let n = 1;
+        while (history.has("meetings/" + n + ".md")) n++;
+        const path = "meetings/" + n + ".md";
+        const title =
+          "K-" +
+          String(n).padStart(3, "0") +
+          " · " +
+          new Date().toISOString().slice(0, 10);
+        decisionText = choice + " — " + reason;
+        const entry =
+          "### " +
+          title +
+          "\n\n" +
+          question +
+          "\n\n" +
+          decisionText +
+          "\n\n[" +
+          path +
+          "](" +
+          path +
+          ")";
+        const base =
+          history.get("PROJECT.md")?.content ??
+          ["# " + goal, brief.summary, brief.research, brief.plan].join("\n\n");
+        const project =
+          base +
+          (base.includes("\n## Kararlar\n") ? "" : "\n\n## Kararlar") +
+          "\n\n" +
+          entry;
+        const lines: string[] = [];
+        const changes: () => void = () => {
+          for (const action of actions) {
+            const owner = team.find((a) => a.id === action.owner);
+            if (!owner) continue;
+            const target = get().tasks[action.update];
+            if (target && target.status === 0) {
+              change(target.id, {
+                agent: owner.id,
+                role: owner.role,
+                task: target.task + "\n" + title + " · " + action.task,
+              });
+            } else if (
+              ![...get().tasks, ...pending].some(
+                (t) => t.task === action.task && t.agent === owner.id,
+              )
+            ) {
+              const next: Task = {
+                id: get().tasks.length,
+                task: action.task,
+                agent: owner.id,
+                role: owner.role,
+                stage: title,
+                status: 0,
+                output: "",
+                deps: task ? [task.id] : [],
+              };
+              if (get().tasks.length)
+                patch((s) => ({ tasks: [...s.tasks, next] }));
+              else pending.push(next);
+            }
+          }
+        };
+        for (const a of actions)
+          lines.push(
+            (team.find((x) => x.id === a.owner)?.name || "Unassigned") +
+              " · " +
+              a.task,
+          );
+        const minutes = [
+          "# " + title,
+          session.agents.map((a) => a.name).join(", ") + " · Ada",
+          session.question,
+          session.context,
+          digest,
+          "## Decision",
+          decisionText,
+          "## Actions",
+          ...lines,
+          "## Open questions",
+          ...questions,
+          "## Transcript",
+          ...session.entries.map((e) => e.name + " — " + e.text),
+          session.calls + " calls · $" + session.cost.toFixed(4),
+        ].join("\n\n");
+        await record(
+          runId,
+          secretary(pm),
+          -1,
+          fileText(
+            JSON.stringify({
+              message: "",
+              files: [
+                { path, content: minutes },
+                { path: "PROJECT.md", content: project },
+              ],
+            }),
+          ),
+        );
+        brief.decisions = [
+          ...(brief.decisions || []),
+          { title, text: decisionText, path },
+        ];
+        changes();
+        log(title + " " + decisionText);
+        await persist();
+      };
+      const next = queue.then(doWork);
+      queue = next.catch(() => {});
+      return next.then(() => decisionText);
+    }
+
     async function say(agent: Agent, request: string) {
       const update = (raw: string) =>
         show({ agent, text: preview(raw), kind: "typing" });
@@ -290,17 +446,13 @@ export async function start(goal: string, resume = false, template?: Template) {
           motion(researcher.id, "Idle");
         }
       }
-      meeting(
-        "Plan",
-        team.map((a) => a.id),
-      );
       for (;;) {
         if (!prefs.auto && prefs.confirm)
           show({ agent: pm, text: "", kind: "typing" });
         const items = await structured(
           pm,
           "plan",
-          "PLAN_JSON Return {tasks:[{stage,task,role,deps}]} with deps referencing earlier zero-based array indexes. Roles: " +
+          "PLAN_JSON Set milestone=true only for explicitly requested checkpoints. Return {tasks:[{stage,task,role,deps}]} with deps referencing earlier zero-based array indexes. Roles: " +
             JSON.stringify(team.map((a) => a.role)) +
             language +
             "\nApproved brief, research and changes: " +
@@ -328,6 +480,15 @@ export async function start(goal: string, resume = false, template?: Template) {
             ].join(" "),
           )
           .join("\n");
+        if (trigger({ kind: "plan" })) {
+          close();
+          const feedback = await consult(
+            "plan",
+            "Review this plan before approval",
+            brief.plan,
+          );
+          if (feedback) brief.plan += "\n\nExpert review · " + feedback;
+        }
         if (!prefs.auto && prefs.confirm) {
           const calls = [
             pm,
@@ -380,7 +541,13 @@ export async function start(goal: string, resume = false, template?: Template) {
           brief.approved.push("confirm");
           close();
         }
-        patch({ tasks, report: "" });
+        patch({
+          tasks: [
+            ...tasks,
+            ...pending.map((t, i) => ({ ...t, id: tasks.length + i })),
+          ],
+          report: "",
+        });
         await persist();
         if (
           !useProjects
@@ -417,6 +584,12 @@ export async function start(goal: string, resume = false, template?: Template) {
       }
     }
     await checkpoint();
+    requests.setState({
+      call: (kind, question) => {
+        if (trigger({ kind }) && question.trim())
+          void consult(kind, question).catch((e) => log(String(e)));
+      },
+    });
     async function work(t: Task) {
       const a = team.find((a) => a.id === t.agent)!;
       change(t.id, { status: 1 });
@@ -440,7 +613,9 @@ export async function start(goal: string, resume = false, template?: Template) {
         "\nInputs: " +
         JSON.stringify(inputs.map((i) => [i.task, i.output]));
       let feedback = "";
-      for (let attempt = 0; attempt <= get().retries; attempt++) {
+      let rejected = 0,
+        extra = 0;
+      for (let attempt = 0; attempt <= get().retries + extra; attempt++) {
         await gate();
         change(t.id, { status: 1 });
         log(
@@ -450,17 +625,43 @@ export async function start(goal: string, resume = false, template?: Template) {
             " · " +
             t.task,
         );
+        let request: ReturnType<typeof formats.files.parse>["needs_decision"];
         const output = await structured(
           a,
           "files",
           prompt +
+            "\nBinding project decisions: " +
+            JSON.stringify(brief.decisions) +
+            "\nIf blocked on a material choice return needs_decision {question,options:string[],effects:string[],contractConflict:boolean} and no files. Mark conflicting shared contracts with contractConflict=true." +
             feedback +
             context(runId, prompt + feedback, [t.id, ...t.deps]) +
             "\nFor web deliverables provide self-contained index.html with local assets or App.tsx default export using React only. For mobile apps include a clickable mobile web prototype even if native code is requested. Return JSON {message:string,files:[{path,content}]}. Use complete replacements, relative paths, include runnable tests for code. Empty files array for prose.",
-          (raw) => record(runId, a, t.id, fileText(raw)),
+          async (raw) => {
+            if (/^\s*(?:\{|```json)/i.test(raw))
+              request = formats.files.parse(json(raw)).needs_decision;
+            if (request) return request.question;
+            return record(runId, a, t.id, fileText(raw));
+          },
           (output) => change(t.id, { output }),
           t.id,
         );
+        if (request) {
+          const kind = trigger({
+            needs_decision: request,
+            contractConflict: request.contractConflict,
+          });
+          if (!kind || extra >= 2)
+            throw Error("Unresolved decision: " + request.question);
+          feedback = await consult(
+            kind,
+            request.question,
+            JSON.stringify(request),
+            t,
+          );
+          if (!feedback) throw Error("Decision deferred");
+          extra++;
+          continue;
+        }
         change(t.id, { status: 2, output });
         refresh(useProjects.getState().current);
         feedback = "";
@@ -481,7 +682,7 @@ export async function start(goal: string, resume = false, template?: Template) {
             ) ?? judges[0],
           ];
         }
-        if (judges.length) review(t.id, [a.id, ...judges.map((x) => x.id)]);
+
         for (const judge of judges) {
           await gate();
           log(a.name + " → " + judge.name + " · Check " + t.task);
@@ -535,8 +736,25 @@ export async function start(goal: string, resume = false, template?: Template) {
             break;
           }
         }
-        review(t.id);
+        if (feedback && trigger({ rejections: ++rejected })) {
+          const resolution = await consult(
+            "dispute",
+            "Resolve repeated rejection · " + t.task,
+            get().tasks[t.id].notes + "\n" + output,
+            t,
+          );
+          if (!resolution) throw Error("Rejection unresolved");
+          feedback += "\nDecision: " + resolution;
+          extra = Math.max(extra, attempt + 1 - get().retries);
+        }
         if (!feedback) {
+          if (trigger({ milestone: t.milestone === true }))
+            await consult(
+              "milestone",
+              "Evaluate milestone · " + t.stage,
+              output,
+              t,
+            );
           change(t.id, { status: 3, output });
           return;
         }
@@ -565,21 +783,17 @@ export async function start(goal: string, resume = false, template?: Template) {
               change(t.id, { status: 4, error: String(e) });
               log(String(e));
             }
-          } finally {
-            review(t.id);
           }
         }),
       );
       for (const t of get().tasks)
         if (!t.status && t.deps.some((d) => get().tasks[d].status >= 4))
           change(t.id, { status: 5 });
+      await queue;
       await checkpoint();
     }
+    requests.setState({ call: null });
     await gate();
-    meeting(
-      "Summary",
-      team.map((x) => x.id),
-    );
     log(pm.name + " → You · Final report");
     const prompt =
       "Summarize results, file paths and open issues. " +
@@ -623,6 +837,7 @@ export async function start(goal: string, resume = false, template?: Template) {
     );
     controller.abort();
   } finally {
+    requests.setState({ call: null });
     close();
     meeting("", [], signal.aborted);
     patch({ running: false, paused: false });
