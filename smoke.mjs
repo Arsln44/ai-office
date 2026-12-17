@@ -1,118 +1,354 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
   args: ["--enable-unsafe-swiftshader"],
 });
-try {
+const url = process.env.URL || "http://localhost:3000";
+const password = "browser-test-only";
+const tab = (page, name) => page.getByRole("tab", { name, exact: true });
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const card = (page, name) => page.getByRole("group", { name, exact: true });
+const combo = (page, name) => page.getByRole("combobox", { name, exact: true });
+const goal = (page) => page.getByRole("textbox", { name: "Goal", exact: true });
+const ok = (route, text = "OK") =>
+  route.fulfill({
+    body: `${JSON.stringify({ text })}\n{"input":10,"output":2,"done":true}\n`,
+  });
+
+async function enterPassword(page, action, value = password) {
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Password", { exact: true }).fill(value);
+  await button(dialog, action).click();
+}
+
+async function testSidebar() {
   const p = await browser.newPage({ viewport: { width: 1100, height: 740 } });
-  let reviews = 0,
-    connectionAttempts = 0;
+  p.setDefaultTimeout(10_000);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.stack));
+  let reviews = 0;
+  let connectionAttempts = 0;
+  const runRequests = [];
+  let healthChecks = 0;
+  await p.route("**/api/ollama", (route) =>
+    ++healthChecks === 1
+      ? route.fulfill({ json: { error: "ollama_offline" }, status: 503 })
+      : route.fulfill({ status: 204 }),
+  );
   await p.route("**/api/chat", (route) => {
-    const { prompt } = route.request().postDataJSON();
+    const data = route.request().postDataJSON();
+    const { prompt, name } = data;
     if (prompt === "Reply OK") {
+      if (name !== "Luna") return ok(route);
       if (++connectionAttempts === 1)
         return route.fulfill({ body: '{"error":"ollama_offline"}\n' });
       if (connectionAttempts === 2)
         return route.fulfill({ json: { error: "rate_limit" }, status: 429 });
       return route.fulfill({ body: '{"error":"rate_limit"}\n' });
     }
-    const text = prompt.startsWith("PLAN_JSON")
-      ? JSON.stringify([{ task: "Draft", role: "Developer", deps: [] }])
-      : prompt.startsWith("AUDIT_RESULT")
-        ? reviews++
-          ? "PASS"
-          : "Please revise"
-        : prompt.startsWith("Summarize")
-          ? "Report ready"
-          : "Drafted";
-    return route.fulfill({
-      body:
-        JSON.stringify({ text }) +
-        "\n" +
-        JSON.stringify({ input: 10, output: 2, done: true }) +
-        "\n",
-    });
+    runRequests.push(data);
+    return ok(
+      route,
+      prompt.startsWith("PLAN_JSON")
+        ? JSON.stringify([{ task: "Draft", role: "Developer", deps: [] }])
+        : prompt.startsWith("AUDIT_RESULT")
+          ? reviews++
+            ? "PASS"
+            : "Please revise"
+          : prompt.startsWith("Summarize")
+            ? "Report ready"
+            : "Drafted",
+    );
   });
-  await p.goto(process.env.URL || "http://localhost:3000");
-  const errors = [];
-  p.on("pageerror", (e) => errors.push(e.message));
-  await p.getByText("Office settings").click();
+  await p.goto(url);
+  await p.getByRole("heading", { name: "Getting started" }).waitFor();
+  assert.equal(await goal(p).isDisabled(), true);
+  await tab(p, "Run").focus();
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await tab(p, "Team").getAttribute("aria-selected"), "true");
+  await p.keyboard.press("End");
+  await p.getByRole("heading", { name: "AI connections" }).waitFor();
+  assert.equal(await tab(p, "Settings").getAttribute("aria-selected"), "true");
+  await p.getByText("Office settings", { exact: true }).click();
   await p.getByLabel("Winter scenery").uncheck();
   await p.reload();
-  await p.getByText("Office settings").click();
+  await p
+    .getByRole("button", { name: "Not complete: Connect an AI", exact: true })
+    .click();
+  await p.getByText("Office settings", { exact: true }).click();
   assert.equal(await p.getByLabel("Winter scenery").isChecked(), false);
   await p.getByLabel("Winter scenery").check();
-  await p.getByText("🔒 Key vault").click();
-  await p.locator("input[type=password]").first().fill("browser-test-only");
-  await p.getByRole("button", { name: "Create / unlock" }).click();
-  await p.getByRole("button", { name: "Lock vault" }).click();
-  await p.getByText("🔒 Key vault").waitFor();
+  await button(p, "Animation demo").waitFor();
+  assert.equal(
+    await card(p, "Ollama").locator('input[type="password"]').count(),
+    0,
+  );
+  await button(card(p, "Ollama"), "Is Ollama running?").click();
+  await card(p, "Ollama")
+    .getByText("Connection error", { exact: true })
+    .waitFor();
+  await button(card(p, "Ollama"), "Is Ollama running?").click();
+  await card(p, "Ollama")
+    .getByText("Connection test passed.", { exact: true })
+    .waitFor();
+
+  await tab(p, "Team").click();
   await p.getByRole("button", { name: /Luna/ }).click();
-  const test = p.getByRole("button", { name: "Test connection" });
-  const activity = p.locator("aside details > article");
+  const test = button(p, "Test connection");
   await test.click();
-  const offline = "Ollama is not running. Start it with `ollama serve`.";
-  await p.getByText(offline, { exact: true }).waitFor();
-  assert.match(await activity.innerText(), /Luna · Ollama is not running/);
-  await p.clock.install();
-  await test.click();
-  for (const seconds of [2, 4, 8]) {
-    await p.getByText(`rate limited, retrying in ${seconds} s`).waitFor();
-    await p.clock.fastForward(seconds * 1000);
-  }
   await p
-    .locator('[aria-live="polite"]')
-    .filter({
-      hasText: "The provider is still rate limiting",
+    .getByText("Ollama is not running. Start it with `ollama serve`.", {
+      exact: true,
     })
     .waitFor();
+  await test.click();
+  await tab(p, "Run").click();
+  for (const seconds of [2, 4, 8]) {
+    await p.getByText(`rate limited, retrying in ${seconds} s`).waitFor();
+  }
+  await p.getByText(/Luna · The provider is still rate limiting/).waitFor();
+  await tab(p, "Team").click();
+  await p
+    .getByRole("tabpanel", { name: "Team" })
+    .getByText(/The provider is still rate limiting requests/)
+    .waitFor();
   assert.equal(connectionAttempts, 5);
-  assert.match(
-    await activity.innerText(),
-    /Luna · The provider is still rate limiting/,
-  );
-  const provider = p.getByRole("combobox", { name: "Provider", exact: true });
-  const model = p.getByRole("combobox", { name: "Model", exact: true });
-  assert.equal(await model.inputValue(), "qwen2.5:7b");
-  assert.equal(await model.locator("option").last().innerText(), "Custom…");
-  await provider.selectOption("OpenAI");
-  assert.equal(await model.inputValue(), "gpt-6-luna");
-  assert.equal(await model.locator('option[value="qwen2.5:7b"]').count(), 0);
-  await provider.selectOption("Ollama");
-  await model.selectOption("llama3.2:3b");
-  const small = p.getByText(
-    "Small models may struggle with planning and reviews.",
-  );
-  await small.waitFor();
+  assert.deepEqual(await combo(p, "AI").locator("option").allTextContents(), [
+    "Ollama",
+  ]);
+  const level = combo(p, "Model level");
+  assert.equal(await level.inputValue(), "balanced");
+  await level.selectOption("fast");
+  await p
+    .getByText("Small models may struggle with planning and reviews.")
+    .waitFor();
+  await p.getByText("Advanced", { exact: true }).click();
+  const model = combo(p, "Model");
+  assert.equal(await model.inputValue(), "llama3.2:3b");
   await model.selectOption({ label: "Custom…" });
   const custom = p.getByRole("textbox", { name: "Custom model ID" });
   await custom.fill("model with spaces");
   assert.equal(await test.isDisabled(), true);
-  await custom.fill("my-library/custom-model:2b-instruct");
-  await small.waitFor();
   await custom.fill("my-library/custom-model:13b");
-  await small.waitFor({ state: "hidden" });
-  await p.getByRole("button", { name: "Save", exact: true }).click();
+  await button(p, "Save").click();
   await p.getByText("Saved", { exact: true }).waitFor();
   await p.reload();
+  await p.locator("canvas").waitFor();
+  await tab(p, "Team").click();
   await p.getByRole("button", { name: /Luna/ }).click();
-  assert.equal(await model.inputValue(), "");
+  await p.getByText("Advanced", { exact: true }).click();
   assert.equal(await custom.inputValue(), "my-library/custom-model:13b");
-  await p.getByText("Back to team", { exact: false }).click();
-  await p.getByRole("button", { name: /Add agent/ }).click();
-  await p.getByText("Back to team", { exact: false }).click();
+  await button(p, "Back to team").click();
+  await button(p, "Add agent").click();
+  await button(p, "Back to team").click();
   await p.getByRole("button", { name: /New agent/ }).waitFor();
-  await p.fill("form input", "Write a note");
-  await p.click("form button");
+
+  await tab(p, "Settings").click();
+  const openai = card(p, "OpenAI");
+  await button(openai, "Connect").click();
+  await openai.getByLabel("API key", { exact: true }).fill("test-key-new");
+  await button(openai, "Save").click();
+  await p.getByRole("heading", { name: "Set a password" }).waitFor();
+  await enterPassword(p, "Set a password");
+  await openai.getByText("Connected", { exact: true }).waitFor();
+  assert(!(await openai.innerText()).includes("test-key-new"));
+  await tab(p, "Team").click();
+  await p
+    .locator("summary")
+    .getByText("Apply to the whole team", { exact: true })
+    .click();
+  await combo(p, "AI").selectOption("OpenAI");
+  await combo(p, "Model level").selectOption("powerful");
+  await button(p, "Apply to the whole team").click();
+  await p.getByText("Updated all agents.", { exact: true }).waitFor();
+  await tab(p, "Settings").click();
+  await button(p, "Lock saved keys").click();
+  await openai.getByText("Saved · Locked", { exact: true }).waitFor();
+  await tab(p, "Files").click();
+  await button(p, "Project files").click();
+  await p
+    .getByText("Start a run to create a workspace.", { exact: true })
+    .waitFor();
+  await button(p, "Close files").click();
+  await goal(p).fill("Write a note");
+  await button(p, "Start").click();
+  await enterPassword(p, "Unlock");
   await p
     .getByText("Report ready", { exact: true })
     .waitFor({ timeout: 60000 });
+  assert.equal(await tab(p, "Run").getAttribute("aria-selected"), "true");
   assert.equal(reviews, 3);
+  assert.equal(runRequests.length, 7);
+  assert(
+    runRequests.every(
+      (data) =>
+        data.provider === "OpenAI" &&
+        data.model === "gpt-6.3-astra" &&
+        data.key === "test-key-new",
+    ),
+  );
+  await p.getByRole("heading", { name: /^Done/ }).waitFor();
+  assert.match(
+    await p.getByRole("tabpanel", { name: "Run" }).innerText(),
+    /84 tokens/,
+  );
   assert.deepEqual(errors, []);
-  await p.getByText("Done", { exact: true }).waitFor();
-  assert.match(await p.locator("aside").innerText(), /84 tokens/);
-  console.log("Plan, revision, both reviews, usage and report passed");
-} finally {
-  await browser.close();
+  await p.close();
+}
+
+await (async () => {
+  try {
+    await testSidebar();
+    console.log(
+      "Tabs, checklist, model picker, shared setup, retries and complete run passed",
+    );
+    await testMigration();
+    console.log(
+      "Encrypted credential migration, reload and key removal passed",
+    );
+  } finally {
+    await browser.close();
+  }
+})();
+
+async function testMigration() {
+  const p = await browser.newPage();
+  p.setDefaultTimeout(10_000);
+  const received = [];
+  await p.route("**/api/chat", async (route) => {
+    received.push(route.request().postDataJSON());
+    await ok(route);
+  });
+  await p.goto(url);
+  await p.evaluate(async (password) => {
+    const enc = new TextEncoder();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const raw = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(password),
+      "PBKDF2",
+      false,
+      ["deriveKey"],
+    );
+    const derived = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" },
+      raw,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt"],
+    );
+    const data = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      derived,
+      enc.encode(
+        JSON.stringify({
+          "first-OpenAI": "old-openai",
+          "first-Gemini": "legacy-gemini",
+          "second-OpenAI": "chosen-openai",
+          "second-Gemini": "legacy-gemini",
+          "removed-OpenAI": "",
+        }),
+      ),
+    );
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("keyval-store");
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore("keyval");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("keyval", "readwrite");
+      const store = tx.objectStore("keyval");
+      store.put({ iv, data, salt }, "vault");
+      store.put(
+        [
+          {
+            uid: "first",
+            id: 0,
+            name: "First agent",
+            provider: "OpenAI",
+            model: "existing-custom-model",
+            role: "Orchestrator",
+            system: "Keep my instructions",
+            web: true,
+            color: "#89929c",
+          },
+          {
+            uid: "second",
+            id: 1,
+            name: "Second agent",
+            provider: "OpenAI",
+            model: "gpt-6-luna",
+            role: "Developer",
+            system: "",
+            web: false,
+            color: "#465c77",
+          },
+        ],
+        "team",
+      );
+      store.put(
+        [{ date: "Saved date", report: "An existing report", results: [] }],
+        "history",
+      );
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }, password);
+  await p.reload();
+  await tab(p, "Settings").click();
+  await p.getByText(/Unlock to move your saved agent keys/).waitFor();
+  await button(p, "Unlock").click();
+  await enterPassword(p, "Unlock", "wrong password");
+  await p.getByText(/The password is incorrect/).waitFor();
+  await enterPassword(p, "Unlock");
+  await p.getByText(/More than one key was saved for OpenAI\./).waitFor();
+  await button(p, "Dismiss").click();
+  await card(p, "Gemini").getByText("Connected", { exact: true }).waitFor();
+  await p.getByText("Local history · 1", { exact: true }).click();
+  await p.getByText("Saved date", { exact: true }).click();
+  await p.getByText("An existing report", { exact: true }).waitFor();
+
+  await p.reload();
+  await p.locator("canvas").waitFor();
+  await tab(p, "Team").click();
+  await p.getByRole("button", { name: /First agent/ }).click();
+  await p.getByText("existing-custom-model", { exact: true }).waitFor();
+  await button(p, "Test connection").click();
+  await p.getByRole("heading", { name: "Unlock", exact: true }).waitFor();
+  await button(p.getByRole("dialog"), "Cancel").click();
+  assert.equal(received.length, 0);
+  await button(p, "Test connection").click();
+  await enterPassword(p, "Unlock");
+  await p.getByText("OK", { exact: true }).waitFor();
+  assert.equal(await p.getByText(/More than one key was saved/).count(), 0);
+  await button(p, "Back to team").click();
+  await p.getByRole("button", { name: /Second agent/ }).click();
+  await button(p, "Test connection").click();
+  await p.getByText("OK", { exact: true }).waitFor();
+  assert.deepEqual(
+    received.map((data) => data.key),
+    ["chosen-openai", "chosen-openai"],
+  );
+  assert.match(received[0].system, /Keep my instructions/);
+  assert.match(received[1].system, /Implement the requested changes/);
+  await tab(p, "Settings").click();
+  await button(p, "Lock saved keys").click();
+  const openai = card(p, "OpenAI");
+  await openai.getByText("Saved · Locked", { exact: true }).waitFor();
+  await button(openai, "Remove").click();
+  await enterPassword(p, "Unlock");
+  await openai.getByText("Not connected", { exact: true }).waitFor();
+  await p.reload();
+  await tab(p, "Settings").click();
+  await card(p, "OpenAI").getByText("Not connected", { exact: true }).waitFor();
+  await card(p, "Gemini")
+    .getByText("Saved · Locked", { exact: true })
+    .waitFor();
+  await p.close();
 }

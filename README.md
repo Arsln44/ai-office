@@ -10,7 +10,7 @@ Select a character in the scene or in the team list to open the editor. A pulsin
 
 ![Selected agent with name tag and halo](selected.png)
 
-The orthographic camera faces the windows at 50° elevation. Under **Office settings**, turn off **Winter scenery** to remove the snow and illuminated tree. The browser remembers this preference independently of the vault. Snow uses a small particle buffer per window. Furniture, character details and decorations use instanced geometry. Two six-pane windows look out onto a dark blue night. The lounge, bookshelves and coffee counter sit along the side walls. No asset downloads or external 3D files are needed.
+The orthographic camera faces the windows at 50° elevation. Under **Settings → Office settings**, turn off **Winter scenery** to remove the snow and illuminated tree. The browser remembers this preference. Snow uses a small particle buffer per window. Furniture, character details and decorations use instanced geometry. Two six-pane windows look out onto a dark blue night. The lounge, bookshelves and coffee counter sit along the side walls. No asset downloads or external 3D files are needed.
 
 Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. A custom role gets a sixth look. Teammates mostly stay seated. One person at a time can take a short break for coffee or a look outside, typically every three minutes per person. Work interrupts breaks.
 
@@ -31,12 +31,13 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Drag to pan, scroll to zoom and select a teammate to edit settings. **Animation demo** runs offline without models. Audio is off by default.
+Open http://localhost:3000. Drag to pan, scroll to zoom and select a teammate to open **Team**. **Settings → Office settings → Animation demo** runs offline without models. Audio is off by default.
 
 ## Connect the team
 
-- The default is Ollama on the same machine as Next.js. Install Ollama, start its service (`ollama serve` if needed) and run `ollama pull qwen2.5:7b`. Select a teammate and use **Test connection**. Larger instruction models may follow the planning schema more reliably.
-- Select a provider and pick a recommended model, or select **Custom…** and enter a compatible model ID. For OpenAI, Anthropic, Gemini or OpenRouter, unlock the **Key vault**, enter an API key for the agent and save. Test and Send also save the current settings and can incur charges. Web search is optional and model dependent.
+- Open **Settings → AI connections**. For local Ollama, start its service (`ollama serve` if needed), run `ollama pull qwen2.5:7b`, and select **Is Ollama running?**. Ollama does not require an API key.
+- For OpenAI, Anthropic, Gemini or OpenRouter, choose **Connect**, enter one key for the provider and set a password the first time. Every agent using that provider shares its key. **Test** checks the connection; **Remove** deletes the saved key. Existing agent keys move into AI connections the first time you unlock them.
+- Under **Team**, use **Apply to the whole team** to give all agents the same AI and model level, or edit each agent separately. Open **Advanced** to choose a specific model, use **Custom…**, edit system instructions, or enable model-dependent web search. Tests and messages save the agent settings and can incur provider charges.
 - Use **Add agent** or select an existing character to move to a free desk. Six desks maximum. Role names are editable. Keep Orchestrator, Tester and Reviewer for the standard workflow. The first teammate substitutes for a missing PM. The PM reviews if no other judge is available.
 - Give the team a goal. Plans contain up to 30 tasks with earlier zero-based dependencies. Parallel batches wait for all members. Pause blocks new steps after current requests. Reassign waiting tasks using their dropdown. Stop aborts requests. Closing the tab ends the run.
 - Tester and Reviewer inspect the latest files and can request revisions. Execution is off by default. Treat model outputs and web content as untrusted. Inspect results before use.
@@ -44,7 +45,7 @@ Open http://localhost:3000. Drag to pan, scroll to zoom and select a teammate to
 
 ## Project files
 
-Each run has a separate local IndexedDB workspace. Open **Project files** to switch runs, browse folders, inspect a version with its author and timestamp, compare it to its predecessor or download the latest tree as a ZIP. Projects and revisions are plaintext and persist until browser storage is cleared. Relevant files can be sent to the providers selected for this run. Never put credentials in them.
+Each run has a separate local IndexedDB workspace. Open **Files → Project files** to switch runs, browse folders, inspect a version with its author and timestamp, compare it to its predecessor or download the latest tree as a ZIP. Projects and revisions are plaintext and persist until browser storage is cleared. Relevant files can be sent to the providers selected for this run. Never put credentials in them.
 
 Task agents can append a fenced block to a normal answer. Use relative paths and full text replacements, up to 60 files per block and 250,000 characters per file.
 
@@ -56,13 +57,13 @@ File context prioritizes task dependencies and matching names and terms, with a 
 
 ### Experimental testing
 
-Enable **Workflow settings → Run JS / Python tests** before starting a trusted run with a Tester. Each entry runs in an isolated Worker in a sandboxed frame. The parent loads the Pyodide runtime from local app assets prepared by npm run dev or npm run build. Worker network access is blocked by CSP. Each entry has a 30-second startup limit after asset loading and five seconds to execute. Stdout and errors appear in Activity and go back to the Tester. A failed entry requires revision even if the judge replies PASS.
+Enable **Settings → Run settings → Run JS / Python tests** before starting a trusted run with a Tester. Each entry runs in an isolated Worker in a sandboxed frame. The parent loads the Pyodide runtime from local app assets prepared by npm run dev or npm run build. Worker network access is blocked by CSP. Each entry has a 30-second startup limit after asset loading and five seconds to execute. Stdout and errors appear in Activity and go back to the Tester. A failed entry requires revision even if the judge replies PASS.
 
 Use standalone Python scripts with assertions or JavaScript scripts with relative CommonJS imports. Name tests like test_calculator.py or calculator.test.js. Up to three entries per language run per check. Without test files the runner tries scripts authored for the task. No external packages, Node APIs, ESM loader or automatic pytest discovery. A clean exit alone cannot establish correctness. This experimental runner has no hard memory quota. Keep it disabled for untrusted projects.
 
 ## Privacy
 
-Run only on a trusted local machine. The proxy has no user authentication. Do not expose it publicly. Keys use PBKDF2-SHA256 and AES-GCM in IndexedDB. Unlock again after reload. Lost passwords cannot be recovered. The proxy processes keys in memory and forwards prompts to selected providers. Outputs may pass between providers. Never include secrets in prompts, goals or logs. Team settings and optional saved reports (last ten) are local plaintext. Removing an agent does not purge its encrypted credential. Clear site data to erase all local settings and vault entries.
+Run only on a trusted local machine. The proxy has no user authentication. Do not expose it publicly. Keys use PBKDF2-SHA256 and AES-GCM in IndexedDB. After reload, unlock when you need to use a saved key. Lost passwords cannot be recovered. The proxy processes keys in memory and forwards prompts to selected providers. Outputs may pass between providers. Never include secrets in prompts, goals or logs. Team settings and optional saved reports (last ten) are local plaintext. Removing an agent does not delete the provider's shared key; use **Settings → AI connections → Remove** to do that. Clear site data to erase all local settings and keys.
 
 ## Verify
 
@@ -72,6 +73,6 @@ npm run build
 npm start
 ```
 
-In another terminal run `npx playwright install chromium` then `npm test`. The movement test covers six simultaneous walkers, reserved cells and routes to break areas. The browser smoke test checks theme persistence, the vault lock and adding a teammate. It mocks the chat endpoint and checks revisions, reviews, usage and final reporting. It does not require API credentials.
+In another terminal run `npx playwright install chromium` then `npm test`. The movement test covers six simultaneous walkers, reserved cells and routes to break areas. The browser smoke test checks tabs, team settings, initial connection setup, encrypted key migration and a full mocked run. It does not require API credentials.
 
 Run `node calculator.mjs` against the running app to verify a mocked calculator project with real Python execution, an intentional failure, revision, reload and ZIP inspection.
