@@ -1,0 +1,73 @@
+const ts = require("typescript"),
+  fs = require("node:fs"),
+  assert = require("node:assert/strict");
+require.extensions[".ts"] = (m, path) =>
+  m._compile(
+    ts.transpile(fs.readFileSync(path, "utf8"), {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.CommonJS,
+    }),
+    path,
+  );
+const { advance, Walker } = require("./app/walk.ts");
+const { solid, seats, desks, stops, route } = require("./app/routes.ts");
+const all = desks.map((_, i) => new Walker(i)),
+  ids = all.map((w) => w.id);
+for (const desk of desks)
+  for (const target of Object.values(stops))
+    assert(
+      route(desk, target, [], [...desks, ...seats]).length,
+      desk + " -> " + target,
+    );
+let time = 0;
+for (const phase of ["Plan", "", "Review", "", "Summary", ""]) {
+  for (let frame = 0; frame < 300; frame++) {
+    advance(
+      all,
+      1 / 30,
+      (time += 1 / 30),
+      Object.fromEntries(ids.map((i) => [i, "Typing"])),
+      phase,
+      ids,
+    );
+    const used = new Set();
+    for (const w of all) {
+      for (const cell of [w.cell, w.next].filter(Boolean)) {
+        assert(!solid(cell) && !used.has(String(cell)));
+        used.add(String(cell));
+      }
+    }
+  }
+  assert.deepEqual(
+    all.map((w) => w.cell),
+    phase ? seats : desks,
+  );
+}
+console.log("Meeting and desk paths passed");
+let seed = 7;
+Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let iter = 0; iter < 20; iter++) {
+  let ws = ids.map((id) => new Walker(id));
+  for (let f = 0; f < 500; f++) {
+    const phase = f > 360 ? "Plan" : "";
+    advance(ws, 1 / 20, 12 + f / 20, {}, phase, phase ? ids : []);
+    const keys = ws
+      .flatMap((w) => (w.next ? [w.cell, w.next] : [w.cell]))
+      .map(String);
+    assert.equal(new Set(keys).size, keys.length);
+  }
+  assert(ws.every((w) => w.arrived));
+}
+const { presentation, meeting, review } = require("./app/meetings.ts");
+const events = presentation();
+meeting("Plan", ids);
+assert.deepEqual(events.step(0.1).ids, ids);
+meeting("");
+review(1, [1, 3]);
+review(2, [2, 3]);
+for (let i = 0; i < 75; i++) events.step(0.1);
+assert.deepEqual(events.step(0.1).ids, [1, 3, 2]);
+meeting("", [], true);
+assert.deepEqual(events.step(0.1).ids, []);
+events.unsubscribe();
+console.log("Breaks, concurrent meetings and cancellation passed");

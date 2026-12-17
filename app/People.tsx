@@ -1,0 +1,340 @@
+import { useFrame } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Group } from "three";
+import { Model, Parts } from "./Shapes";
+import { set, useOffice, team } from "./store";
+import { presentation } from "./meetings";
+import { Walker, advance } from "./walk";
+import { useRun } from "./engine";
+const ink = "#32253b",
+  cream = "#fff2d4",
+  gold = "#ffbc47";
+const looks = ["Orchestrator", "Researcher", "Developer", "Tester", "Reviewer"];
+function style(a: (typeof team)[number]) {
+  const i = looks.findIndex((r) => r.toLowerCase() === a.role.toLowerCase());
+  return i < 0 ? 5 : i;
+}
+function doll(i: number, color: string) {
+  const p = new Parts(),
+    { orb: o, box: b } = p;
+  const hair = [
+      "#753e52",
+      "#7f482d",
+      "#25233c",
+      "#ac523c",
+      "#59354b",
+      "#bf7648",
+    ][i],
+    skin = ["#ffceac", "#d68962", "#ffddba", "#ffbb91", "#c88662", "#ffe1be"][
+      i
+    ];
+  o(0, 0.99, 0, 1.05, 1.13, 0.85, color);
+  b(0, 1.22, 0.32, 0.6, 0.16, 0.24, cream);
+  for (let j = 0; j < 3; j++)
+    o(0, 0.8 + 0.12 * j, 0.44, 0.073, 0.076, 0.055, cream);
+  o(0, 1.91, -0.09, 1.62, 1.57, 1.39, hair);
+  o(0, 1.84, 0.16, 1.49, 1.36, 1.28, skin);
+  for (const s of [-1, 1]) {
+    o(s * 0.41, 1.75, 0.678, 0.2, 0.094, 0.07, "#ff8680");
+    o(s * 0.69, 1.86, 0.13, 0.25, 0.32, 0.23, skin);
+    p.add("orb", s * 0.39, 2.42, 0.47, 0.87, 0.46, 0.48, hair, -s * 0.45);
+    if (i === 1 || i === 4)
+      p.add(
+        "ring",
+        s * 0.285,
+        1.94,
+        0.798,
+        0.55,
+        0.5,
+        0.53,
+        i === 1 ? ink : gold,
+      );
+    if (i === 0) o(s * 0.65, 2.38, -0.2, 0.62, 0.68, 0.64, hair);
+    if (i === 2) {
+      o(s * 0.77, 1.89, 0.04, 0.37, 0.74, 0.68, ink);
+      o(s * 0.87, 1.89, 0.04, 0.27, 0.49, 0.5, color);
+    }
+    if (i === 4) o(s * 0.62, 1.59, -0.18, 0.53, 1.37, 0.7, hair);
+  }
+  if (i === 1 || i === 4) b(0, 1.97, 0.81, 0.15, 0.04, 0.05, ink);
+  o(0, 1.73, 0.799, 0.14, 0.07, 0.045, ink);
+  if (i === 0 || i === 4) {
+    for (const s of [-1, 1])
+      p.add(
+        "orb",
+        0.46 + s * 0.17,
+        2.62,
+        0.37,
+        0.47,
+        0.33,
+        0.29,
+        i === 0 ? "#ed5d79" : color,
+        s * 0.4,
+      );
+    o(0.46, 2.62, 0.53, 0.21, 0.21, 0.18, gold);
+  }
+  if (i === 1) {
+    for (let j = 0; j < 6; j++)
+      o(
+        -0.59 + j * 0.235,
+        2.54 + Math.sin(j) * 0.07,
+        0.19,
+        0.55,
+        0.49,
+        0.83,
+        hair,
+      );
+    b(-0.39, 1.02, 0.55, 0.56, 0.67, 0.17, "#306d60");
+    b(-0.39, 1.18, 0.65, 0.4, 0.1, 0.04, gold);
+  }
+  if (i === 2) {
+    p.add("ring", 0, 1.98, 0, 1.86, 1.77, 1, ink);
+    b(0, 1.33, 0.33, 1.01, 0.23, 0.5, "#287a78");
+  }
+  if (i === 3 || i === 5) {
+    o(0, 2.51, -0.04, 1.74, 0.95, 1.57, color);
+    p.tube(0, 2.43, -0.01, 1.76, 0.25, 1.61, color);
+    o(0, 3, 0, 0.43, 0.43, 0.43, cream);
+    b(0, 1.34, 0.23, 1.07, 0.23, 0.7, "#ed5456");
+    b(0.28, 1.1, 0.48, 0.24, 0.57, 0.13, "#ed5456");
+  }
+  if (i === 3) {
+    p.add("ring", 0.64, 1.27, 0.74, 0.59, 0.59, 0.58, ink);
+    p.add("box", 0.51, 0.91, 0.75, 0.105, 0.41, 0.1, ink, -0.4);
+  }
+  return p;
+}
+const captions: Record<string, string> = {
+  Coffee: "Coffee break ☕",
+  Window: "What a view!",
+  Water: "A little water…",
+  Chat: "Hey there!",
+  Host: "Hi!",
+  Lounge: "Zzz…",
+  Stretch: "Stretch!",
+  Plan: "Let’s make a plan",
+  Review: "Checking the work…",
+  Summary: "Here’s the recap!",
+  Handoff: "✉",
+  Thinking: "• • •",
+  Success: "✨",
+  Error: "!",
+};
+function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
+  const i = style(a),
+    parts = useMemo(() => doll(i, a.color), [i, a.color]);
+  const root = useRef<Group>(null),
+    torso = useRef<Group>(null),
+    eyes = useRef<Group>(null),
+    arms = useRef<Group>(null),
+    feet = useRef<Group>(null),
+    cup = useRef<Group>(null),
+    water = useRef<Group>(null);
+  const [bubble, say] = useState("");
+  const last = useRef("");
+  useFrame(({ clock }, dt) => {
+    const t = clock.elapsedTime + i * 2.3,
+      moving = !!w.next,
+      step = Math.sin(t * 15),
+      state = useOffice.getState().states[w.id] || "Idle",
+      act = w.arrived ? w.action : "";
+    const meet = ["Plan", "Review", "Summary"].includes(act);
+    const seated =
+      w.arrived && (!act || meet || act === "Lounge" || act === "Host");
+    const idle = state === "Idle" && !act && !moving;
+    const gesture = Math.pow(Math.max(0, Math.cos(t * 0.98)), 5);
+    const angle = moving
+      ? Math.atan2(w.next![0] - w.cell[0], w.next![1] - w.cell[1])
+      : meet
+        ? Math.atan2(-w.x, -w.z)
+        : act === "Window"
+          ? Math.PI
+          : act === "Coffee"
+            ? 1.57
+            : act === "Water"
+              ? -0.87
+              : act === "Chat"
+                ? w.cell[0] === 3
+                  ? 1.57
+                  : -1.57
+                : act === "Host"
+                  ? w.cell[0] > 0
+                    ? -1.57
+                    : 1.57
+                  : idle && i === 2
+                    ? gesture * 5
+                    : 0;
+    root.current!.rotation.y +=
+      Math.atan2(
+        Math.sin(angle - root.current!.rotation.y),
+        Math.cos(angle - root.current!.rotation.y),
+      ) * Math.min(1, dt * 10);
+    const body = torso.current!;
+    root.current!.position.set(
+      w.x,
+      (seated ? 0.27 : 0) +
+        (moving
+          ? 0.11 * Math.abs(step)
+          : state === "Success"
+            ? 0.28 * Math.abs(Math.sin(t * 6))
+            : 0),
+      w.z,
+    );
+    body.rotation.x = moving
+      ? 0.1
+      : -0.28 - (idle && i === 1 ? gesture * 0.28 : 0);
+    body.rotation.z = moving
+      ? 0.08 * step
+      : 0.032 * Math.sin(t * 2) + (idle && i === 4 ? 0.18 * gesture : 0);
+    body.position.y = 0.038 * Math.sin(t * 3);
+    eyes.current!.scale.y = t % 3.8 < 0.14 ? 0.08 : 1;
+    const drink = act === "Coffee" || (idle && i === 0 && gesture > 0.04);
+    cup.current!.visible = drink;
+    water.current!.visible = act === "Water";
+    for (let j = 0; j < 2; j++) {
+      const s = j ? 1 : -1,
+        arm = arms.current!.children[j];
+      arm.position.y =
+        1.02 +
+        (state === "Typing"
+          ? 0.11 * step * s
+          : act === "Stretch" || state === "Success" || (idle && i === 3)
+            ? gesture * 0.79
+            : drink && j
+              ? 0.51 * gesture
+              : meet
+                ? 0.17 * Math.sin(t * 5 + s)
+                : 0);
+      arm.position.z = 0.42 + (moving ? 0.33 * step * s : 0);
+      feet.current!.children[j].position.z = seated
+        ? 0.42
+        : 0.13 + (moving ? 0.34 * step * s : 0);
+    }
+    const text = moving
+      ? ""
+      : meet && Math.floor(clock.elapsedTime * 1.3 + a.id) % 3
+        ? "•••"
+        : captions[act || state] || "";
+    if (last.current !== text) {
+      last.current = text;
+      say(text);
+    }
+  });
+  return (
+    <group
+      ref={root}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!useRun.getState().running) set({ selected: a.id });
+      }}
+    >
+      <mesh position-y={0.11} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[0.68, 20]} />
+        <meshBasicMaterial
+          transparent
+          opacity={0.21}
+          color="#572735"
+          depthWrite={false}
+        />
+      </mesh>
+      <group scale={[0.91, [0.95, 1, 0.91, 0.85, 0.97, 0.93][i], 0.91]}>
+        <group ref={feet}>
+          {[-1, 1].map((s) => (
+            <mesh
+              key={s}
+              position={[s * 0.25, 0.31, 0]}
+              scale={[0.22, 0.28, 0.32]}
+            >
+              <sphereGeometry args={[1, 12, 9]} />
+              <meshLambertMaterial color={ink} />
+            </mesh>
+          ))}
+        </group>
+        <group ref={torso} position-z={0.33}>
+          <Model parts={parts} />
+          <group ref={eyes} position-y={1.935}>
+            {[-1, 1].map((s) => (
+              <mesh
+                key={s}
+                position={[s * 0.277, 0, 0.764]}
+                scale={[0.061, 0.114, 0.059]}
+              >
+                <sphereGeometry args={[1, 12, 8]} />
+                <meshBasicMaterial color={ink} />
+              </mesh>
+            ))}
+          </group>
+          <group ref={arms}>
+            {[-1, 1].map((s) => (
+              <group key={s} position-x={s * 0.51}>
+                <mesh scale={[0.185, 0.19, 0.27]}>
+                  <sphereGeometry args={[1, 12, 8]} />
+                  <meshLambertMaterial color="#ffcea4" />
+                </mesh>
+                {s === 1 && (
+                  <>
+                    <group ref={cup}>
+                      <mesh position={[-0.16, 0.12, 0.17]}>
+                        <cylinderGeometry args={[0.18, 0.15, 0.34]} />
+                        <meshLambertMaterial color={cream} />
+                      </mesh>
+                    </group>
+                    <group ref={water}>
+                      <mesh rotation-z={0.8}>
+                        <cylinderGeometry args={[0.26, 0.28, 0.49]} />
+                        <meshLambertMaterial color="#69ced6" />
+                      </mesh>
+                      {[0, 1, 2].map((k) => (
+                        <mesh
+                          key={k}
+                          position={[0.21, 0.1 - k * 0.21, 0.32 + k * 0.13]}
+                        >
+                          <sphereGeometry args={[0.06]} />
+                          <meshBasicMaterial color="#71dfff" />
+                        </mesh>
+                      ))}
+                    </group>
+                  </>
+                )}
+              </group>
+            ))}
+          </group>
+        </group>
+      </group>
+      {bubble && (
+        <Html
+          center
+          position={[0, 3.34, 0]}
+          style={{ pointerEvents: "none" }}
+          zIndexRange={[3, 1]}
+        >
+          <span className="speech">{bubble}</span>
+        </Html>
+      )}
+    </group>
+  );
+}
+export function People() {
+  const team = useOffice((s) => s.team);
+  const walkers = useMemo(() => team.map((a) => new Walker(a.id)), [team]);
+  const timeline = useRef<ReturnType<typeof presentation> | null>(null);
+  useEffect(() => {
+    const events = presentation();
+    timeline.current = events;
+    return events.unsubscribe;
+  }, []);
+  useFrame(({ clock }, dt) => {
+    if (!timeline.current) return;
+    const { phase, ids } = timeline.current.step(dt),
+      { states } = useOffice.getState();
+    advance(walkers, dt, clock.elapsedTime, states, phase, ids);
+  }, -1);
+  return (
+    <>
+      {team.map((a, i) => (
+        <Person key={a.uid} a={a} w={walkers[i]} />
+      ))}
+    </>
+  );
+}

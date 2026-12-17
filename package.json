@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node smoke.mjs",
+    "test": "node movement.cjs && node smoke.mjs",
     "build": "next build --webpack",
     "dev": "next dev --webpack -H 127.0.0.1",
     "start": "next start -H 127.0.0.1",

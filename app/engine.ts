@@ -1,3 +1,4 @@
+import { meeting, review } from "./meetings";
 import { create } from "zustand";
 import { z } from "zod";
 import { ask, type Agent } from "./client";
@@ -98,6 +99,10 @@ export async function start(goal: string) {
     };
   }
   try {
+    meeting(
+      "Plan",
+      team.map((x) => x.id),
+    );
     log("You → " + pm.name + " · " + goal);
     const raw = await ask(
       pm,
@@ -117,6 +122,7 @@ export async function start(goal: string) {
           throw Error("Invalid role or dependency");
         return { ...t, id, agent: a.id, status: 0, output: "" };
       });
+    meeting("");
     patch({ tasks, report: "" });
     async function work(t: Task) {
       const a = team.find((a) => a.id === t.agent)!;
@@ -161,6 +167,7 @@ export async function start(goal: string) {
           (x) => x.id !== a.id && /^(tester|reviewer)$/i.test(x.role),
         );
         if (!judges.length) judges.push(pm);
+        review(t.id, [a.id, ...judges.map((x) => x.id)]);
         for (const judge of judges) {
           await gate();
           log(a.name + " → " + judge.name + " · Check " + t.task);
@@ -185,6 +192,7 @@ export async function start(goal: string) {
             break;
           }
         }
+        review(t.id);
         if (!feedback) {
           change(t.id, { status: 3, output });
           return;
@@ -204,6 +212,10 @@ export async function start(goal: string) {
       await Promise.all(batch.map(work));
     }
     await gate();
+    meeting(
+      "Summary",
+      team.map((x) => x.id),
+    );
     log(pm.name + " → You · Final report");
     await ask(
       pm,
@@ -219,6 +231,7 @@ export async function start(goal: string) {
     report(signal.aborted ? "Stopped" : (e as Error).message);
     controller.abort();
   } finally {
+    meeting("", [], signal.aborted);
     patch({ running: false, paused: false });
     set({ states: {} });
   }

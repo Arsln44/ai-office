@@ -4,9 +4,11 @@ import { ask, has, change, lock, unlock, type Agent } from "./client";
 import { get, set as save } from "idb-keyval";
 export function Settings() {
   const { team, selected, unlocked } = useOffice();
+  const winter = useOffice((s) => s.winter);
   const [pw, password] = useState(""),
     [error, msg] = useState("");
   useEffect(() => {
+    set({ winter: localStorage.getItem("winter") !== "false" });
     get("team").then((team) => {
       if (team) set({ team });
     });
@@ -15,6 +17,20 @@ export function Settings() {
   const free = [0, 1, 2, 3, 4, 5].filter((i) => !team.some((x) => x.id === i));
   return (
     <>
+      <details>
+        <summary>Office settings</summary>
+        <label>
+          <input
+            type="checkbox"
+            checked={winter}
+            onChange={(e) => {
+              set({ winter: e.target.checked });
+              localStorage.setItem("winter", String(e.target.checked));
+            }}
+          />{" "}
+          Winter scenery
+        </label>
+      </details>
       <details>
         <summary>{unlocked ? "🔓 Vault open" : "🔒 Key vault"}</summary>
         {unlocked ? (

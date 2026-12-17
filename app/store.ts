@@ -17,6 +17,7 @@ export const useOffice = create(() => ({
   selected: -1,
   states: {} as Record<number, string>,
   demo: false,
+  winter: true,
   unlocked: false,
 }));
 export const set = useOffice.setState;

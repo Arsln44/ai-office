@@ -219,3 +219,24 @@ header button {
     padding: 10px;
   }
 }
+.speech {
+  background: #fff9ea;
+  color: #663e45;
+  white-space: nowrap;
+  border-radius: 16px;
+  padding: 6px 10px;
+  font-size: 12px;
+  box-shadow: 0 3px 10px #53263738;
+}
+section {
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    #b78881,
+    #57435b 70%,
+    #322c49
+  );
+}
+nav,
+form {
+  z-index: 4;
+}

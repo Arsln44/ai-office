@@ -4,6 +4,18 @@ A local, single-user 3D workspace for coordinating model calls. Built with Next.
 
 ![AI Office with five teammates](office.png)
 
+## Explore the office
+
+The orthographic camera faces the windows at 50° elevation. Under **Office settings**, turn off **Winter scenery** to remove the snow, tree and presents. The browser remembers this preference independently of the vault. Snow uses a single particle buffer. Furniture, character details and decorations use instanced geometry. The skyline is drawn at runtime on a canvas. No asset downloads or external 3D files are needed.
+
+Each teammate has a desk. The five standard roles have distinct clothes, accessories and idle gestures. A custom role gets a sixth look. When free, teammates can stretch, chat, rest on the couch, get coffee, water a plant or visit the window. Work interrupts breaks.
+
+![Planning meeting with winter scenery switched off](planning.png)
+
+Planning and final reports bring the team to the oval table. During review the author meets the available judges. Short phases can finish on the board before their animations finish playing. The workflow runs independently of rendering. The wall board mirrors task status. Use the sidebar for full details and reassignment.
+
+**Scene code** lives in app/Office.tsx, Room.tsx, Windows.tsx, People.tsx and Shapes.tsx. The movement simulation reserves both ends of each step. Keep furniture footprints and destination coordinates in app/routes.ts synchronized with Room.tsx when changing the layout.
+
 ## Start
 
 Use Node.js 22 or 24, npm and a WebGL 2 browser.
@@ -38,4 +50,4 @@ npm run build
 npm start
 ```
 
-In another terminal run `npx playwright install chromium` then `npm test`. The browser smoke test mocks the chat endpoint and checks revisions, reviews, usage and final reporting. It does not require API credentials.
+In another terminal run `npx playwright install chromium` then `npm test`. The movement test covers six simultaneous walkers, reserved cells and routes to break areas. The browser smoke test checks theme persistence, the vault lock and adding a teammate. It mocks the chat endpoint and checks revisions, reviews, usage and final reporting. It does not require API credentials.
