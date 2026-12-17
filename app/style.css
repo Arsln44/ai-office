@@ -271,3 +271,48 @@ form {
     transform: translateY(5px) scale(0.85);
   }
 }
+.project-browser {
+  margin: auto;
+  width: min(92vw, 1060px);
+  height: 80dvh;
+  border-radius: 18px;
+  color: inherit;
+  padding: 22px;
+}
+.project-browser::backdrop {
+  background: #281d3a66;
+}
+.project-browser button {
+  width: auto;
+  margin: 0;
+}
+.project-browser h2 {
+  justify-content: space-between;
+}
+.browser-grid {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 16px;
+  height: calc(100% - 116px);
+}
+.browser-grid > div {
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.branches {
+  padding-left: 9px;
+}
+.browser-grid pre {
+  margin: 12px 0;
+  background: #f7f8fc;
+  padding: 12px;
+  font: 14px/1.6 monospace;
+  overflow: auto;
+}
+@media (max-width: 680px) {
+  .browser-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 30% 1fr;
+  }
+}

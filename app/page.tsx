@@ -7,6 +7,7 @@ import { Settings } from "./Settings";
 import dynamic from "next/dynamic";
 import { Boxes, UsersRound, House } from "lucide-react";
 import { useOffice, set, demo } from "./store";
+const Files = dynamic(() => import("./Files"), { ssr: false });
 const Office = dynamic(() => import("./Office"), { ssr: false });
 export default function Home() {
   const running = useRun((s) => s.running);
@@ -33,6 +34,7 @@ export default function Home() {
           <Goal />
         </section>
         <aside ref={panel}>
+          <Files />
           {(selected === -1 || running) && <Board />}
           <fieldset disabled={running}>
             <Settings />
