@@ -1,3 +1,4 @@
+import type { Template } from "./Gallery";
 import { saveBrief } from "./projects";
 import { formats, json } from "./schema";
 import {
@@ -60,7 +61,7 @@ export function stop() {
   controller.abort();
   patch({ paused: false });
 }
-export async function start(goal: string, resume = false) {
+export async function start(goal: string, resume = false, template?: Template) {
   if (get().running || !goal.trim()) return;
   if (useOffice.getState().demo) demo();
   set({ selected: -1, states: {} });
@@ -148,7 +149,7 @@ export async function start(goal: string, resume = false) {
   try {
     const runId = (resume && get().runId) || (await begin(goal));
     patch({ runId });
-    const prefs = settings.getState();
+    const prefs = { ...settings.getState(), ...template?.checkpoints };
     const c = strings.talk;
     const brief = get().brief;
     const language =
@@ -192,6 +193,9 @@ export async function start(goal: string, resume = false) {
         show({ agent, text: "", kind: "typing" });
         const questions =
           brief.questions ??
+          (template
+            ? formats.questions.parse(template).questions
+            : undefined) ??
           (
             await structured(
               agent,

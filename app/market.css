@@ -93,3 +93,27 @@ dialog.market {
   background: #edeaf7;
   color: #685597;
 }
+.art {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  padding: 18px;
+  color: #4d4463;
+  background-image: radial-gradient(white 1px, transparent 1px) !important;
+  background-size: 15px 15px !important;
+}
+.shelves .art svg {
+  height: 46px;
+  stroke-width: 1.5;
+  transform: rotate(-5deg);
+}
+.starter {
+  padding: 12px;
+  background: #ede8ff;
+  border-radius: 16px;
+}
+.starter strong {
+  display: block;
+  margin-bottom: 8px;
+}

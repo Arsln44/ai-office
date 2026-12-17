@@ -1,0 +1,410 @@
+[
+  {
+    "id": "website",
+    "title": "Website",
+    "category": "Software",
+    "goal": "Build an accessible website with working navigation and responsive layouts.",
+    "team": [
+      "orchestrator",
+      "designer",
+      "frontend-developer",
+      "tester"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "single",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "What kind of website?",
+        "type": "single",
+        "options": [
+          "Portfolio",
+          "Online store",
+          "Landing page"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "Which action matters most?",
+        "type": "single",
+        "options": [
+          "Sign up",
+          "Contact",
+          "Purchase"
+        ],
+        "allowDecision": true
+      }
+    ]
+  },
+  {
+    "id": "mobile-app-prototype",
+    "title": "Mobile app prototype",
+    "category": "Software",
+    "goal": "Build a clickable mobile app prototype for a phone browser with working navigation and local fixtures.",
+    "team": [
+      "orchestrator",
+      "designer",
+      "mobile-developer",
+      "tester"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "single",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "Which devices?",
+        "type": "single",
+        "options": [
+          "iOS",
+          "Android",
+          "Both"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "Which core flow?",
+        "type": "single",
+        "options": [
+          "Ordering",
+          "Booking",
+          "Messaging"
+        ],
+        "allowDecision": true
+      }
+    ]
+  },
+  {
+    "id": "market-research",
+    "title": "Market research",
+    "category": "Research",
+    "goal": "Research the target market and prepare a report with evidence, uncertainties and sources.",
+    "team": [
+      "orchestrator",
+      "researcher",
+      "analyst",
+      "reviewer"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "single",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "Which market?",
+        "type": "single",
+        "options": [
+          "Local",
+          "National",
+          "International"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "Which decision?",
+        "type": "single",
+        "options": [
+          "Market entry",
+          "Pricing",
+          "Expansion"
+        ],
+        "allowDecision": true
+      }
+    ]
+  },
+  {
+    "id": "social-media-calendar",
+    "title": "Social media calendar",
+    "category": "Marketing",
+    "goal": "Prepare a one-month social media calendar including captions and asset briefs.",
+    "team": [
+      "orchestrator",
+      "marketer",
+      "social-media",
+      "writer"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "multiple",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "Which channels?",
+        "type": "single",
+        "options": [
+          "Instagram",
+          "LinkedIn",
+          "TikTok"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "Which objective?",
+        "type": "single",
+        "options": [
+          "Reach",
+          "Sales",
+          "Retention"
+        ],
+        "allowDecision": true
+      }
+    ]
+  },
+  {
+    "id": "business-plan",
+    "title": "Business plan",
+    "category": "Business",
+    "goal": "Write a business plan with unit economics and explicit assumptions.",
+    "team": [
+      "orchestrator",
+      "planner",
+      "analyst",
+      "researcher"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "single",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "Who will read it?",
+        "type": "single",
+        "options": [
+          "Investors",
+          "Management",
+          "Partners"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "What stage?",
+        "type": "single",
+        "options": [
+          "Idea",
+          "Pilot",
+          "Growth"
+        ],
+        "allowDecision": true
+      }
+    ]
+  },
+  {
+    "id": "blog-series",
+    "title": "Blog series",
+    "category": "Content",
+    "goal": "Create a connected blog series with evidence and editorial review.",
+    "team": [
+      "orchestrator",
+      "writer",
+      "researcher",
+      "reviewer"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "single",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "Who are the readers?",
+        "type": "single",
+        "options": [
+          "Beginners",
+          "Professionals",
+          "Executives"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "How many articles?",
+        "type": "single",
+        "options": [
+          "Three",
+          "Five",
+          "Seven"
+        ],
+        "allowDecision": true
+      }
+    ]
+  },
+  {
+    "id": "competitor-analysis",
+    "title": "Competitor analysis",
+    "category": "Research",
+    "goal": "Compare competitors on features, pricing, audiences and positioning using verifiable sources.",
+    "team": [
+      "orchestrator",
+      "researcher",
+      "analyst",
+      "marketer"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "single",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "Which alternatives?",
+        "type": "single",
+        "options": [
+          "Direct competitors",
+          "Substitutes",
+          "Both"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "What matters most?",
+        "type": "single",
+        "options": [
+          "Pricing",
+          "Features",
+          "Brand"
+        ],
+        "allowDecision": true
+      }
+    ]
+  },
+  {
+    "id": "product-launch",
+    "title": "Product launch",
+    "category": "Marketing",
+    "goal": "Plan a product launch with a milestone schedule, risks and campaign assets.",
+    "team": [
+      "orchestrator",
+      "planner",
+      "marketer",
+      "social-media"
+    ],
+    "checkpoints": {
+      "discover": true,
+      "confirm": true,
+      "deliver": true
+    },
+    "questions": [
+      {
+        "id": "0",
+        "text": "What is the project or brand?",
+        "type": "single",
+        "options": [
+          "New project",
+          "Existing product"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "1",
+        "text": "How much time?",
+        "type": "single",
+        "options": [
+          "One week",
+          "One month",
+          "One quarter"
+        ],
+        "allowDecision": true
+      },
+      {
+        "id": "2",
+        "text": "Which audience?",
+        "type": "single",
+        "options": [
+          "Consumers",
+          "Businesses",
+          "Existing customers"
+        ],
+        "allowDecision": true
+      }
+    ]
+  }
+]

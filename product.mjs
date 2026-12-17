@@ -22,6 +22,18 @@ try {
     await p.waitForTimeout(1700);
     await p.screenshot({ path: name + ".png" });
   };
+  if (stage === 2) {
+    await p.addInitScript(() =>
+      localStorage.setItem("ollama-connected", "true"),
+    );
+    await p.route("**/api/chat", (route) =>
+      route.fulfill({
+        body:
+          JSON.stringify({ text: JSON.stringify({ role: "Researcher" }) }) +
+          '\n{"done":true}\n',
+      }),
+    );
+  }
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.locator("canvas").first().waitFor();
   if (stage === 1) {
@@ -38,6 +50,15 @@ try {
     await click("Team", "tab");
     await p.getByRole("button", { name: /Yuki/ }).first().click();
     await p.getByLabel("Additional instructions").waitFor();
+  }
+  if (stage === 2) {
+    await click("Browse templates");
+    await shot("templates");
+    await click("Start Mobile app prototype");
+    await p.getByText("What is the project or brand?").waitFor();
+    await click("Stop");
+    await click("Team", "tab");
+    await p.getByRole("button", { name: /Niko/ }).waitFor();
   }
   assert.deepEqual(errors, []);
   console.log("Product stage passed", stage);

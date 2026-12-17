@@ -2,6 +2,9 @@
 import { Dialogue } from "./Dialogue";
 import { initSettings } from "./checkpoints";
 
+import { Gallery, type Template } from "./Gallery";
+import { recruit } from "./roster";
+import { formats } from "./schema";
 import dynamic from "next/dynamic";
 import {
   Boxes,
@@ -136,7 +139,7 @@ export default function Home() {
     else input?.focus();
   }
 
-  async function submit() {
+  async function submit(template?: Template) {
     setStatus("");
     const initial = useOffice.getState();
     const providers = [...new Set(initial.team.map((agent) => agent.provider))];
@@ -160,12 +163,12 @@ export default function Home() {
       visit("run");
       return;
     }
-    const text = goal.trim();
+    const text = template?.goal ?? goal.trim();
     if (!text || useRun.getState().running) return;
     setRunGoal(text);
     setStarted(true);
     remember("started-run");
-    void start(text);
+    void start(text, false, template);
   }
 
   const app = strings.app;
@@ -252,12 +255,33 @@ export default function Home() {
               hidden={tab !== id}
             >
               {id === "run" && (
-                <Board
-                  goal={runGoal}
-                  status={status}
-                  steps={[hasConnection, reviewed, started]}
-                  actions={[openConnections, () => visit("team"), focusGoal]}
-                />
+                <>
+                  <Gallery
+                    choose={async (template) => {
+                      if (useRun.getState().running) return;
+                      setGoal(template.goal);
+                      if (!connected.length) {
+                        visit("settings");
+                        return;
+                      }
+                      try {
+                        formats.questions.parse(template);
+                        await recruit(template.team, connected[0]);
+                        await submit(template);
+                      } catch {
+                        setStatus(
+                          "Unable to add the recommended team. Check free desks and saved settings.",
+                        );
+                      }
+                    }}
+                  />
+                  <Board
+                    goal={runGoal}
+                    status={status}
+                    steps={[hasConnection, reviewed, started]}
+                    actions={[openConnections, () => visit("team"), focusGoal]}
+                  />
+                </>
               )}
               {id === "team" && (
                 <Team
