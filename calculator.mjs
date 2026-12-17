@@ -77,6 +77,7 @@ try {
   await page.getByRole("button", { name: "Is Ollama running?" }).click();
   await page.getByText("Connection test passed.", { exact: true }).waitFor();
   await page.getByText("Run settings", { exact: true }).click();
+  await page.getByLabel("Quality level").selectOption("2");
   await page.getByLabel(/Run JS/).check();
   await page.getByRole("textbox", { name: "Goal", exact: true }).fill(goal);
   await page.getByRole("button", { name: "Start", exact: true }).click();

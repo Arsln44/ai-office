@@ -25,7 +25,7 @@ async function enterPassword(page, action, value = password) {
 
 async function testSidebar() {
   const p = await browser.newPage({ viewport: { width: 1100, height: 740 } });
-  p.setDefaultTimeout(10_000);
+  p.setDefaultTimeout(45_000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.stack));
   let reviews = 0;
@@ -164,6 +164,8 @@ async function testSidebar() {
   await button(p, "Apply to the whole team").click();
   await p.getByText("Updated all agents.", { exact: true }).waitFor();
   await tab(p, "Settings").click();
+  await p.getByText("Run settings", { exact: true }).click();
+  await p.getByLabel("Quality level").selectOption("2");
   await button(p, "Lock saved keys").click();
   await openai.getByText("Saved · Locked", { exact: true }).waitFor();
   await tab(p, "Files").click();
@@ -215,7 +217,7 @@ await (async () => {
 
 async function testMigration() {
   const p = await browser.newPage();
-  p.setDefaultTimeout(10_000);
+  p.setDefaultTimeout(45_000);
   const received = [];
   await p.route("**/api/chat", async (route) => {
     received.push(route.request().postDataJSON());

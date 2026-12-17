@@ -7,7 +7,7 @@ import {
   Square,
 } from "lucide-react";
 import type { Ref } from "react";
-import { change, patch, stop, useRun } from "./engine";
+import { change, retry, patch, stop, useRun } from "./engine";
 import { useSandbox } from "./sandbox";
 import { useOffice } from "./store";
 import { strings } from "./strings";
@@ -80,6 +80,20 @@ export function RunSettings() {
   return (
     <details className="panel-card">
       <summary>{copy.settings}</summary>
+      <label>
+        {copy.quality}
+        <select
+          disabled={running}
+          value={useRun.getState().quality}
+          onChange={(e) => patch({ quality: +e.target.value })}
+        >
+          {copy.levels.map((v, i) => (
+            <option value={i} key={v}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
       <label>
         {copy.parallel}
         <select
@@ -180,6 +194,9 @@ export function Board({
       <div className="panel-card">
         <h2>
           <ChartNoAxesColumn size={18} /> {copy.title}
+          {useRun.getState().resumable && (
+            <button onClick={() => retry()}>{copy.resume}</button>
+          )}
         </h2>
         <p>
           {running
@@ -217,7 +234,7 @@ export function Board({
                   {task.task}
                   <select
                     aria-label={copy.assignee}
-                    disabled={!!task.status}
+                    disabled={[1, 2, 3].includes(task.status)}
                     value={task.agent}
                     onChange={(e) =>
                       change(task.id, { agent: +e.target.value })
@@ -230,6 +247,12 @@ export function Board({
                     ))}
                   </select>
                   <Meter id={task.id} />
+                  {task.error}
+                  {task.status === 4 && (
+                    <button disabled={running} onClick={() => retry(task.id)}>
+                      {copy.retryTask}
+                    </button>
+                  )}
                   {task.output}
                 </article>
               ))}

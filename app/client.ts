@@ -1,3 +1,4 @@
+import type { Format } from "./schema";
 import { set, team, motion, useOffice } from "./store";
 import { chatErrorMessages, type ChatErrorCode } from "./chat-errors";
 import { providerKey } from "./credentials";
@@ -60,8 +61,9 @@ export function ask(
   signal?: AbortSignal,
   usage?: (i: number, o: number) => void,
   log?: (line: string) => void,
+  format?: Format,
 ) {
-  return requestChat(a, prompt, update, signal, usage, log, true);
+  return requestChat(a, prompt, update, signal, usage, log, true, format);
 }
 
 export function testProvider(
@@ -106,6 +108,7 @@ async function requestChat(
   usage: ((i: number, o: number) => void) | undefined,
   log: ((line: string) => void) | undefined,
   trackAgent: boolean,
+  format?: Format,
 ) {
   if (trackAgent)
     set((s) => ({ chatErrors: { ...s.chatErrors, [a.uid]: undefined } }));
@@ -127,10 +130,21 @@ async function requestChat(
         signal,
         usage,
         status,
+        format,
       );
     } catch (error) {
       signal?.throwIfAborted();
       if (!(error instanceof ChatError)) throw error;
+      if (format && error.code === "unknown") {
+        format = undefined;
+        update("");
+        continue;
+      }
+      if (hasText && retry < 2 && ["unknown", "timeout"].includes(error.code)) {
+        update("");
+        await backoff(500, signal);
+        continue;
+      }
       const seconds = retryDelays[retry];
       if (error.code !== "rate_limit" || seconds === undefined) {
         const { provider, model } = a;
@@ -160,6 +174,7 @@ async function askOnce(
   signal: AbortSignal | undefined,
   usage: ((i: number, o: number) => void) | undefined,
   status: (state: string) => void,
+  format?: Format,
 ) {
   const key = providerKey(a.provider);
   if (!key && a.provider !== "Ollama")
@@ -180,6 +195,7 @@ async function askOnce(
     signal,
     body: JSON.stringify({
       ...a,
+      format,
       key: key || "",
       prompt,
       system:

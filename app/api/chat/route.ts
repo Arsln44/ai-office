@@ -1,3 +1,5 @@
+import { formats, type Format } from "../../schema";
+import { Output } from "ai";
 import {
   APICallError,
   LoadAPIKeyError,
@@ -149,6 +151,7 @@ export async function POST(req: Request) {
       system: z.string(),
       prompt: z.string().min(1),
       web: z.boolean(),
+      format: z.enum(Object.keys(formats) as [Format, ...Format[]]).optional(),
     })
     .safeParse(await req.json().catch(() => null));
   if (!data.success) return new Response(null, { status: 400 });
@@ -163,7 +166,11 @@ export async function POST(req: Request) {
           controller.enqueue(encoder.encode(JSON.stringify(item) + "\n"));
         let streamError: ChatErrorCode | undefined;
         try {
+          const format = data.data.format;
           const result = streamText({
+            output: format
+              ? Output.object({ schema: formats[format] as z.ZodType<unknown> })
+              : undefined,
             ...providers[provider](key, model, web),
             prompt,
             system,
@@ -176,7 +183,7 @@ export async function POST(req: Request) {
           });
           for await (const part of result.fullStream) {
             if (part.type === "text-delta") send({ text: part.text });
-            if (part.type === "source" && part.sourceType === "url")
+            if (!format && part.type === "source" && part.sourceType === "url")
               send({ text: "\n" + part.url + "\n" });
             if (part.type === "error") throw part.error;
             if (part.type === "finish") {

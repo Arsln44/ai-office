@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Board, Goal } from "./Board";
 import { PasswordDialog } from "./Connections";
 import { loadCredentialStatus } from "./credentials";
-import { start, useRun } from "./engine";
+import { start, restore, useRun } from "./engine";
 import { Sound } from "./Extras";
 import { modelProviders, type ModelProvider } from "./models";
 import { Settings } from "./Settings";
@@ -79,6 +79,8 @@ export default function Home() {
     async function initialize() {
       try {
         await Promise.all([loadTeam(), loadCredentialStatus()]);
+        await restore();
+        setRunGoal(useRun.getState().goal);
         if (!active) return;
         set({
           winter: localStorage.getItem("winter") !== "false",
