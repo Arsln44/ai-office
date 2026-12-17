@@ -7,5 +7,39 @@ export const team = ["Luna", "Milo", "Mochi", "Poppy", "Coco"].map(
     color: ["#ab93ff", "#73b8ff", "#5cd5ad", "#ffa467", "#fb8cb2"][id],
   }),
 );
-export const useOffice = create(() => ({ team, selected: -1 }));
+export const useOffice = create(() => ({
+  team,
+  selected: -1,
+  states: {} as Record<number, string>,
+  demo: false,
+}));
 export const set = useOffice.setState;
+export function motion(id: number, state: string) {
+  set((s) => ({ states: { ...s.states, [id]: state } }));
+}
+let timer: ReturnType<typeof setInterval>;
+export function demo() {
+  clearInterval(timer);
+  if (useOffice.getState().demo) return set({ demo: false, states: {} });
+  let n = 0;
+  function tick() {
+    set((s) => ({
+      demo: true,
+      states: Object.fromEntries(
+        s.team.map((a, i) => [
+          a.id,
+          [
+            "Thinking",
+            "Typing",
+            "Walking:" + s.team[(i + 1) % s.team.length].id,
+            "Success",
+            "Idle",
+          ][(i + n) % 5],
+        ]),
+      ),
+    }));
+    n++;
+  }
+  tick();
+  timer = setInterval(tick, 3000);
+}

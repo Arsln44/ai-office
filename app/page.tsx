@@ -1,10 +1,10 @@
 "use client";
 import dynamic from "next/dynamic";
 import { Boxes, UsersRound, House } from "lucide-react";
-import { useOffice, set } from "./store";
+import { useOffice, set, demo } from "./store";
 const Office = dynamic(() => import("./Office"), { ssr: false });
 export default function Home() {
-  const { team, selected } = useOffice();
+  const { team, selected, states } = useOffice();
   return (
     <>
       <header>
@@ -21,6 +21,9 @@ export default function Home() {
           <Office />
         </section>
         <aside>
+          <button onClick={demo}>
+            {useOffice.getState().demo ? "Stop demo" : "▷ Animation demo"}
+          </button>
           <h2>
             <UsersRound /> Team <small>{team.length}</small>
           </h2>
@@ -35,7 +38,7 @@ export default function Home() {
                 {a.name}
                 <p>{a.role}</p>
               </div>
-              <small>Idle</small>
+              <small>{states[a.id]?.split(":")[0] || "Idle"}</small>
             </button>
           ))}
         </aside>

@@ -1,5 +1,5 @@
-import { Canvas, useThree } from "@react-three/fiber";
-import { RoundedBox, OrbitControls } from "@react-three/drei";
+import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { RoundedBox, OrbitControls, Html } from "@react-three/drei";
 import { useRef, useEffect } from "react";
 import { Minus, Plus, Scan } from "lucide-react";
 import { useOffice, set, team } from "./store";
@@ -55,23 +55,93 @@ const spots = [
   [0, 0],
 ];
 function Agent({ a }: { a: (typeof team)[number] }) {
-  const c = a.color;
+  const c = a.color,
+    body = useRef<any>(null),
+    hands = useRef<any[]>([]),
+    eyes = useRef<any[]>([]);
+  const state = useOffice((s) => s.states[a.id] || "Idle");
+  const start = useRef(0);
+  useEffect(() => {
+    start.current = performance.now();
+  }, [state]);
+  useFrame(() => {
+    const t = performance.now() / 1000 - start.current / 1000,
+      obj = body.current;
+    const walk = state.startsWith("Walking"),
+      phase = Math.sin(t * 18);
+    obj.position.set(
+      0,
+      state === "Success"
+        ? Math.abs(Math.sin(7 * t)) * 0.46
+        : 0.04 * Math.sin(t * 3),
+      0,
+    );
+    obj.rotation.z = 0.025 * Math.sin(t * 3);
+    if (walk) {
+      const [x, z] = spots[a.id],
+        [u, v] = spots[Number(state.split(":")[1])];
+      const f = Math.min(1, Math.max(0, 1 - Math.abs(t / 1.5 - 1)));
+      obj.position.set(
+        (u - x) * Math.min(1, f * 1.3),
+        Math.abs(phase) * 0.12,
+        (v - z) * Math.max(0, (f - 0.35) / 0.65) - Math.min(0.85, f * 5),
+      );
+      obj.rotation.z = 0.12 * phase;
+    }
+    for (const i of [0, 1]) {
+      hands.current[i].position.y =
+        state === "Typing"
+          ? phase * 0.1 * (i ? 1 : -1)
+          : state === "Success"
+            ? 0.47
+            : 0;
+      eyes.current[i].scale.y = t % 4 > 3.85 ? 0.1 : 1;
+    }
+  });
+
   return (
     <group
+      ref={body}
       onClick={(e) => {
         e.stopPropagation();
         set({ selected: a.id });
       }}
     >
+      {!["Idle", "Typing"].includes(state) && (
+        <Html center position={[0, 2.47, 0]} style={{ pointerEvents: "none" }}>
+          <small style={{ background: "white", whiteSpace: "nowrap" }}>
+            {state === "Thinking"
+              ? "• • •"
+              : state === "Success"
+                ? "✨"
+                : state.startsWith("Walking")
+                  ? "✉"
+                  : state}
+          </small>
+        </Html>
+      )}
       {ball(0, 0.72, 0, 0.83, 0.95, 0.68, c)}
       {ball(0, 1.43, 0, 1.29, 1.2, 1.12, c)}
       {ball(0, 1.38, 0.27, 1.12, 0.97, 0.81, "#ffdbb3")}
       {[-1, 1].map((s) => (
         <group key={s}>
           {ball(0.43 * s, 1.9, 0, 0.35, 0.4, 0.32, c)}
-          {ball(0.205 * s, 1.44, 0.652, 0.085, 0.15, 0.065, ink)}
+          <group
+            ref={(o) => {
+              eyes.current[(s + 1) / 2] = o;
+            }}
+            position-y={1.44}
+          >
+            {ball(0.205 * s, 0, 0.652, 0.085, 0.15, 0.065, ink)}
+          </group>
           {ball(0.32 * s, 1.32, 0.59, 0.15, 0.075, 0.06, "#ff9082")}
-          {ball(0.34 * s, 0.88, 0.39, 0.26, 0.26, 0.43, "#ffdbb3")}
+          <group
+            ref={(o) => {
+              hands.current[(s + 1) / 2] = o;
+            }}
+          >
+            {ball(0.34 * s, 0.88, 0.39, 0.26, 0.26, 0.43, "#ffdbb3")}
+          </group>
         </group>
       ))}
       {ball(0, 1.31, 0.675, 0.11, 0.055, 0.032, ink)}
@@ -193,6 +263,7 @@ export default function Office() {
         <Room />
         <Fit />
         <OrbitControls
+          target={[0, 1, 0]}
           ref={controls}
           enableRotate={false}
           mouseButtons={{ LEFT: 2, MIDDLE: 1, RIGHT: 2 }}
