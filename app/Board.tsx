@@ -37,7 +37,7 @@ export function Goal() {
   );
 }
 export function Board() {
-  const { tasks, report, parallel } = useRun();
+  const { tasks, report, parallel, logs, retries, budget, running } = useRun();
   const team = useOffice((s) => s.team);
   return (
     <>
@@ -51,7 +51,37 @@ export function Board() {
             <option key={i}>{i + 1}</option>
           ))}
         </select>
+        Retries
+        <input
+          type="number"
+          min="0"
+          max="10"
+          disabled={running}
+          value={retries}
+          onChange={(e) =>
+            patch({
+              retries: Math.max(0, Math.min(10, Math.floor(+e.target.value))),
+            })
+          }
+        />
+        USD budget (0 = off)
+        <input
+          type="number"
+          min="0"
+          step=".01"
+          value={budget}
+          onChange={(e) => patch({ budget: Math.max(0, +e.target.value) })}
+        />
       </details>
+      {logs.length > 0 && (
+        <>
+          <Meter />
+          <details open>
+            <summary>Activity</summary>
+            <article>{logs.join("\n")}</article>
+          </details>
+        </>
+      )}
       {report && <article>{report}</article>}
       {tasks.length > 0 &&
         columns.map((c, i) => (
@@ -73,11 +103,25 @@ export function Board() {
                       </option>
                     ))}
                   </select>
+                  <Meter id={t.id} />
                   {t.output}
                 </article>
               ))}
           </div>
         ))}
     </>
+  );
+}
+function Meter({ id }: { id?: number }) {
+  const u = useRun((s) => s.usage).filter(
+    (v) => id === undefined || v.id === id,
+  );
+  return (
+    <small>
+      {u.reduce((n, v) => n + v.tokens, 0)} tokens ·{" "}
+      {u.some((v) => v.unknown)
+        ? "Cost unknown"
+        : "≈ $" + u.reduce((n, v) => n + v.cost, 0).toFixed(6)}
+    </small>
   );
 }
