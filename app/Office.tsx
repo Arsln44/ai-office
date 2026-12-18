@@ -1,14 +1,15 @@
+import { CameraRig, lens } from "./CameraRig";
 import { TableCamera } from "./TableCamera";
 import { room } from "./deliberate";
 import { look } from "./look";
 import { Display } from "./Preview";
-import { useOffice } from "./store";
+
 import { Focus } from "./WallPlan";
 import { view } from "./planViewState";
 import { DeskSignals } from "./DeskSignals";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { Minus, Plus, Scan } from "lucide-react";
 import { Room } from "./Room";
 import { People } from "./People";
@@ -27,23 +28,6 @@ function AdaptiveResolution() {
       setDpr(Math.min(viewport.initialDpr, dpr + 0.1));
     s.frames = s.time = 0;
   });
-  return null;
-}
-function span() {
-  return Math.max(...useOffice.getState().team.map((a) => a.id)) > 9
-    ? 54
-    : useOffice.getState().team.some((a) => a.id >= 6)
-      ? 41
-      : 27.6;
-}
-function Fit() {
-  const team = useOffice((s) => s.team);
-  const { get, size } = useThree();
-  useEffect(() => {
-    const camera = get().camera;
-    camera.zoom = Math.min(size.width / span(), size.height / 23.6);
-    camera.updateProjectionMatrix();
-  }, [get, size, team]);
   return null;
 }
 const phone = () => window.matchMedia("(max-width: 760px)");
@@ -67,16 +51,9 @@ export default function Office() {
       !!s.current && !s.current.collapsed && s.current.stage !== "Estimate",
   );
   const controls = useRef<any>(null);
-  function zoom(n: number) {
-    const c = controls.current.object;
-    c.zoom = n
-      ? c.zoom * n
-      : Math.min(
-          controls.current.domElement.clientWidth / span(),
-          controls.current.domElement.clientHeight / 23.6,
-        );
-    c.updateProjectionMatrix();
-  }
+  const zoom = (f: number) => {
+    if (!busy && !inSession) lens.zoom(f);
+  };
   return (
     <>
       <Canvas
@@ -107,16 +84,22 @@ export default function Office() {
           intensity={1.36}
           color={theme.light}
         />
-        <Room />
-        <Display />
-        <People />
-        <DeskSignals />
-        <Fit />
+        <group
+          onDoubleClick={(e) => {
+            if (!busy && !inSession) lens.focus(e.point);
+          }}
+        >
+          <Room />
+          <Display />
+          <People />
+          <DeskSignals />
+        </group>
+        <CameraRig control={controls} locked={busy || inSession} />
         <Focus control={controls} />
         <AdaptiveResolution />
         <TableCamera control={controls} />
         <OrbitControls
-          enabled={!busy && !inSession}
+          enabled={false}
           target={[0, 2.85, 0]}
           ref={controls}
           enableRotate={false}
@@ -131,9 +114,9 @@ export default function Office() {
           <Plus />
         </button>
         <button
+          title="Ortala"
           aria-label="Reset"
           onClick={() => {
-            controls.current.reset();
             zoom(0);
           }}
         >

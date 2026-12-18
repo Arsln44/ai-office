@@ -519,3 +519,4 @@ details.panel-card > :not(summary):first-of-type {
 .run-usage small {
   margin: 4px 0 0;
 }
+section canvas { touch-action: none; }
