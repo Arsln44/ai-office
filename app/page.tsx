@@ -1,4 +1,5 @@
 "use client";
+import { Output, inspect, displayAgent } from "./Output";
 import { Editor } from "./Editor";
 import { restoreStudio } from "./studio";
 import { CouncilPanel } from "./CouncilPanel";
@@ -87,10 +88,15 @@ export default function Home() {
   const playback = player((s) => s.active);
   const playingGoal = player((s) => s.title);
   const connected = connectedProviders(office);
+  const inspecting = displayAgent((s) => s.id);
   const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (inspecting >= 0) panel.current?.scrollTo(0, 0);
+  }, [inspecting]);
   const goalInput = useRef<HTMLInputElement>(null);
 
   const visit = useCallback((next: Tab) => {
+    inspect(-1);
     setTab(next);
     if (next === "team") {
       setReviewed(true);
@@ -257,6 +263,7 @@ export default function Home() {
               </button>
             ))}
           </div>
+          <Output />
           {loadError && <p role="alert">{strings.connections.loadError}</p>}
           {!!office.credentialConflicts.length && (
             <div className="panel-card migration-notice" role="status">
@@ -277,7 +284,7 @@ export default function Home() {
               role="tabpanel"
               id={`panel-${id}`}
               aria-labelledby={`tab-${id}`}
-              hidden={tab !== id}
+              hidden={tab !== id || inspecting >= 0}
             >
               {id === "run" && ready && (
                 <>

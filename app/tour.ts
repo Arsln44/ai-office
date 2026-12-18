@@ -12,7 +12,7 @@ export const visitor = {
   watch: 0,
 };
 export type Target = {
-  kind: "agent" | "preview" | "window" | "meeting" | "board";
+  kind: "monitor" | "agent" | "preview" | "window" | "meeting" | "board";
   id?: number;
   x: number;
   z: number;
@@ -27,6 +27,17 @@ export function destinations(
   const targets: Target[] = [];
   const wall = (k: string) => layout?.items.find((i) => i.kind === k);
   for (const a of team) {
+    const desk = layout?.items.find((o) => o.slot === a.id);
+    const [x, z] = desk
+      ? offset(desk, 0, 1)
+      : [desks[a.id][0], desks[a.id][1] + 1];
+    targets.push({
+      kind: "monitor",
+      x,
+      z,
+      id: a.id,
+      label: "View " + a.name + "’s screen",
+    });
     const w = visitor.walkers.find((w) => w.id === a.id);
     if (w)
       targets.push({
@@ -139,6 +150,7 @@ export function step(
 
 type Actions = {
   leave: () => void;
+  monitor: (id: number) => void;
   agent: (id: number) => void;
   meeting: () => void;
   board: () => void;
@@ -151,7 +163,7 @@ export function interactWith(t: Target, actions: Actions) {
     return;
   }
   actions.leave();
-  if (t.kind === "agent") {
-    if (t.id !== undefined) actions.agent(t.id);
+  if (t.kind === "agent" || t.kind === "monitor") {
+    if (t.id !== undefined) actions[t.kind](t.id);
   } else actions[t.kind]();
 }

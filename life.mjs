@@ -62,6 +62,22 @@ try {
     }
     await shot("office-specials");
   }
+  if (phase === 2) {
+    await p.locator("section canvas").first().waitFor();
+    await p.waitForTimeout(1900);
+    await shot("desk-monitors");
+    const rect = await p.locator("section canvas").first().boundingBox();
+    await p.mouse.click(
+      rect.x + rect.width * 0.5,
+      rect.y + rect.height * 0.397,
+    );
+    await button("Close screen").waitFor({ timeout: 15000 });
+    await click("Close screen");
+    await click("Watch demo");
+    await p.locator(".reel button").first().click();
+    await p.waitForTimeout(3400);
+    await shot("monitor-replay");
+  }
   if (!phase) {
     assert.equal(await p.locator(".starter svg").count(), 3);
     await shot("quick-start");

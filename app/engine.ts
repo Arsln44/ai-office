@@ -31,6 +31,8 @@ import { motion, useOffice, demo, set } from "./store";
 export const columns = ["Waiting", "Doing", "Test", "Done"];
 export type Task = ReturnType<typeof plan>[number] & {
   notes?: string;
+  terminal?: string;
+  tester?: number;
   error?: string;
   id: number;
   agent: number;
@@ -705,7 +707,17 @@ export async function start(goal: string, resume = false, template?: Template) {
           log(a.name + " -> " + judge.name + " · Check " + t.task);
           const tests =
             useSandbox.getState().enabled && /^tester$/i.test(judge.role)
-              ? await testFiles(runId, t.id, judge.uid, signal, log)
+              ? await testFiles(runId, t.id, judge.uid, signal, (line) => {
+                  log(line);
+                  change(t.id, {
+                    tester: judge.id,
+                    terminal: (
+                      (get().tasks[t.id].terminal ?? "") +
+                      "\n" +
+                      line
+                    ).slice(-16000),
+                  });
+                })
               : [];
           const runtimeErrors = /^tester$/i.test(judge.role)
             ? await diagnostics(runId)

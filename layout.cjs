@@ -39,7 +39,14 @@ for (const layout of [
   activate(layout);
   visitor.walkers = [new Walker(1)];
   const list = destinations(layout, [{ id: 1, name: "Milo" }], true, true);
-  for (const kind of ["agent", "board", "window", "preview", "meeting"]) {
+  for (const kind of [
+    "monitor",
+    "agent",
+    "board",
+    "window",
+    "preview",
+    "meeting",
+  ]) {
     const dest = list.find((d) => d.kind === kind);
     let found = false;
     for (let x = -1.5; x <= 1.5; x += 0.25)
@@ -72,14 +79,22 @@ for (const layout of [
     ),
   );
 }
-console.log("Collision, anti-tunnelling and all five proximity targets passed");
+console.log("Collision, anti-tunnelling and all six proximity targets passed");
 const { interactWith } = require("./app/tour.ts");
-for (const kind of ["agent", "board", "meeting", "preview", "window"]) {
+for (const kind of [
+  "monitor",
+  "agent",
+  "board",
+  "meeting",
+  "preview",
+  "window",
+]) {
   const calls = [];
   interactWith(
     { kind, id: 2 },
     {
       leave: () => calls.push("exit"),
+      monitor: () => calls.push("monitor"),
       agent: (id) => calls.push("agent" + id),
       meeting: () => calls.push("meeting"),
       board: () => calls.push("board"),
@@ -93,3 +108,48 @@ for (const kind of ["agent", "board", "meeting", "preview", "window"]) {
   if (kind === "window") assert.ok(visitor.watch > performance.now());
 }
 console.log("Interaction dispatch passed");
+const { screen, visible } = require("./app/screens.ts");
+const active = { id: 1, agent: 2, task: "Ship", status: 1, output: "Notes" };
+for (const [role, kind] of Object.entries({
+  Developer: "Code",
+  Frontend: "Code",
+  Backend: "Code",
+  Mobile: "Code",
+  Researcher: "Sources",
+  Tester: "Terminal",
+  Writer: "Document",
+  Marketing: "Document",
+  Designer: "Wireframe",
+  PM: "Plan",
+  "Meeting assistant": "Minutes",
+})) {
+  const a = { role, id: 2, uid: "2" };
+  assert.equal(screen(a, [active], [], true).kind, kind);
+  assert.equal(screen(a, [], [], false).kind, "Idle");
+  assert.equal(screen(a, [], [], false, "Offline").kind, "Attention");
+}
+for (const code of ["def", "def sum():\n  return 2"]) {
+  const output = JSON.stringify({
+    message: "test",
+    files: [{ path: "demo.py", content: code }],
+  }).slice(0, -4);
+  assert.equal(
+    screen({ role: "Developer", id: 2 }, [{ ...active, output }], [], true)
+      .text,
+    code,
+  );
+}
+assert.equal(
+  screen(
+    { role: "Tester", id: 4 },
+    [{ ...active, tester: 4, terminal: "Failed", status: 2 }],
+    [],
+    true,
+  ).text,
+  "Failed",
+);
+assert(!visible(1.1, 0, 0, 1, 2));
+assert(!visible(0, 0, 1.1, 1, 2));
+assert(!visible(0, 0, 0, 1, 1.2));
+assert(visible(0, 0, 0, 1, 1.34));
+console.log("Monitor content, streaming, frustum and refresh interval passed");

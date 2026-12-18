@@ -1,3 +1,4 @@
+import { Monitors } from "./Monitors";
 import { useVisualTheme } from "./studio";
 import { Explorer, ExploreButton, TourControls, useExploring } from "./Explore";
 import { EditButton } from "./Editor";
@@ -99,6 +100,7 @@ export default function Office() {
           {editing && <EditGrid />}
           <Display />
           <People />
+          {!editing && <Monitors />}
           <DeskSignals />
         </group>
         <Explorer />

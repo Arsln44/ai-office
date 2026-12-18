@@ -1,3 +1,4 @@
+import { inspect } from "./Output";
 import { useEffect, useRef, useMemo, type PointerEvent } from "react";
 import { create } from "zustand";
 import { useFrame, useThree } from "@react-three/fiber";
@@ -101,6 +102,7 @@ function interact() {
   const t = tour.getState().near;
   if (!t) return;
   interactWith(t, {
+    monitor: inspect,
     leave,
     agent: (id) => {
       set({ selected: id });
