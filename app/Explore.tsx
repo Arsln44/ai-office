@@ -1,3 +1,4 @@
+import { statusCard } from "./Activity";
 import { inspect } from "./Output";
 import { useEffect, useRef, useMemo, type PointerEvent } from "react";
 import { create } from "zustand";
@@ -106,13 +107,7 @@ function interact() {
     leave,
     agent: (id) => {
       set({ selected: id });
-      requestAnimationFrame(() =>
-        document
-          .querySelector<HTMLTextAreaElement>(
-            ".sidebar textarea[data-visitor-message]",
-          )
-          ?.focus(),
-      );
+      statusCard.setState({ id });
     },
     meeting: () => revise({ collapsed: false }),
     board: approach,

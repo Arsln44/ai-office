@@ -1,3 +1,4 @@
+import { Activity } from "./Activity";
 import { Appearance } from "./Appearance";
 import { Market } from "./Market";
 import { repository } from "./roster";
@@ -349,6 +350,7 @@ function Editor({
       </button>
       <div className="panel-card">
         <h2>{agent.name}</h2>
+        <Activity agent={agent} unlock={requestUnlock} />
         {!available && (
           <button onClick={openConnections}>
             {strings.common.connectFirst}

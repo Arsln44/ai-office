@@ -8,7 +8,10 @@ const b = await chromium.launch({
 });
 const phase = Number(process.argv[2] || 0);
 try {
-  const p = await b.newPage({ viewport: { width: 1400, height: 940 } });
+  const p = await b.newPage({
+    locale: phase === 3 ? "tr-TR" : "en-US",
+    viewport: { width: 1400, height: 940 },
+  });
   p.setDefaultTimeout(75000);
   const errors = [];
   p.on("pageerror", (e) => {
@@ -24,6 +27,30 @@ try {
   };
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.locator(".starter").waitFor();
+  if (phase === 3) {
+    let calls = 0;
+    await p.route("**/api/chat", (route) => {
+      calls++;
+      return route.fulfill({
+        body: '{"text":"Context received"}\n{"input":9,"output":2,"done":true}\n',
+      });
+    });
+    await tab("Team");
+    await p.locator(".team-card").filter({ hasText: "Milo" }).first().click();
+    await click("Ne yapıyorsun?");
+    await p
+      .locator(".activity-card")
+      .getByText(/Sıradaki görevimi/)
+      .waitFor();
+    await shot("agent-activity");
+    await click("Detaylı sor");
+    await p.getByLabel("Follow-up").fill("Neyi bekliyorsun?");
+    await p.getByText(/Tahmini maliyet/).waitFor();
+    assert.equal(calls, 0);
+    await click("Onayla ve gönder");
+    await p.getByText("Context received").waitFor();
+    assert.equal(calls, 1);
+  }
   if (phase === 1) {
     await tab("Settings");
     await p.getByText("Office settings", { exact: true }).click();

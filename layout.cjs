@@ -153,3 +153,33 @@ assert(!visible(0, 0, 1.1, 1, 2));
 assert(!visible(0, 0, 0, 1, 1.2));
 assert(visible(0, 0, 0, 1, 1.34));
 console.log("Monitor content, streaming, frustum and refresh interval passed");
+const { describe, progress } = require("./app/activity.ts");
+const steps = ["Read", "Build"];
+assert.deepEqual(
+  progress('{"approach":["Read","Build"],"files":[{"throughStep":1},'),
+  { approach: steps, completed: 1 },
+);
+assert.deepEqual(progress('{"approach":["Read"'), {});
+const cast = [
+  { id: 2, name: "Mochi" },
+  { id: 3, name: "Poppy" },
+];
+const doing = { ...active, started: 60000, deps: [] },
+  waiting = { agent: 3, id: 2, task: "Test", deps: [1], status: 0 };
+const description = (id, list, approval = false) =>
+  describe(id, list, cast, true, approval, "", 300000).text;
+assert.match(description(2, [doing, waiting]), /4 dakika.*Poppy/);
+assert.match(description(3, [doing, waiting]), /Mochi/);
+assert.match(
+  description(2, [{ ...doing, status: 2, reviewer: 3 }]),
+  /İnceleme.*Poppy/,
+);
+assert.match(
+  description(2, [{ ...doing, status: 4, error: "Stopped" }]),
+  /Stopped/,
+);
+assert.match(description(2, [{ ...doing, status: 3 }]), /bitirdim.*bekliyorum/);
+assert.match(description(2, [], true), /Onayını/);
+console.log(
+  "Activity, handoff, waiting, review, error, idle and partial steps passed",
+);

@@ -69,9 +69,20 @@ export const formats = {
     corrections: z.array(z.string()),
   }),
   files: z.object({
+    approach: z
+      .array(z.string().trim().min(1).max(240))
+      .min(2)
+      .max(5)
+      .optional(),
     needs_decision: decisionRequest,
     message: z.string(),
-    files: z.array(z.object({ path: z.string(), content: z.string() })),
+    files: z.array(
+      z.object({
+        path: z.string(),
+        content: z.string(),
+        throughStep: z.number().int().min(0).max(5).optional(),
+      }),
+    ),
   }),
   questions: z.object({
     questions: z

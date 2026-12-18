@@ -1,3 +1,4 @@
+import { progress } from "./activity";
 import { trigger, type Trigger } from "./council";
 import { hold, secretary } from "./resolveMeeting";
 import { latest } from "./projects";
@@ -30,6 +31,10 @@ import { ask, type Agent } from "./client";
 import { motion, useOffice, demo, set } from "./store";
 export const columns = ["Waiting", "Doing", "Test", "Done"];
 export type Task = ReturnType<typeof plan>[number] & {
+  approach?: string[];
+  completed?: number;
+  reviewer?: number;
+  started?: number;
   notes?: string;
   terminal?: string;
   tester?: number;
@@ -608,7 +613,7 @@ export async function start(goal: string, resume = false, template?: Template) {
     });
     async function work(t: Task) {
       const a = team.find((a) => a.id === t.agent)!;
-      change(t.id, { status: 1 });
+      change(t.id, { status: 1, started: Date.now(), error: undefined });
       const inputs = t.deps.map((i) => get().tasks[i]);
       const from = inputs.at(-1)?.agent ?? pm.id;
       if (from !== a.id) {
@@ -633,7 +638,13 @@ export async function start(goal: string, resume = false, template?: Template) {
         extra = 0;
       for (let attempt = 0; attempt <= get().retries + extra; attempt++) {
         await gate();
-        change(t.id, { status: 1 });
+        change(t.id, {
+          status: 1,
+          reviewer: undefined,
+          approach: undefined,
+          completed: 0,
+          output: "",
+        });
         log(
           (attempt ? "Revision" : team.find((x) => x.id === from)?.name) +
             " -> " +
@@ -651,14 +662,20 @@ export async function start(goal: string, resume = false, template?: Template) {
             "\nIf blocked on a material choice return needs_decision {question,options:string[],effects:string[],contractConflict:boolean} and no files. Mark conflicting shared contracts with contractConflict=true." +
             feedback +
             context(runId, prompt + feedback, [t.id, ...t.deps]) +
-            "\nFor web deliverables provide self-contained index.html with local assets or App.tsx default export using React only. For mobile apps include a clickable mobile web prototype even if native code is requested. Return JSON {message:string,files:[{path,content}]}. Use complete replacements, relative paths, include runnable tests for code. Empty files array for prose.",
+            "\nFor web deliverables provide self-contained index.html with local assets or App.tsx default export using React only. For mobile apps include a clickable mobile web prototype even if native code is requested. Return JSON {approach:string[],message:string,files:[{path,content,throughStep}]}. Write approach FIRST as 2-5 short public deliverable milestones in the user language. No private reasoning. After each file, throughStep is the number of fully finished milestones so far. Use complete replacements, relative paths, include runnable tests for code. Empty files array for prose.",
           async (raw) => {
-            if (/^\s*(?:\{|```json)/i.test(raw))
-              request = formats.files.parse(json(raw)).needs_decision;
+            if (/^\s*(?:\{|```json)/i.test(raw)) {
+              const parsed = formats.files.parse(json(raw));
+              request = parsed.needs_decision;
+              change(t.id, {
+                approach: parsed.approach,
+                completed: request ? 0 : parsed.approach?.length,
+              });
+            }
             if (request) return request.question;
             return record(runId, a, t.id, fileText(raw));
           },
-          (output) => change(t.id, { output }),
+          (output) => change(t.id, { output, ...progress(output) }),
           t.id,
         );
         if (request) {
@@ -704,6 +721,7 @@ export async function start(goal: string, resume = false, template?: Template) {
         >["needs_decision"];
         for (const judge of judges) {
           await gate();
+          change(t.id, { reviewer: judge.id });
           log(a.name + " -> " + judge.name + " · Check " + t.task);
           const tests =
             useSandbox.getState().enabled && /^tester$/i.test(judge.role)
