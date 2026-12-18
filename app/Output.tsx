@@ -1,3 +1,4 @@
+import { chat } from "./checkpoints";
 import { room } from "./deliberate";
 import { useProjects } from "./projects";
 import { useOffice } from "./store";
@@ -22,6 +23,16 @@ export function content(a: Agent) {
     const text = meeting.entries.map((e) => e.name + " · " + e.text).join("\n");
     return { kind: "Minutes", title: meeting.question, text, full: text };
   }
+  const card = chat.getState().card;
+  const line = r.logs.find(
+    (l) => l.startsWith(a.name + " · ") && l.trim().length > a.name.length + 2,
+  );
+  const fallback =
+    card?.agent.id === a.id
+      ? card.text
+      : player.getState().active
+        ? player.getState().reply || line || r.goal || player.getState().title
+        : r.goal;
   return screen(
     a,
     r.tasks,
@@ -29,12 +40,14 @@ export function content(a: Agent) {
     r.running || player.getState().active || o.demo,
     o.chatErrors[a.uid]?.message,
     o.states[a.id],
+    fallback,
   );
 }
 export function Output() {
   const id = displayAgent((s) => s.id),
     a = useOffice((s) => s.team.find((a) => a.id === id));
-  useRun((s) => s.tasks);
+  useRun((s) => (id >= 0 ? s.tasks : null));
+  chat((s) => (id >= 0 ? s.card : null));
   room((s) => s.current);
   useProjects((s) => s.current);
   if (!a) return null;

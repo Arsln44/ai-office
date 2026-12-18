@@ -35,6 +35,7 @@ export function screen(
   running: boolean,
   err = "",
   state = "",
+  fallback = "",
 ) {
   const own = tasks.filter((t) => t.agent === a.id);
   const current =
@@ -89,9 +90,9 @@ export function screen(
   return {
     kind: error ? "Attention" : active ? kind : "Idle",
     title: path || task?.task || a.name,
-    text: error || data || prose || task?.task || "",
+    text: error || data || prose || task?.task || fallback || a.role,
     full: [
-      data,
+      data || prose || task?.task || fallback,
       prose,
       file && !code && data !== file.content ? file.content : "",
     ]

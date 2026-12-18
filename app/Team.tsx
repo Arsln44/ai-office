@@ -5,7 +5,7 @@ import { repository } from "./roster";
 import { desks } from "./routes";
 import catalog from "./catalog.json";
 import { get } from "idb-keyval";
-import { ChevronLeft, Plus, UsersRound } from "lucide-react";
+import { ChevronLeft, Plus, Smile, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { ask, ChatError, type Agent } from "./client";
 import type { RequestUnlock } from "./Connections";
@@ -235,7 +235,7 @@ export function Team({
           onClick={() => set({ selected: a.id })}
         >
           <b aria-hidden="true" style={{ background: a.color }}>
-            • ᴗ •
+            <Smile aria-hidden size={20} />
           </b>
           <span>
             {a.name}

@@ -124,14 +124,23 @@ export function furniture(t: Theme, o: Piece, winter: boolean) {
     for (const s of [-1, 1])
       for (const d of [-1, 1])
         b(x + s * 1.56, 0.55, z + 1.26 + d * 0.52, 0.105, 1.1, 0.105, metal);
-    p.add("plank", x, 1.11, z + 1.26, 3.63, 0.15, 1.48, oak);
     p.add(
       "plank",
       x,
-      1.19,
+      t.id === "zen" ? 0.89 : 1.11,
+      z + 1.26,
+      3.63,
+      0.15,
+      1.48,
+      oak,
+    );
+    p.add(
+      "plank",
+      x,
+      t.id === "zen" ? 0.97 : 1.19,
       z + 1.26,
       3.62,
-      0.04,
+      t.id === "zen" ? 0.39 : 0.04,
       1.47,
       t.object === t.id ? t.decor : white,
     );

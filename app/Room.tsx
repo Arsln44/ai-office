@@ -4,7 +4,9 @@ import { studio, scene } from "./studio";
 import { furnish } from "./furniture";
 import { themes } from "./look";
 import { WallPlan } from "./WallPlan";
-import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import type { PointLight } from "three";
+import { useRef, useMemo } from "react";
 import { Model, Parts } from "./Shapes";
 import { Windows } from "./Windows";
 import { useOffice, team } from "./store";
@@ -348,12 +350,29 @@ function interior(
   }
   return p;
 }
+function Embers({ x, z }: { x: number; z: number }) {
+  const fire = useRef<PointLight>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (fire.current)
+      fire.current.intensity = 11 + 1.5 * Math.sin(t * 5) + Math.sin(t * 9);
+  });
+  return (
+    <pointLight
+      ref={fire}
+      position={[x, 1, z + 0.86]}
+      color="#ff883b"
+      distance={4}
+    />
+  );
+}
 export function Room() {
   const theme = useVisualTheme();
   const agents = useOffice((s) => s.team),
     winter = useOffice((s) => s.winter) && theme.object === "tree";
   const layout = studio(scene);
   const accent = layout?.items.find((o) => o.kind === "Accent");
+  const edge = layout ? (layout.edge + 0.5) * tile : 13;
   const parts = useMemo(
     () =>
       styleRoom(
@@ -369,11 +388,39 @@ export function Room() {
 
   return (
     <>
+      {theme.id === "cabin" && (!layout || accent) && (
+        <Embers
+          x={accent ? accent.x * tile : 9}
+          z={accent ? accent.z * tile : -7.5}
+        />
+      )}
       {theme.id === "garden" && (
-        <mesh position={[0, 7.53, -8]} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[26, 4]} />
-          <meshStandardMaterial transparent opacity={0.16} color="#aaffee" />
-        </mesh>
+        <>
+          <mesh position={[0, 7.53, 0]} rotation-x={-Math.PI / 2}>
+            <planeGeometry args={[2 * edge, 20]} />
+            <meshStandardMaterial
+              transparent
+              depthWrite={false}
+              opacity={0.08}
+              color="#aaffee"
+            />
+          </mesh>
+          {[-1, 1].map((s) => (
+            <mesh
+              key={s}
+              position={[s * edge, 5, 0]}
+              rotation-y={(-s * Math.PI) / 2}
+            >
+              <planeGeometry args={[20, 5]} />
+              <meshStandardMaterial
+                transparent
+                depthWrite={false}
+                opacity={0.22}
+                color="#acebef"
+              />
+            </mesh>
+          ))}
+        </>
       )}
       <Windows winter={winter} />
       <Model parts={parts} />

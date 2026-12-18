@@ -29,7 +29,7 @@ export function describe(
 ) {
   const mine = tasks.filter((t) => t.agent === id);
   const last = mine.findLast((t) => t.status === 3);
-  const next = mine.find((t) => !t.status);
+  const next = mine.find((t) => !t.status || t.status === 5);
   const active = mine.find((t) => t.status === 1 || t.status === 2);
   const failed = mine.findLast((t) => t.status === 4);
   const review = tasks.find((t) => t.status === 2 && t.reviewer === id);
@@ -62,11 +62,17 @@ export function describe(
               "I started " + elapsed + " minutes ago.",
             ),
     );
-    if (active.status === 2)
+    if (active.status === 2) {
+      const who = name(active.reviewer ?? -1);
       lines.push(
-        say("İnceleme sonucunu bekliyorum.", "I’m waiting for review."),
-        name(active.reviewer ?? -1) ?? "",
+        who
+          ? say(
+              who + " incelemeyi bitirene kadar bekliyorum.",
+              "I’m waiting for " + who + " to finish the review.",
+            )
+          : say("İnceleme sonucunu bekliyorum.", "I’m waiting for review."),
       );
+    }
     const dest = tasks
       .filter((q) => q.deps.includes(active.id))
       .map((q) => name(q.agent))

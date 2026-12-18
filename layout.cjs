@@ -172,7 +172,7 @@ assert.match(description(2, [doing, waiting]), /4 dakika.*Poppy/);
 assert.match(description(3, [doing, waiting]), /Mochi/);
 assert.match(
   description(2, [{ ...doing, status: 2, reviewer: 3 }]),
-  /İnceleme.*Poppy/,
+  /Poppy.*inceleme/,
 );
 assert.match(
   description(2, [{ ...doing, status: 4, error: "Stopped" }]),
@@ -182,4 +182,16 @@ assert.match(description(2, [{ ...doing, status: 3 }]), /bitirdim.*bekliyorum/);
 assert.match(description(2, [], true), /Onayını/);
 console.log(
   "Activity, handoff, waiting, review, error, idle and partial steps passed",
+);
+assert.equal(
+  screen(
+    { id: 1, role: "Researcher" },
+    [],
+    [],
+    true,
+    "",
+    "Speak",
+    "Recorded question",
+  ).text,
+  "Recorded question",
 );

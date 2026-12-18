@@ -89,7 +89,7 @@ try {
     }
     await shot("office-specials");
   }
-  if (phase === 2) {
+  if (phase === 2 || phase === 4) {
     await p.locator("section canvas").first().waitFor();
     await p.waitForTimeout(1900);
     await shot("desk-monitors");
@@ -103,7 +103,7 @@ try {
     await click("Watch demo");
     await p.locator(".reel button").first().click();
     await p.waitForTimeout(3400);
-    await shot("monitor-replay");
+    await shot(phase === 4 ? "replay-display" : "monitor-replay");
   }
   if (!phase) {
     assert.equal(await p.locator(".starter svg").count(), 3);
