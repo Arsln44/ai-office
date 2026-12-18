@@ -1,3 +1,6 @@
+import { EditButton } from "./Editor";
+import { EditGrid } from "./Grid";
+import { studio } from "./studio";
 import { CameraRig, lens } from "./CameraRig";
 import { TableCamera } from "./TableCamera";
 import { room } from "./deliberate";
@@ -43,6 +46,7 @@ export default function Office() {
     () => false,
   );
 
+  const editing = studio((s) => !!s.draft);
   const theme = look((s) => s.theme);
   const open = view((s) => s.mode === "open");
   const busy = view((s) => s.mode !== "room");
@@ -86,10 +90,11 @@ export default function Office() {
         />
         <group
           onDoubleClick={(e) => {
-            if (!busy && !inSession) lens.focus(e.point);
+            if (!editing && !busy && !inSession) lens.focus(e.point);
           }}
         >
           <Room />
+          {editing && <EditGrid />}
           <Display />
           <People />
           <DeskSignals />
@@ -107,6 +112,7 @@ export default function Office() {
         />
       </Canvas>
       <nav>
+        <EditButton icon />
         <button aria-label="Zoom out" onClick={() => zoom(0.8)}>
           <Minus />
         </button>

@@ -1,4 +1,5 @@
-import {MeetingSettings} from "./MeetingSettings"
+import { EditButton } from "./Editor";
+import { MeetingSettings } from "./MeetingSettings";
 import { Alerts } from "./Alerts";
 import { themes, look, changeTheme } from "./look";
 import { Play, Square } from "lucide-react";
@@ -23,6 +24,7 @@ export function Settings({
     <>
       <Connections requestUnlock={requestUnlock} ready={ready} />
       <RunSettings />
+      <EditButton />
       <MeetingSettings />
       <details className="panel-card">
         <summary>{strings.office.title}</summary>

@@ -1,4 +1,6 @@
 "use client";
+import { Editor } from "./Editor";
+import { restoreStudio } from "./studio";
 import { CouncilPanel } from "./CouncilPanel";
 import { room } from "./deliberate";
 import "./council.css";
@@ -98,9 +100,12 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+    let dispose: (() => void) | undefined;
     async function initialize() {
       try {
         await Promise.all([loadTeam(), loadLook(), loadCredentialStatus()]);
+        if (!active) return;
+        dispose = await restoreStudio();
         initSettings();
         restorePolicy();
         await restore();
@@ -129,6 +134,7 @@ export default function Home() {
     });
     return () => {
       active = false;
+      dispose?.();
       unsubscribeOffice();
       unsubscribeRun();
     };
@@ -205,6 +211,7 @@ export default function Home() {
       </header>
       {activeMeeting && <CouncilPanel />}
       {planOpen && <PlanView />}
+      <Editor />
       <main inert={playback}>
         <section>
           <Office />

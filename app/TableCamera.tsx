@@ -1,3 +1,5 @@
+import { meetingTable } from "./studio";
+import { tile } from "./routes";
 import { useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3, PerspectiveCamera as Lens } from "three";
@@ -35,12 +37,23 @@ export function TableCamera({
       return;
     }
     const f = t * t * (3 - 2 * t);
-    const aim = c.target.clone().lerp(new Vector3(-0.5, 1.72, 6.2), f);
+    const m = meetingTable(),
+      a = ((m?.r ?? 0) * Math.PI) / 2;
+    const aim = c.target
+      .clone()
+      .lerp(
+        new Vector3(
+          (m?.x ?? 0) * tile - 0.5 * Math.cos(a),
+          1.72,
+          (m?.z ?? 4) * tile + 0.5 * Math.sin(a),
+        ),
+        f,
+      );
     const direction = original.position
       .clone()
       .sub(c.target)
       .normalize()
-      .lerp(new Vector3(1, 0.26, 0), f)
+      .lerp(new Vector3(Math.cos(a), 0.26, -Math.sin(a)), f)
       .normalize();
     const distance = 1 / ((1 - f) / 340 + f / 5.65);
     eye.position.copy(aim).addScaledVector(direction, distance);

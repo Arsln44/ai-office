@@ -1,3 +1,5 @@
+import { studio, scene } from "./studio";
+import { furnish } from "./furniture";
 import { look, themes } from "./look";
 import { WallPlan } from "./WallPlan";
 import { useMemo } from "react";
@@ -330,9 +332,12 @@ export function Room() {
   const theme = look((s) => s.theme);
   const agents = useOffice((s) => s.team),
     winter = useOffice((s) => s.winter) && theme.object === "tree";
+  const layout = studio(scene);
+  const accent = layout?.items.find((o) => o.kind === "Accent");
   const parts = useMemo(
-    () => interior(winter, agents, theme),
-    [winter, agents, theme],
+    () =>
+      layout ? furnish(layout, theme, winter) : interior(winter, agents, theme),
+    [winter, agents, theme, layout],
   );
 
   return (
@@ -341,7 +346,11 @@ export function Room() {
       <Model parts={parts} />
       {winter && (
         <pointLight
-          position={[9.11, 1.75, -7.53]}
+          position={
+            accent
+              ? [accent.x * tile, 1.75, accent.z * tile]
+              : [9.11, 1.75, -7.53]
+          }
           color="#ffad45"
           intensity={40}
           distance={5}

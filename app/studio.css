@@ -1,0 +1,139 @@
+body:has(.editbar) :is(header, .sidebar, .goal-form, nav) {
+  display: none;
+}
+body:has(.editbar) main {
+  display: block;
+  height: 100dvh;
+}
+body:has(.editbar) main section {
+  position: fixed;
+  inset: 66px 218px 46px;
+  height: auto;
+  padding: 0;
+}
+.palette,
+.inspector,
+.editbar,
+.validity {
+  position: fixed;
+  z-index: 30;
+  background: #f9fafc;
+  color: #334151;
+  padding: 16px;
+  overflow: auto;
+}
+.palette,
+.inspector {
+  width: 218px;
+  top: 66px;
+  bottom: 46px;
+}
+.palette {
+  left: 0;
+}
+.inspector {
+  right: 0;
+}
+.editbar,
+.validity {
+  inset: 0 0 auto;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-bottom: 1px solid #e3e4ea;
+}
+.editbar strong {
+  font-size: 19px;
+  white-space: nowrap;
+}
+.editbar input:not([type="checkbox"]) {
+  max-width: 280px;
+  margin: 0 auto 0 10px;
+}
+.validity {
+  inset: auto 0 0;
+  justify-content: center;
+  height: 46px;
+  color: #32766c;
+}
+.validity[data-error="true"] {
+  color: #ad353d;
+  background: #fff2ed;
+}
+:is(.editbar, .palette, .inspector) button {
+  padding: 9px;
+  border-radius: 9px;
+  background: white;
+  border: 1px solid #e0e4ec;
+  font-size: 13px;
+  white-space: nowrap;
+}
+:is(.editbar, .palette, .inspector) button:is(:hover, [aria-pressed="true"]),
+.editbar .save {
+  background: #6756c4;
+  color: white;
+}
+.palette h3,
+.inspector h3 {
+  font-size: 16px;
+  margin: 6px 0 12px;
+}
+.palette details {
+  padding: 8px 0;
+  border-top: 1px solid #e6e7eb;
+}
+.palette summary {
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.palette details div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.palette button {
+  cursor: grab;
+  justify-content: center;
+}
+.inspector button {
+  width: 100%;
+  margin-bottom: 5px;
+}
+.inspector label {
+  font-size: 13px;
+  text-transform: capitalize;
+}
+@media (max-width: 800px) {
+  .palette,
+  .inspector {
+    top: auto;
+    bottom: 46px;
+    width: 50%;
+    height: 29dvh;
+    padding: 8px;
+  }
+  body:has(.editbar) main section {
+    inset: 66px 0 calc(29dvh + 46px);
+  }
+  .editbar {
+    padding: 5px;
+  }
+  .editbar strong {
+    display: none;
+  }
+  .editbar input:not([type="checkbox"]) {
+    min-width: 88px;
+  }
+  .palette details div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .palette button {
+    padding: 5px;
+  }
+  .validity {
+    font-size: 12px;
+  }
+}

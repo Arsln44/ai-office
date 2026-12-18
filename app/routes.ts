@@ -36,7 +36,13 @@ export const seats: Cell[] = [
 ];
 export const stops: Record<string, Cell> = { Coffee: [6, 0], Window: [3, -5] };
 export const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1];
-export function solid([x, z]: Cell) {
+export function solid([x, z]: Cell, grid = active) {
+  if (grid)
+    return (
+      Math.abs(x) > grid.edge ||
+      Math.abs(z) > 5 ||
+      grid.blocked.has(String([x, z]))
+    );
   return (
     Math.abs(x) > 15 ||
     (Math.abs(x) === 7 && (Math.abs(z) <= 1 || Math.abs(z) >= 3)) ||
@@ -55,6 +61,7 @@ export function route(
   end: Cell,
   occupied: Cell[],
   reserved: Cell[] = [],
+  grid = active,
 ) {
   const queue: Cell[][] = [[start]],
     seen = new Set([String(start), ...occupied.map(String)]);
@@ -70,7 +77,7 @@ export function route(
     for (const c of options) {
       if (
         seen.has(String(c)) ||
-        solid(c) ||
+        solid(c, grid) ||
         (!same(c, end) && reserved.some((p) => same(p, c)))
       )
         continue;
@@ -79,4 +86,23 @@ export function route(
     }
   }
   return [];
+}
+
+export type Grid = { blocked: Set<string>; edge: number };
+let active: Grid | undefined;
+const original = desks.slice(),
+  chairs = seats.slice(),
+  breaks = { ...stops };
+export function applyGrid(
+  grid?: Grid,
+  homes = original,
+  spots = chairs,
+  coffee = breaks.Coffee,
+  window = breaks.Window,
+) {
+  active = grid;
+  desks.splice(0, desks.length, ...homes);
+  seats.splice(0, seats.length, ...spots);
+  stops.Coffee = coffee;
+  stops.Window = window;
 }

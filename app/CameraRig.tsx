@@ -1,3 +1,4 @@
+import { scene, studio } from "./studio";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, type RefObject } from "react";
 import { Vector3 } from "three";
@@ -19,6 +20,8 @@ export function CameraRig({
 }) {
   const { size, gl } = useThree();
   const theme = look((s) => s.theme.id);
+  const layout = studio(scene),
+    editing = studio((s) => !!s.draft);
   const team = useOffice((s) => s.team);
   const extent = (side: number) =>
     team.some((a) => a.id >= 10 + side)
@@ -26,17 +29,17 @@ export function CameraRig({
       : team.some((a) => a.id >= 6 + side)
         ? 20.2
         : 13.3;
-  const left = -extent(0),
-    right = extent(2);
+  const left = layout ? -(layout.edge + 0.65) * 1.55 : -extent(0),
+    right = layout ? -left : extent(2);
   const b = bounds(size.width, size.height, left, right);
   const desired = useRef(constrain(b, 0, 0, 0)),
-    actual = useRef(constrain(b,0,0,0));
+    actual = useRef(constrain(b, 0, 0, 0));
   useEffect(() => {
     const box = bounds(size.width, size.height, left, right);
     desired.current = actual.current = constrain(box, 0, 0, 0);
   }, [size.width, size.height, left, right, theme]);
   useEffect(() => {
-    if (locked) return;
+    if (locked || editing) return;
     const el = gl.domElement;
     const box = bounds(size.width, size.height, left, right);
     const points = new Map<number, [number, number]>();
@@ -44,8 +47,8 @@ export function CameraRig({
       const d = desired.current;
       desired.current = constrain(box, d.x, d.y, d.zoom * factor);
     }
-    Object.assign(lens,{zoom});
-    const focus = (p:Vector3) => {
+    Object.assign(lens, { zoom });
+    const focus = (p: Vector3) => {
       desired.current = constrain(
         box,
         p.x - box.center,
@@ -82,7 +85,7 @@ export function CameraRig({
       e.preventDefault();
       zoom(Math.exp(-Math.max(-300, Math.min(300, e.deltaY)) * 0.0018));
     }
-    Object.assign(lens,{focus});
+    Object.assign(lens, { focus });
     el.addEventListener("wheel", wheel, { passive: false });
     el.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
@@ -95,7 +98,7 @@ export function CameraRig({
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
     };
-  }, [locked, gl, size.width, size.height, left, right]);
+  }, [locked, editing, gl, size.width, size.height, left, right]);
   useFrame(({ camera }, dt) => {
     const c = control.current;
     if (locked || !c || !("isOrthographicCamera" in camera)) return;

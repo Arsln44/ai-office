@@ -10,11 +10,36 @@ try {
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.locator("canvas").first().waitFor();
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
-  await click("Zoom in");
-  await click("Zoom out");
-  await click("Reset");
-  await p.waitForTimeout(2500);
-  await p.screenshot({ path: "camera.png" });
+  if (process.argv[2] === "2") {
+    await click("Edit office");
+    await click("Milo · 0");
+    await p.getByLabel("Assigned agent").selectOption("0");
+    await p.getByLabel("Layout name").fill("Evening team");
+    await p.getByRole("button", { name: "Milo · -4", exact: true }).waitFor();
+    await click("Duplicate");
+    if (!(await p.getByRole("button", { name: "Save layout" }).isDisabled()))
+      throw Error("Overlap accepted");
+    await click("Undo");
+    await click("Milo · -4");
+    await p.waitForTimeout(1300);
+    await p.screenshot({ path: "editor.png" });
+    await click("Save layout");
+    await p.locator(".editbar").waitFor({ state: "detached" });
+    await p.reload();
+    await p.locator("canvas").first().waitFor();
+    await click("Edit office");
+    await p.getByRole("button", { name: "Milo · -4", exact: true }).waitFor();
+    if ((await p.getByLabel("Layout name").inputValue()) !== "Evening team")
+      throw Error("Restore failed");
+    await click("Cancel");
+    console.log("Desk assignment, overlap, undo and layout reload passed");
+  } else {
+    await click("Zoom in");
+    await click("Zoom out");
+    await click("Reset");
+    await p.waitForTimeout(2500);
+    await p.screenshot({ path: "camera.png" });
+  }
 } finally {
   await browser.close();
 }

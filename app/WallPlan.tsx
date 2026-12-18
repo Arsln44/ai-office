@@ -1,3 +1,5 @@
+import { studio, scene, item } from "./studio";
+import { tile } from "./routes";
 import { useRef, useState, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, Line } from "@react-three/drei";
@@ -32,7 +34,9 @@ export function Focus({ control }: { control: RefObject<Controls | null> }) {
       ),
     );
     const f = s.progress ** 2 * (3 - 2 * s.progress);
-    const point = s.target.clone().lerp(new Vector3(0, 4.55, -9.49), f);
+    const point = s.target
+      .clone()
+      .lerp(new Vector3((item("Board")?.x ?? 0) * tile, 4.55, -9.49), f);
     camera.position.add(point.clone().sub(controls.target));
     controls.target.copy(point);
     camera.zoom = s.zoom * (1 + f * 3.4);
@@ -46,25 +50,25 @@ export function Focus({ control }: { control: RefObject<Controls | null> }) {
   return null;
 }
 export function WallPlan() {
+  const l = studio(scene);
+  const x = (l?.items.find((i) => i.kind === "Board")?.x ?? 0) * tile;
   const [hover, set] = useState(false);
   const signature = useRun((s) => s.tasks.map((t) => t.status).join(""));
   const states = signature ? signature.split("").map(Number) : [0, 1, 2, 0, 1];
-  const pins = states
-    .slice(0, 18)
-    .map((status, i) => ({
-      status,
-      x: -1.64 + (i % 5) * 0.8 + 0.08 * Math.sin(i * 3),
-      y: 0.68 - Math.floor(i / 5) * 0.46 - 0.26 * (i % 2),
-    }));
+  const pins = states.slice(0, 18).map((status, i) => ({
+    status,
+    x: -1.64 + (i % 5) * 0.8 + 0.08 * Math.sin(i * 3),
+    y: 0.68 - Math.floor(i / 5) * 0.46 - 0.26 * (i % 2),
+  }));
   return (
     <group
-      position={[0, 4.55, -9.6]}
+      position={[x, 4.55, -9.6]}
       onPointerEnter={() => set(true)}
       onPointerLeave={() => set(false)}
       onClick={(e) => {
         e.stopPropagation();
         set(false);
-        approach();
+        if (!studio.getState().draft) approach();
       }}
     >
       <mesh>

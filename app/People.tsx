@@ -1,3 +1,5 @@
+import { scene, studio } from "./studio";
+import { offset, table } from "./layoutData";
 import { current, room, revise } from "./deliberate";
 import { seats } from "./routes";
 import { Canvas } from "@react-three/fiber";
@@ -156,6 +158,9 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
     cup = useRef<Group>(null),
     water = useRef<Group>(null);
   const speaking = room((s) => !!s.current?.streams[a.id]);
+  const layout = studio(scene),
+    desk = layout?.items.find((o) => o.slot === a.id),
+    center = layout?.items.find(table);
   const pending = chat((s) => s.mini && s.card?.agent.id === a.id);
   const [bubble, say] = useState("");
   const last = useRef("");
@@ -181,15 +186,15 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
       ? Math.atan2(w.next![0] - w.cell[0], w.next![1] - w.cell[1])
       : meet
         ? Math.atan2(
-            (focus?.[0] ?? 0) * tile - w.x,
-            (focus?.[1] ?? tableRow) * tile - w.z,
+            (focus?.[0] ?? center?.x ?? 0) * tile - w.x,
+            (focus?.[1] ?? center?.z ?? tableRow) * tile - w.z,
           )
         : act === "Window"
           ? Math.PI
           : act === "Coffee"
             ? 1.57
             : idle
-              ? gesture * 0.08
+              ? ((desk?.r ?? 0) * Math.PI) / 2 + gesture * 0.08
               : 0;
     root.current!.rotation.y +=
       Math.atan2(
@@ -271,7 +276,8 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
       onPointerOut={() => highlight(false)}
       onClick={(e) => {
         e.stopPropagation();
-        if (!useRun.getState().running) set({ selected: selected ? -1 : a.id });
+        if (!studio.getState().draft && !useRun.getState().running)
+          set({ selected: selected ? -1 : a.id });
       }}
     >
       {speaking && (
@@ -382,7 +388,17 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
 }
 export function People() {
   const team = useOffice((s) => s.team);
-  const walkers = useMemo(() => team.map((a) => new Walker(a.id)), [team]);
+  const layout = studio(scene);
+  const walkers = useMemo(
+    () =>
+      team.map((a) => {
+        const w = new Walker(a.id);
+        const d = layout?.items.find((i) => i.slot === a.id);
+        if (d) w.cell = w.goal = offset(d, 0, 0);
+        return w;
+      }),
+    [team, layout],
+  );
   const transit = useRef(0);
   const timeline = useRef<ReturnType<typeof presentation> | null>(null);
   useEffect(() => {
@@ -391,7 +407,7 @@ export function People() {
     return events.unsubscribe;
   }, []);
   useFrame(({ clock }, dt) => {
-    if (!timeline.current) return;
+    if (studio.getState().draft || !timeline.current) return;
     const playback = player.getState();
     if (playback.active && playback.paused) return;
     // Give the longer walk to the front row time to finish. Never stall the workflow.

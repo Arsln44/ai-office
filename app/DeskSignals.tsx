@@ -1,3 +1,4 @@
+import { studio, scene } from "./studio";
 import { Html } from "@react-three/drei";
 import { FileCheck2, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -7,7 +8,9 @@ import { useSandbox } from "./sandbox";
 import { useOffice } from "./store";
 
 function Signal({ uid, id }: { uid: string; id: number }) {
-  const [x, z] = desks[id];
+  const l = studio(scene),
+    d = l?.items.find((o) => o.slot === id);
+  const [x, z] = d ? [d.x, d.z] : (desks[id] ?? [0, 0]);
   const revision = useProjects((s) =>
     s.current?.history.findLast((f) => f.uid === uid),
   );

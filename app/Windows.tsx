@@ -1,8 +1,18 @@
+import { studio, scene } from "./studio";
+import { tile } from "./routes";
 import { look } from "./look";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Points } from "three";
-function Pane({ side, winter }: { side: number; winter: boolean }) {
+function Pane({
+  side,
+  winter,
+  x,
+}: {
+  side: number;
+  winter: boolean;
+  x?: number;
+}) {
   const theme = look((s) => s.theme);
   const flakes = useRef<Points>(null);
   const pos = useMemo(
@@ -34,7 +44,7 @@ function Pane({ side, winter }: { side: number; winter: boolean }) {
       0.055 * Math.sin(state.clock.elapsedTime * 0.45);
   });
   return (
-    <group position={[side * 5.25, 3.87, -9.69]}>
+    <group position={[x ?? side * 5.25, 3.87, -9.69]}>
       <mesh>
         <planeGeometry args={[3.22, 6.22]} />
         <meshBasicMaterial color={theme.sky} />
@@ -75,6 +85,22 @@ function Pane({ side, winter }: { side: number; winter: boolean }) {
   );
 }
 export function Windows({ winter }: { winter: boolean }) {
+  const l = studio(scene);
+  if (l)
+    return (
+      <>
+        {l.items
+          .filter((i) => i.kind === "Window")
+          .map((i) => (
+            <Pane
+              key={i.id}
+              side={Math.sign(i.x)}
+              x={i.x * tile}
+              winter={winter}
+            />
+          ))}
+      </>
+    );
   return (
     <>
       {[-1, 1].map((side) => (
