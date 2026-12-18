@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import {
+  ArrowUpRight,
   PanelsTopLeft,
   Smartphone,
   ChartSpline,
@@ -32,7 +33,7 @@ export function Gallery({
           <div>
             {templates.slice(0, 3).map((t) => (
               <button key={t.id} disabled={busy} onClick={() => choose(t)}>
-                {t.title} ↗
+                {t.title} <ArrowUpRight size={16} aria-hidden />
               </button>
             ))}
           </div>

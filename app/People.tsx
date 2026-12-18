@@ -1,3 +1,4 @@
+import { Mail, Check, Coffee } from "lucide-react";
 import { visitor } from "./tour";
 import { scene, studio } from "./studio";
 import { offset, table } from "./layoutData";
@@ -123,7 +124,7 @@ export function doll(i: number, base: string, outfit: Outfit = {}) {
   return p;
 }
 const captions: Record<string, string> = {
-  Coffee: "Coffee break ☕",
+  Coffee: "Coffee break",
   Window: "What a view!",
   Water: "A little water…",
   Chat: "Hey there!",
@@ -133,9 +134,9 @@ const captions: Record<string, string> = {
   Plan: "Let’s make a plan",
   Review: "Checking the work…",
   Summary: "Here’s the recap!",
-  Handoff: "✉",
+  Handoff: "Handoff",
   Thinking: "• • •",
-  Success: "✨",
+  Success: "Complete",
   Error: "!",
 };
 function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
@@ -396,7 +397,17 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
               ?
             </button>
           ) : (
-            <span className="speech">{bubble}</span>
+            <span className="speech">
+              {bubble === "Handoff" ? (
+                <Mail size={16} />
+              ) : bubble === "Complete" ? (
+                <Check size={16} />
+              ) : bubble === "Coffee break" ? (
+                <Coffee size={16} />
+              ) : (
+                bubble
+              )}
+            </span>
           )}
         </Html>
       )}

@@ -40,7 +40,7 @@ export const strings = {
     change: "Request changes",
     chips: ["Simplify", "More detail", "Add tests"],
     estimate: (n: number, cost: string) =>
-      "≈ " + n + " calls · " + cost + " (2k in / 800 out per call)",
+      "~ " + n + " calls · " + cost + " (2k in / 800 out per call)",
   },
   app: {
     name: "AI Office",
@@ -167,7 +167,7 @@ export const strings = {
     usage: "Usage and estimated cost",
     tokens: (count: number) => `${count} tokens`,
     unknownCost: "Cost unknown",
-    cost: (amount: string) => `≈ $${amount}`,
+    cost: (amount: string) => `~ $${amount}`,
     columns: ["Waiting", "Doing", "Test", "Done", "Failed", "Blocked"],
     quality: "Quality level",
     levels: ["Fast", "Balanced", "Thorough"],

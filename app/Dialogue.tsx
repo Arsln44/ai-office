@@ -1,3 +1,4 @@
+import { Minus, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { chat, settings, type Card } from "./checkpoints";
 import { strings } from "./strings";
@@ -124,7 +125,7 @@ export function Dialogue() {
           aria-label={c.min}
           onClick={() => chat.setState({ mini: true })}
         >
-          −
+          <Minus size={16} />
         </button>
         <Reply
           key={
@@ -163,7 +164,7 @@ function Reply({
       )}
       {history?.slice(-1).map((h) => (
         <small key={h.question}>
-          {h.question} → {h.answer}
+          {h.question} <ArrowRight size={14} /> {h.answer}
         </small>
       ))}
       <p aria-live="polite">

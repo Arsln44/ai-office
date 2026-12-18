@@ -1,3 +1,4 @@
+import { Store, Check } from "lucide-react";
 import { useState, useRef } from "react";
 import catalog from "./catalog.json";
 import { Portrait } from "./Dialogue";
@@ -22,7 +23,7 @@ export function Market({
   return (
     <>
       <button disabled={disabled} onClick={() => ref.current?.showModal()}>
-        ✦ Agent store
+        <Store size={16} /> Agent store
       </button>
       <dialog ref={ref} className="market">
         <button className="dismiss" onClick={() => ref.current?.close()}>
@@ -101,7 +102,10 @@ export function Market({
                 <strong>{p.role}</strong>
                 <p>{p.description}</p>
                 {p.skills.map((s) => (
-                  <small key={s}>✓ {s}</small>
+                  <small key={s}>
+                    <Check size={14} />
+                    {s}
+                  </small>
                 ))}
                 <footer>
                   {p.tier} · v{p.version}

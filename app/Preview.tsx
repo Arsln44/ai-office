@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import { studio, scene } from "./studio";
 import { tile } from "./routes";
 import { table, offset } from "./layoutData";
@@ -109,7 +110,8 @@ export function Preview() {
           className="live-open"
           onClick={() => preview.setState({ open: true })}
         >
-          Live preview {errors.length ? "⚠" : ""}
+          Live preview{" "}
+          {!!errors.length && <TriangleAlert aria-label="Warning" size={16} />}
         </button>
       ) : (
         <div className="theatre" role="dialog" aria-label="Live preview">

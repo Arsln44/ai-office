@@ -102,7 +102,7 @@ function Viewer({ project }: { project: Project }) {
                           : "transparent",
                     }}
                   >
-                    {line.added ? "+ " : line.removed ? "− " : "  "}
+                    {line.added ? "+ " : line.removed ? "- " : "  "}
                     {line.value}
                   </span>
                 )) ?? copy.diffTooLarge}

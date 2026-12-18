@@ -1,3 +1,4 @@
+import { Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   play,
@@ -76,7 +77,7 @@ export function Replays() {
                 play(t);
               }}
             >
-              ▶ {t.title}
+              <Play size={16} /> {t.title}
             </button>
             {!samples.includes(t) && (
               <button

@@ -67,7 +67,7 @@ try {
   p.on("request", (r) => {
     if (r.url().endsWith("/api/chat")) requests.push(r.url());
   });
-  await click("▶ Website");
+  await click("Website");
   await p.getByLabel("Playback speed").selectOption("8");
   await p.getByText("Verified preview", { exact: true }).first().waitFor();
   await p.frameLocator(".little iframe").getByText("Menu ready").waitFor();

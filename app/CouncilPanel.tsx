@@ -1,3 +1,4 @@
+import { Minus } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { room, revise, speak } from "./deliberate";
 import { triggers } from "./council";
@@ -39,7 +40,7 @@ export function CouncilPanel() {
           aria-label="Minimize meeting"
           onClick={() => revise({ collapsed: true })}
         >
-          −
+          <Minus size={16} />
         </button>
       </div>
       <div className="debate">
@@ -82,7 +83,7 @@ export function CouncilPanel() {
                         {title}
                         {opt && (
                           <small>
-                            + {opt.pros} / − {opt.cons} · {opt.time} ·{" "}
+                            + {opt.pros} / - {opt.cons} · {opt.time} ·{" "}
                             {opt.cost} · {opt.risk}
                           </small>
                         )}

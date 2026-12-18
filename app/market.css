@@ -120,3 +120,4 @@ dialog.market {
 .market .shelves article {
   max-height: none;
 }
+.starter button svg{margin-left:auto;flex-shrink:0;color:#745ed0}

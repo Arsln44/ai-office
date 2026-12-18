@@ -180,7 +180,9 @@ export function TourControls() {
       <button className="leave" onClick={leave}>
         Esc · Exit
       </button>
-      <span className="help">Sen · WASD / ↑↓←→ · Shift · Drag to look · E</span>
+      <span className="help">
+        Sen · WASD / arrow keys · Shift · Drag to look · E
+      </span>
       {notice && (
         <button
           className="tourAlert"

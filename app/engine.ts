@@ -340,7 +340,7 @@ export async function start(goal: string, resume = false, template?: Template) {
       );
     }
     if (!get().tasks.length) {
-      log("You → " + pm.name + " · " + goal);
+      log("You -> " + pm.name + " · " + goal);
       if (
         !prefs.auto &&
         prefs.discover &&
@@ -486,7 +486,9 @@ export async function start(goal: string, resume = false, template?: Template) {
               team.find((a) => a.id === t.agent)?.name,
               "·",
               t.task,
-              t.deps.length ? "← " + t.deps.map((i) => i + 1).join(", ") : "",
+              t.deps.length
+                ? "Depends on " + t.deps.map((i) => i + 1).join(", ")
+                : "",
             ].join(" "),
           )
           .join("\n");
@@ -632,7 +634,7 @@ export async function start(goal: string, resume = false, template?: Template) {
         change(t.id, { status: 1 });
         log(
           (attempt ? "Revision" : team.find((x) => x.id === from)?.name) +
-            " → " +
+            " -> " +
             a.name +
             " · " +
             t.task,
@@ -700,7 +702,7 @@ export async function start(goal: string, resume = false, template?: Template) {
         >["needs_decision"];
         for (const judge of judges) {
           await gate();
-          log(a.name + " → " + judge.name + " · Check " + t.task);
+          log(a.name + " -> " + judge.name + " · Check " + t.task);
           const tests =
             useSandbox.getState().enabled && /^tester$/i.test(judge.role)
               ? await testFiles(runId, t.id, judge.uid, signal, log)
@@ -833,7 +835,7 @@ export async function start(goal: string, resume = false, template?: Template) {
     }
     requests.setState({ call: null });
     await gate();
-    log(pm.name + " → You · Final report");
+    log(pm.name + " -> You · Final report");
     const prompt =
       "Summarize results, file paths and open issues. " +
       JSON.stringify([brief, get().tasks.map((t) => [t.task, t.output])]) +

@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { graphlib, layout } from "@dagrejs/dagre";
 import { toPng } from "html-to-image";
@@ -352,7 +353,11 @@ export default function PlanView() {
                     </div>
                   )}
                   {n.approved && <span className="seal">{c.approved}</span>}
-                  {status === 3 && <span className="complete">✓</span>}
+                  {status === 3 && (
+                    <span className="complete">
+                      <Check size={16} />
+                    </span>
+                  )}
                 </button>
               );
             })}
