@@ -1,3 +1,4 @@
+import { visitor } from "./tour";
 import { scene, studio } from "./studio";
 import { offset, table } from "./layoutData";
 import { current, room, revise } from "./deliberate";
@@ -29,7 +30,7 @@ function style(a: (typeof team)[number]) {
   );
   return i >= 0 ? i : index < 0 ? 5 : index;
 }
-function doll(i: number, base: string, outfit: Outfit = {}) {
+export function doll(i: number, base: string, outfit: Outfit = {}) {
   const color = outfit.shirt || base;
   const wear = (part: string, defaultOn: boolean) =>
     outfit[part] ? outfit[part] === "on" : defaultOn;
@@ -203,6 +204,18 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
       ) *
       (1 - Math.exp(-dt * 7));
     const body = torso.current!;
+    const vx = visitor.x * tile - w.x,
+      vz = visitor.z * tile - w.z;
+    const lookAtVisitor =
+      visitor.active && !moving && !meet && Math.hypot(vx, vz) < 3.5;
+    body.rotation.y = MathUtils.damp(
+      body.rotation.y,
+      lookAtVisitor
+        ? MathUtils.clamp(Math.atan2(vx, vz) - angle, -0.6, 0.6)
+        : 0,
+      6,
+      dt,
+    );
     root.current!.position.set(
       w.x,
       MathUtils.damp(
@@ -276,7 +289,11 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
       onPointerOut={() => highlight(false)}
       onClick={(e) => {
         e.stopPropagation();
-        if (!studio.getState().draft && !useRun.getState().running)
+        if (
+          !visitor.active &&
+          !studio.getState().draft &&
+          !useRun.getState().running
+        )
           set({ selected: selected ? -1 : a.id });
       }}
     >
@@ -407,6 +424,7 @@ export function People() {
     return events.unsubscribe;
   }, []);
   useFrame(({ clock }, dt) => {
+    visitor.walkers = walkers;
     if (studio.getState().draft || !timeline.current) return;
     const playback = player.getState();
     if (playback.active && playback.paused) return;

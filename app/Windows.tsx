@@ -78,7 +78,12 @@ function Pane({
           <bufferGeometry>
             <bufferAttribute attach="attributes-position" args={[pos, 3]} />
           </bufferGeometry>
-          <pointsMaterial size={2.3} transparent opacity={0.76} />
+          <pointsMaterial
+            sizeAttenuation={false}
+            size={2.3}
+            transparent
+            opacity={0.76}
+          />
         </points>
       )}
     </group>

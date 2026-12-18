@@ -140,3 +140,16 @@ Ada, the built-in store assistant, uses a lower-cost model from the coordinator'
 ### Verify without API keys
 
 Run `node council.test.mjs` with Node 24. With the production app running and Playwright Chromium installed, run `node meetings.mjs`. Set `URL` or `CHROME_PATH` for a different server or Chromium binary. The browser suite intercepts model calls. Three runs cover plan review with a live interruption, two rejections with an autonomous decision, and the one-call limit. The suite checks the project file, minutes, task and decision card.
+
+## Office camera, studio and exploration
+
+- Drag or swipe to pan. Pinch, scroll or use the zoom buttons to move closer. Double-click an object or teammate to focus and use Reset to fit the room. The fit follows the viewport and room width. Plan and meeting views take control temporarily.
+- Open **Edit office** from the canvas toolbar or Settings while no work or replay is running. Choose Classic, Open office or Studio under Layouts. Drag objects from the library or select an item and click the grid. Drag an existing piece to move it. Wall items snap to the back wall. Table and Oval switch the meeting table style.
+- Drag a teammate from the inspector to another workstation or use Assigned agent to swap places. Keep paths to the meeting seats, coffee, window and front aisle clear. Undo and redo with Ctrl+Z and Ctrl+Y. Cancel discards the draft. Save with a new name to keep a variant. Layouts are versioned JSON objects stored in IndexedDB per theme. The most recently saved layout for that theme loads automatically.
+- Select the compass to explore. Move with WASD or arrow keys, hold Shift for speed, drag to look around and press E near an interaction point. On phones use the joystick and tap the prompt. The preview and meeting prompts require an available preview and an active meeting respectively. Esc exits. Customize Sen and choose first-person mode under Settings → Explore. Every visit starts with the overhead office view.
+
+![Camera framing](camera.png)
+![Layout studio](editor.png)
+![Explore the office](explore.png)
+
+Run `node camera.test.mjs` and `node layout.cjs` using Node 24. With the app running, run `node scene.mjs 1`, `node scene.mjs 2` and `node scene.mjs 3` to test the camera, editor and exploration in Chromium. Set URL and CHROME_PATH as needed.

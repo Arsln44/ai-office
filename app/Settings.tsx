@@ -1,3 +1,8 @@
+import dynamic from "next/dynamic";
+const TourSettings = dynamic(
+  () => import("./Explore").then((m) => m.TourSettings),
+  { ssr: false },
+);
 import { EditButton } from "./Editor";
 import { MeetingSettings } from "./MeetingSettings";
 import { Alerts } from "./Alerts";
@@ -25,6 +30,7 @@ export function Settings({
       <Connections requestUnlock={requestUnlock} ready={ready} />
       <RunSettings />
       <EditButton />
+      <TourSettings />
       <MeetingSettings />
       <details className="panel-card">
         <summary>{strings.office.title}</summary>

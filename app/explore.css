@@ -1,0 +1,88 @@
+.tour {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  color: #314254;
+}
+.tour button,
+.tour .help {
+  position: absolute;
+  pointer-events: auto;
+  padding: 11px 16px;
+  background: #fffef9eb;
+  color: #314254;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #372d3f20;
+  font-size: 13px;
+}
+.tour .leave {
+  right: 14px;
+  top: 14px;
+}
+.tour .help {
+  left: 14px;
+  bottom: 15px;
+  pointer-events: none;
+}
+.tour .tourAlert {
+  top: 14px;
+  left: 12px;
+}
+.tour .interact {
+  left: 50%;
+  bottom: 17%;
+  transform: translateX(-50%);
+  background: #37494c;
+  color: white;
+}
+.tour .stick {
+  display: none;
+  pointer-events: auto;
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  touch-action: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: #fff8;
+  border: 1px solid white;
+  place-items: center;
+}
+.tour .stick span {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: white;
+  transform: translate(var(--x, 0), var(--z, 0));
+}
+body:has(.tour) main section :is(.goal-form, nav, .live-open) {
+  display: none;
+}
+body:has(.tour) main section {
+  padding: 0;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .tour .stick {
+    display: grid;
+  }
+  .tour .help {
+    display: none;
+  }
+  .tour .interact {
+    left: auto;
+    right: 12px;
+    transform: none;
+    max-width: 55%;
+  }
+  body:has(.tour) main section {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    z-index: 35;
+  }
+  .tour .leave {
+    top: 16px;
+  }
+}

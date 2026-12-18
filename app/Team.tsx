@@ -492,7 +492,11 @@ function Editor({
           </div>
           <label>
             {copy.message}
-            <textarea value={prompt} onChange={(e) => write(e.target.value)} />
+            <textarea
+              data-visitor-message
+              value={prompt}
+              onChange={(e) => write(e.target.value)}
+            />
           </label>
           <button
             disabled={!prompt.trim() || invalidModel || !available}

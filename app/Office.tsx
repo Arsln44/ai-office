@@ -1,3 +1,4 @@
+import { Explorer, ExploreButton, TourControls, useExploring } from "./Explore";
 import { EditButton } from "./Editor";
 import { EditGrid } from "./Grid";
 import { studio } from "./studio";
@@ -46,6 +47,7 @@ export default function Office() {
     () => false,
   );
 
+  const exploring = useExploring();
   const editing = studio((s) => !!s.draft);
   const theme = look((s) => s.theme);
   const open = view((s) => s.mode === "open");
@@ -99,7 +101,8 @@ export default function Office() {
           <People />
           <DeskSignals />
         </group>
-        <CameraRig control={controls} locked={busy || inSession} />
+        <Explorer />
+        <CameraRig control={controls} locked={busy || inSession || exploring} />
         <Focus control={controls} />
         <AdaptiveResolution />
         <TableCamera control={controls} />
@@ -111,8 +114,10 @@ export default function Office() {
           mouseButtons={{ LEFT: 2, MIDDLE: 1, RIGHT: 2 }}
         />
       </Canvas>
+      <TourControls />
       <nav>
         <EditButton icon />
+        <ExploreButton />
         <button aria-label="Zoom out" onClick={() => zoom(0.8)}>
           <Minus />
         </button>

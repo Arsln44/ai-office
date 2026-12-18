@@ -279,7 +279,7 @@ export default function Home() {
               aria-labelledby={`tab-${id}`}
               hidden={tab !== id}
             >
-              {id === "run" && (
+              {id === "run" && ready && (
                 <>
                   <Gallery
                     choose={async (template) => {
