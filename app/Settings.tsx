@@ -1,3 +1,5 @@
+import { switchOffice } from "./studio";
+import { Offices } from "./Offices";
 import dynamic from "next/dynamic";
 const TourSettings = dynamic(
   () => import("./Explore").then((m) => m.TourSettings),
@@ -6,7 +8,7 @@ const TourSettings = dynamic(
 import { EditButton } from "./Editor";
 import { MeetingSettings } from "./MeetingSettings";
 import { Alerts } from "./Alerts";
-import { themes, look, changeTheme } from "./look";
+import { themes, look } from "./look";
 import { Play, Square } from "lucide-react";
 import { RunSettings } from "./Board";
 import { Connections, type RequestUnlock } from "./Connections";
@@ -34,11 +36,12 @@ export function Settings({
       <MeetingSettings />
       <details className="panel-card">
         <summary>{strings.office.title}</summary>
+        <Offices />
         <label>
           Office theme
           <select
             value={theme.id}
-            onChange={(e) => void changeTheme(e.target.value)}
+            onChange={(e) => void switchOffice(e.target.value)}
           >
             {themes.map((t) => (
               <option key={t.id} value={t.id}>

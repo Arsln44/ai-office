@@ -137,3 +137,32 @@ body:has(.editbar) main section {
     font-size: 12px;
   }
 }
+.officeCards {
+  display: grid;
+  gap: 12px;
+  max-height: 55vh;
+  overflow: auto;
+  padding: 6px;
+}
+.officeCards article {
+  border: 1px solid #dcd6cc;
+  background: #fffaf3;
+  padding: 10px;
+  border-radius: 14px;
+  color: #413a39;
+}
+.officeCards article:hover,
+.officeCards article:focus-within {
+  border-color: #598579;
+}
+.officeCards article > div {
+  aspect-ratio: 1.35;
+  background-size: cover;
+  background-position: center;
+  border-radius: 9px;
+  margin-bottom: 7px;
+}
+.officeCards article p {
+  font-size: 12px;
+  margin: 4px 0 9px;
+}

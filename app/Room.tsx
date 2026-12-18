@@ -1,6 +1,8 @@
+import { styleRoom } from "./decor";
+import { useVisualTheme } from "./studio";
 import { studio, scene } from "./studio";
 import { furnish } from "./furniture";
-import { look, themes } from "./look";
+import { themes } from "./look";
 import { WallPlan } from "./WallPlan";
 import { useMemo } from "react";
 import { Model, Parts } from "./Shapes";
@@ -174,8 +176,26 @@ function interior(
     for (const s of [-1, 1])
       for (const d of [-1, 1])
         b(x + s * 1.56, 0.55, z + 1.26 + d * 0.52, 0.105, 1.1, 0.105, metal);
-    p.add("plank", x, 1.11, z + 1.26, 3.63, 0.15, 1.48, oak);
-    p.add("plank", x, 1.19, z + 1.26, 3.62, 0.04, 1.47, white);
+    p.add(
+      "plank",
+      x,
+      theme.id === "zen" ? 0.89 : 1.11,
+      z + 1.26,
+      3.63,
+      0.15,
+      1.48,
+      oak,
+    );
+    p.add(
+      "plank",
+      x,
+      theme.id === "zen" ? 0.97 : 1.19,
+      z + 1.26,
+      3.62,
+      theme.id === "zen" ? 0.39 : 0.04,
+      1.47,
+      theme.object === theme.id ? theme.decor : white,
+    );
     if (!a) return;
     b(x, 1.24, z + 0.94, 1.08, 0.06, 0.33, slate);
     b(x, 1.25, z + 1.62, 0.66, 0.07, 0.39, metal);
@@ -329,19 +349,32 @@ function interior(
   return p;
 }
 export function Room() {
-  const theme = look((s) => s.theme);
+  const theme = useVisualTheme();
   const agents = useOffice((s) => s.team),
     winter = useOffice((s) => s.winter) && theme.object === "tree";
   const layout = studio(scene);
   const accent = layout?.items.find((o) => o.kind === "Accent");
   const parts = useMemo(
     () =>
-      layout ? furnish(layout, theme, winter) : interior(winter, agents, theme),
+      styleRoom(
+        layout
+          ? furnish(layout, theme, winter)
+          : interior(winter, agents, theme),
+        theme,
+        layout ? (layout.edge + 0.5) * tile : 13,
+        !!layout,
+      ),
     [winter, agents, theme, layout],
   );
 
   return (
     <>
+      {theme.id === "garden" && (
+        <mesh position={[0, 7.53, -8]} rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[26, 4]} />
+          <meshStandardMaterial transparent opacity={0.16} color="#aaffee" />
+        </mesh>
+      )}
       <Windows winter={winter} />
       <Model parts={parts} />
       {winter && (

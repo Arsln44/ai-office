@@ -1,3 +1,4 @@
+import { useVisualTheme } from "./studio";
 import { Explorer, ExploreButton, TourControls, useExploring } from "./Explore";
 import { EditButton } from "./Editor";
 import { EditGrid } from "./Grid";
@@ -5,7 +6,6 @@ import { studio } from "./studio";
 import { CameraRig, lens } from "./CameraRig";
 import { TableCamera } from "./TableCamera";
 import { room } from "./deliberate";
-import { look } from "./look";
 import { Display } from "./Preview";
 
 import { Focus } from "./WallPlan";
@@ -49,7 +49,7 @@ export default function Office() {
 
   const exploring = useExploring();
   const editing = studio((s) => !!s.draft);
-  const theme = look((s) => s.theme);
+  const theme = useVisualTheme();
   const open = view((s) => s.mode === "open");
   const busy = view((s) => s.mode !== "room");
   const inSession = room(

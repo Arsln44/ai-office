@@ -1,3 +1,5 @@
+import { themes } from "./look";
+import { Offices } from "./Offices";
 import { useEffect } from "react";
 import { analyze, categories, table, wallItem } from "./layoutData";
 import {
@@ -82,8 +84,12 @@ export function Editor() {
         </button>
       </div>
       <div className="palette">
+        <Offices />
         <h3>Object library</h3>
-        {Object.entries(categories).map(([label, items]) => (
+        {Object.entries({
+          "Bu ofise özel": [themes.find((t) => t.id === d.theme)!.special],
+          ...categories,
+        }).map(([label, items]) => (
           <details open key={label}>
             <summary>{label}</summary>
             <div>

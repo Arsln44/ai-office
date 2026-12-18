@@ -1,3 +1,4 @@
+import { ornament } from "./decor";
 import { Parts } from "./Shapes";
 import type { themes } from "./look";
 import type { Layout, Piece } from "./layoutData";
@@ -71,7 +72,8 @@ export function furniture(t: Theme, o: Piece, winter: boolean) {
     id = o.slot ?? 0,
     k = o.kind;
   if (k === "Accent") {
-    if (t.object === "tree" && winter) {
+    if (t.object === t.id) ornament(p, t.special);
+    else if (t.object === "tree" && winter) {
       c(0, 0.48, 0, 1, 0.95, 1, oak);
       for (let j = 0; j < 4; j++)
         p.add(
@@ -123,7 +125,16 @@ export function furniture(t: Theme, o: Piece, winter: boolean) {
       for (const d of [-1, 1])
         b(x + s * 1.56, 0.55, z + 1.26 + d * 0.52, 0.105, 1.1, 0.105, metal);
     p.add("plank", x, 1.11, z + 1.26, 3.63, 0.15, 1.48, oak);
-    p.add("plank", x, 1.19, z + 1.26, 3.62, 0.04, 1.47, white);
+    p.add(
+      "plank",
+      x,
+      1.19,
+      z + 1.26,
+      3.62,
+      0.04,
+      1.47,
+      t.object === t.id ? t.decor : white,
+    );
 
     b(x, 1.24, z + 0.94, 1.08, 0.06, 0.33, slate);
     b(x, 1.25, z + 1.62, 0.66, 0.07, 0.39, metal);
@@ -234,7 +245,7 @@ export function furniture(t: Theme, o: Piece, winter: boolean) {
           [slate, oak, t.rug][(i + j) % 3],
         );
     }
-  }
+  } else ornament(p, k);
   return p;
 }
 export function furnish(l: Layout, theme: Theme, winter: boolean) {

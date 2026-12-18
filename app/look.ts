@@ -24,3 +24,4 @@ export const wardrobe = [
   { id: "hair", title: "Hair", pro: false },
 ];
 export type Outfit = Record<string, string>;
+export const previewTheme = create(() => ({ id: "" }));

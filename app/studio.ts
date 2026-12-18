@@ -10,7 +10,7 @@ import {
   type Piece,
 } from "./layoutData";
 import { useOffice } from "./store";
-import { look } from "./look";
+import { look, themes, changeTheme, previewTheme } from "./look";
 import { useRun } from "./engine";
 import { player } from "./replay";
 import type { Cell } from "./routes";
@@ -44,7 +44,7 @@ export function meetingTable() {
 }
 export function defaults(index = 0) {
   return preset(
-    look.getState().theme.id,
+    read().draft?.theme ?? look.getState().theme.id,
     index,
     Math.max(...useOffice.getState().team.map((a) => a.id + 1)),
   );
@@ -75,6 +75,7 @@ export function editOffice() {
 }
 export function cancel() {
   patch({ ...clean, draft: null });
+  previewTheme.setState({ id: "" });
 }
 export async function commit() {
   const { draft, library } = read();
@@ -95,6 +96,7 @@ export async function commit() {
   };
   await set(key, next);
   patch({ library: next });
+  if (draft.theme !== look.getState().theme.id) await changeTheme(draft.theme);
   sync();
   cancel();
 }
@@ -179,4 +181,33 @@ export function remove(o: Piece) {
     }
   });
   select("");
+}
+export async function switchOffice(id: string) {
+  const { draft, live, library } = read();
+  if (draft) {
+    modify((d) => {
+      d.theme = id;
+    });
+    return;
+  }
+  if (live && id !== live.theme && !library.active[id]) {
+    const copy = {
+      ...structuredClone(live),
+      theme: id,
+      name: "Transferred " + crypto.randomUUID().slice(0, 6),
+    };
+    const next = {
+      saved: [...library.saved, copy],
+      active: { ...library.active, [id]: copy.name },
+    };
+    await set(key, next);
+    patch({ library: next });
+  }
+  await changeTheme(id);
+}
+export function useVisualTheme() {
+  const current = look((s) => s.theme),
+    id = previewTheme((s) => s.id),
+    draft = studio((s) => s.draft?.theme);
+  return themes.find((t) => t.id === (id || draft)) ?? current;
 }

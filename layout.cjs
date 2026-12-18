@@ -10,7 +10,7 @@ require.extensions[".ts"] = (m, path) =>
     path,
   );
 const { preset, analyze } = require("./app/layoutData.ts");
-for (const theme of ["winter", "space", "library", "beach"])
+for (const theme of require("./themes/catalog.json").map((t) => t.id))
   for (const size of [0, 1, 2])
     for (const n of [6, 10, 14]) {
       const l = preset(theme, size, n);

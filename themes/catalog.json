@@ -10,7 +10,9 @@
     "lamp": "#ffbe70",
     "decor": "#f7c986",
     "rug": "#b98e7d",
-    "object": "tree"
+    "object": "tree",
+    "description": "Snowfall and warm wood",
+    "special": "Snowman"
   },
   {
     "id": "beach",
@@ -23,7 +25,9 @@
     "lamp": "#ffe9b0",
     "decor": "#60baba",
     "rug": "#87c6bd",
-    "object": "palm"
+    "object": "palm",
+    "description": "Sunlight on turquoise waves",
+    "special": "Surfboard"
   },
   {
     "id": "library",
@@ -36,7 +40,9 @@
     "lamp": "#b3eaad",
     "decor": "#207554",
     "rug": "#536959",
-    "object": "shelves"
+    "object": "shelves",
+    "description": "Quiet reading in the rain",
+    "special": "Reading stack"
   },
   {
     "id": "space",
@@ -49,6 +55,98 @@
     "lamp": "#6ee7ff",
     "decor": "#4775bb",
     "rug": "#475984",
-    "object": "planet"
+    "object": "planet",
+    "description": "A view over the planets",
+    "special": "Satellite"
+  },
+  {
+    "id": "zen",
+    "title": "Zen studio",
+    "pro": true,
+    "description": "Tatami, rice paper and drifting petals",
+    "special": "Bonsai",
+    "object": "zen",
+    "floor": ["#cfbb87", "#d9c593", "#ceb989", "#e1cf9f"],
+    "wall": "#eee2c7",
+    "sky": "#f8d6d6",
+    "light": "#fff7eb",
+    "lamp": "#ffeaaa",
+    "decor": "#889867",
+    "rug": "#9da88b"
+  },
+  {
+    "id": "loft",
+    "title": "Rooftop loft",
+    "pro": true,
+    "description": "Brick, steel and a midnight skyline",
+    "special": "Filament lamp",
+    "object": "loft",
+    "floor": ["#9c7561", "#a17b67", "#967260", "#a8806a"],
+    "wall": "#ae6857",
+    "sky": "#27315b",
+    "light": "#ffcab1",
+    "lamp": "#ffc270",
+    "decor": "#364257",
+    "rug": "#686779"
+  },
+  {
+    "id": "cabin",
+    "title": "Forest cabin",
+    "pro": true,
+    "description": "Rainy pines and a stone hearth",
+    "special": "Hearth",
+    "object": "cabin",
+    "floor": ["#966145", "#a67052", "#985f49", "#a76d4b"],
+    "wall": "#92593c",
+    "sky": "#7a94a3",
+    "light": "#ffcd9a",
+    "lamp": "#ff9c50",
+    "decor": "#a24e37",
+    "rug": "#b86753"
+  },
+  {
+    "id": "cafe",
+    "title": "Corner café",
+    "pro": true,
+    "description": "Espresso and a street-side view",
+    "special": "Espresso bar",
+    "object": "cafe",
+    "floor": ["#b28a72", "#c49778", "#ce9c81", "#bf9074"],
+    "wall": "#e7b597",
+    "sky": "#ffdaaa",
+    "light": "#fff0cf",
+    "lamp": "#ffc48d",
+    "decor": "#426659",
+    "rug": "#58827a"
+  },
+  {
+    "id": "garden",
+    "title": "Glasshouse",
+    "pro": true,
+    "description": "Sunlit vines and a glass canopy",
+    "special": "Monstera",
+    "object": "garden",
+    "floor": ["#c2cbb1", "#d0d1b5", "#c9d1bd", "#dce0c6"],
+    "wall": "#c0e2db",
+    "sky": "#a0dfed",
+    "light": "#efffe3",
+    "lamp": "#fffabe",
+    "decor": "#599771",
+    "rug": "#a4c485"
+  },
+  {
+    "id": "ocean",
+    "title": "Underwater lab",
+    "pro": true,
+    "description": "Portholes and shoals of fish",
+    "special": "Coral",
+    "object": "ocean",
+    "floor": ["#6895ab", "#709eb4", "#80aab9", "#749fb6"],
+    "wall": "#9bc9ce",
+    "sky": "#155375",
+    "light": "#9be7ff",
+    "lamp": "#61fafa",
+    "decor": "#15678a",
+    "rug": "#328697"
   }
 ]

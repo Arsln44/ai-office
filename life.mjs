@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import sharp from "sharp";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
@@ -22,6 +24,44 @@ try {
   };
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.locator(".starter").waitFor();
+  if (phase === 1) {
+    await tab("Settings");
+    await p.getByText("Office settings", { exact: true }).click();
+    const themes = JSON.parse(readFileSync("themes/catalog.json"));
+    assert.equal(themes.length, 10);
+    const canvas = p.locator("section canvas").first();
+    await canvas.waitFor();
+    for (const t of themes) {
+      await p.getByLabel("Office theme").selectOption(t.id);
+      await p.waitForTimeout(850);
+      await p.evaluate(
+        () =>
+          new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => r(true))),
+          ),
+      );
+      const image = await canvas.screenshot({ timeout: 40000 });
+      await sharp(image)
+        .resize(480)
+        .webp()
+        .toFile("public/offices/" + t.id + ".webp");
+      console.log(t.title);
+    }
+    await click("Ofis seç");
+    await button("Choose Zen studio").hover();
+    await shot("office-gallery");
+    await click("Choose Zen studio");
+    await click("Open layout editor");
+    await click("Milo · 0");
+    await p.getByLabel("Assigned agent").selectOption("0");
+    for (const t of themes) {
+      await click("Ofis seç");
+      await click("Choose " + t.title);
+      await button(t.special).waitFor();
+      await button("Milo · -4").waitFor();
+    }
+    await shot("office-specials");
+  }
   if (!phase) {
     assert.equal(await p.locator(".starter svg").count(), 3);
     await shot("quick-start");
