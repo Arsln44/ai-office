@@ -1,7 +1,4 @@
 import { monitor, displayWidth } from "./displayGeometry";
-import { Html } from "@react-three/drei";
-import { create } from "zustand";
-import { useExploring } from "./Explore";
 import { Color, PointLight } from "three";
 import { CanvasTexture, Mesh, SRGBColorSpace, Vector3 } from "three";
 import { useFrame } from "@react-three/fiber";
@@ -80,24 +77,12 @@ function draw(
     c.fillText(line, 15, y, 480);
   });
 }
-export const hoverDesk = create(() => ({ id: -1 }));
-let exitTimer: ReturnType<typeof setTimeout> | undefined;
-export function hoverScreen(id: number) {
-  clearTimeout(exitTimer);
-  if (id < 0) exitTimer = setTimeout(() => hoverDesk.setState({ id: -1 }), 520);
-  else hoverDesk.setState({ id });
-}
 function Monitor({ a }: { a: Agent }) {
   const desk = studio(scene)?.items.find((o) => o.slot === a.id),
     theme = useVisualTheme();
   const [x, z] = desk ? [desk.x, desk.z] : (desks[a.id] ?? [0, 0]);
-  const selected = useOffice((s) => s.selected === a.id),
-    hover = hoverDesk((s) => s.id === a.id);
-  const exploring = useExploring();
-  const bubble = !exploring && (selected || hover);
   const tint = useMemo(() => new Color(theme.decor), [theme.decor]),
-    mesh = useRef<Mesh>(null),
-    preview = useRef<HTMLCanvasElement>(null);
+    mesh = useRef<Mesh>(null);
   const memory = useRef({
     time: -1,
     key: "",
@@ -125,9 +110,9 @@ function Monitor({ a }: { a: Agent }) {
         .dot(m.toEye.subVectors(camera.position, pt)) > 0;
     pt.project(camera);
     if (!visible(pt.x, pt.y, pt.z, 0, 1)) return;
-    if (!facing && !bubble) return;
+    if (!facing) return;
     const d = content(a),
-      width = displayWidth(distance, size.width < 650, bubble);
+      width = displayWidth(distance, size.width < 650);
     const key = [theme.id, width, d.kind, d.title, d.text.slice(-2400)].join(
       "|",
     );
@@ -145,11 +130,6 @@ function Monitor({ a }: { a: Agent }) {
       if (map.image.width !== width) map.dispose();
       draw(map.image, d, width, theme.decor);
       Object.assign(map, { needsUpdate: true });
-    }
-    const c = preview.current;
-    if (c && c.dataset.frame !== String(map.version)) {
-      c.getContext("2d")?.drawImage(map.image, 0, 0, c.width, c.height);
-      c.dataset.frame = String(map.version);
     }
   });
   return (
@@ -170,22 +150,6 @@ function Monitor({ a }: { a: Agent }) {
         <planeGeometry args={[1.56, 0.818]} />
         <meshBasicMaterial map={map} toneMapped={false} />
       </mesh>
-      {bubble && (
-        <Html center position={[0, 3.15, 1.75]} zIndexRange={[6, 5]}>
-          <button
-            className="screenPeek"
-            aria-label={"View screen · " + a.name}
-            onPointerEnter={() => hoverScreen(a.id)}
-            onPointerLeave={() => hoverScreen(-1)}
-            onClick={() => inspect(a.id)}
-          >
-            <canvas ref={preview} width={512} height={288} />
-            <span>
-              {a.name} · {a.role}
-            </span>
-          </button>
-        </Html>
-      )}
     </group>
   );
 }

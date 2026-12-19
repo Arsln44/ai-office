@@ -136,21 +136,14 @@ try {
   if (+process.argv[2] === 5) {
     const box = await p.locator("section canvas").first().boundingBox();
     await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.315);
-    await p
-      .getByRole("button", { name: "View screen · Milo" })
-      .waitFor({ timeout: 14000 });
+    await p.waitForTimeout(650);
+    assert.equal(await p.locator("section canvas").count(), 1);
     await p.mouse.move(5, 10);
-    await p.locator(".screenPeek").waitFor({ state: "detached" });
     console.log("Overhead hover passed");
     await p.getByRole("tab", { name: "Team" }).click();
     await p.locator(".team-card").filter({ hasText: "Coco" }).first().click();
-    await p.locator(".screenPeek").waitFor();
-    await p.waitForFunction(
-      () => !!document.querySelector(".screenPeek canvas")?.dataset.frame,
-    );
-    await p.screenshot({ path: "fps-bubble.png" });
-    await click("View screen · Coco");
-    await click("Close screen");
+    await p.locator(".agent-label").waitFor();
+    assert.equal(await p.locator("section canvas").count(), 1);
     await p.close();
     const mobile = await browser.newPage({
       viewport: { width: 390, height: 844 },
@@ -180,7 +173,7 @@ try {
     await mobile.screenshot({ path: "fps-mobile.png" });
     await mobile.getByRole("button", { name: "Çık", exact: true }).tap();
     await mobile.locator(".tour").waitFor({ state: "detached" });
-    console.log("Bubble, output and mobile controls passed");
+    console.log("Selection, output and mobile controls passed");
   }
   assert.deepEqual(errors, []);
   console.log("FPS checks passed");

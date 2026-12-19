@@ -5,10 +5,6 @@ export const monitor = {
   height: 1.77,
   turn: Math.PI,
 };
-export function displayWidth(
-  distance: number,
-  small: boolean,
-  preview: boolean,
-) {
-  return (preview ? 512 : distance < 4 ? 1024 : 256) * (small ? 0.5 : 1);
+export function displayWidth(distance: number, small: boolean) {
+  return (distance < 4 ? 1024 : 256) * (small ? 0.5 : 1);
 }

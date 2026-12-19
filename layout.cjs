@@ -267,6 +267,6 @@ for (const r of [0, 1, 2, 3]) {
     d,
   );
 }
-assert(displayWidth(1, false, false) > displayWidth(7, false, false));
-assert(displayWidth(1, true, false) < displayWidth(1, false, false));
+assert(displayWidth(1, false) > displayWidth(7, false));
+assert(displayWidth(1, true) < displayWidth(1, false));
 console.log("Four monitor rotations, front and back, and resolution passed");
