@@ -1,9 +1,9 @@
 import { statusCard } from "./Activity";
 import { inspect } from "./Output";
-import { useEffect, useRef, useMemo, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { create } from "zustand";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera, Group, MathUtils } from "three";
+import { PerspectiveCamera, MathUtils } from "three";
 import { Compass } from "lucide-react";
 import {
   visitor as v,
@@ -20,50 +20,64 @@ import { chat } from "./checkpoints";
 import { player } from "./replay";
 import { preview } from "./previewEngine";
 import { view, approach } from "./planViewState";
-import { set, useOffice, team } from "./store";
+import { set, useOffice } from "./store";
 import { tile } from "./routes";
-import { Appearance } from "./Appearance";
-import { doll } from "./People";
-import { Model } from "./Shapes";
-import type { Outfit } from "./look";
 import "./explore.css";
-const me = {
-  ...team[0],
-  id: 99,
-  name: "Sen",
-  role: "Visitor",
-  color: "#657ea0",
-  packageId: "",
-};
+const defaults = { fov: 75, sensitivity: 1, invert: false, bob: true };
 const tour = create(() => ({
   active: false,
-  first: false,
-  outfit: {} as Outfit,
+  options: defaults,
   near: undefined as Target | undefined,
   notice: "",
 }));
 const patch = tour.setState;
-function preferences(first: boolean, outfit: Outfit) {
-  patch({ first, outfit });
-  localStorage.setItem("visitor-v1", JSON.stringify({ first, outfit }));
+function save(changes: Partial<typeof defaults>) {
+  const options = { ...tour.getState().options, ...changes };
+  patch({ options });
+  localStorage.setItem("office-fps", JSON.stringify(options));
 }
 export function TourSettings() {
-  const { first, outfit } = tour();
+  const { fov, sensitivity, invert, bob } = tour((s) => s.options);
   return (
     <details className="panel-card">
-      <summary>Explore · Sen</summary>
+      <summary>Keşif · FPS</summary>
+      <label>
+        Görüş açısı · {fov}°
+        <input
+          type="range"
+          min={55}
+          max={100}
+          value={fov}
+          onChange={(e) => save({ fov: +e.target.value })}
+        />
+      </label>
+      <label>
+        Fare hassasiyeti · {sensitivity.toFixed(1)}
+        <input
+          type="range"
+          min={0.2}
+          max={3}
+          step={0.1}
+          value={sensitivity}
+          onChange={(e) => save({ sensitivity: +e.target.value })}
+        />
+      </label>
       <label>
         <input
           type="checkbox"
-          checked={first}
-          onChange={() => preferences(!first, outfit)}
+          checked={invert}
+          onChange={() => save({ invert: !invert })}
         />
-        First-person camera
+        Y eksenini ters çevir
       </label>
-      <Appearance
-        agent={{ ...me, outfit }}
-        edit={(p) => preferences(first, p.outfit ?? {})}
-      />
+      <label>
+        <input
+          type="checkbox"
+          checked={bob}
+          onChange={() => save({ bob: !bob })}
+        />
+        Yürürken hafif kamera hareketi
+      </label>
     </details>
   );
 }
@@ -119,10 +133,18 @@ export const useExploring = () => tour((s) => s.active);
 export function TourControls() {
   const { active, near, notice } = tour();
   useEffect(() => {
-    const stored = localStorage.getItem("visitor-v1");
-    if (stored) {
-      const { first, outfit } = JSON.parse(stored);
-      patch({ first, outfit });
+    try {
+      const value = JSON.parse(localStorage.getItem("office-fps") || "{}");
+      patch({
+        options: {
+          fov: MathUtils.clamp(Number(value.fov) || 75, 55, 100),
+          sensitivity: MathUtils.clamp(Number(value.sensitivity) || 1, 0.2, 3),
+          invert: value.invert === true,
+          bob: value.bob !== false,
+        },
+      });
+    } catch {
+      /* Keep defaults for malformed preferences. */
     }
     const a = room.subscribe((s, old) => {
       if (!v.active || !s.current) return;
@@ -219,20 +241,10 @@ export function Explorer() {
   return active ? <Follow /> : null;
 }
 function Follow() {
-  const { first, outfit } = tour();
-  const rig = useRef<Group>(null),
-    legs = useRef<Group>(null);
+  const gait = useRef({ phase: 0, amount: 0 });
   const keys = useRef(new Set<string>());
   const { gl, get, set: change } = useThree();
-  const lens = useRef(new PerspectiveCamera(60, 1, 0.06, 120));
-  const parts = useMemo(() => {
-    const p = doll(5, me.color, outfit);
-    for (const x of [-1, 1]) {
-      p.orb(x * 0.277, 1.935, 0.764, 0.12, 0.22, 0.12, "#32253b");
-      p.orb(x * 0.49, 0.94, 0.26, 0.34, 0.42, 0.34, "#ffceac");
-    }
-    return p;
-  }, [outfit]);
+  const lens = useRef(new PerspectiveCamera(75, 1, 0.035, 120));
   useEffect(() => {
     const base = get().camera;
     change({ camera: lens.current });
@@ -258,8 +270,13 @@ function Follow() {
     }
     function rotate(e: globalThis.PointerEvent) {
       if (!looking) return;
-      v.yaw -= e.movementX * 0.005;
-      v.pitch = MathUtils.clamp(v.pitch - e.movementY * 0.004, -0.6, 0.6);
+      const { sensitivity, invert } = tour.getState().options;
+      v.yaw -= e.movementX * 0.0025 * sensitivity;
+      v.pitch = MathUtils.clamp(
+        v.pitch - e.movementY * 0.0025 * sensitivity * (invert ? -1 : 1),
+        (-85 * Math.PI) / 180,
+        (85 * Math.PI) / 180,
+      );
     }
     function end() {
       looking = false;
@@ -284,7 +301,7 @@ function Follow() {
       el.removeEventListener("lostpointercapture", end);
     };
   }, [gl, get, change]);
-  useFrame(({ size, clock }, dt) => {
+  useFrame(({ size }, dt) => {
     const has = (...codes: string[]) =>
       Number(codes.some((k) => keys.current.has(k)));
     const dx =
@@ -294,13 +311,15 @@ function Follow() {
       screen = !!preview.getState().html;
     const speed =
       ((has("ShiftLeft", "ShiftRight") || Math.hypot(...v.stick) > 0.94
-        ? 4
-        : 2) *
+        ? 2.4
+        : 1.55) *
         Math.min(dt, 0.12)) /
       Math.max(1, Math.hypot(dx, dz));
     const s = Math.sin(v.yaw),
       c = Math.cos(v.yaw);
     const watch = performance.now() < v.watch;
+    const beforeX = v.x,
+      beforeZ = v.z;
     if (!watch)
       step(
         (c * dx + s * dz) * speed,
@@ -322,15 +341,18 @@ function Follow() {
       v.yaw,
     );
     if (target?.label !== tour.getState().near?.label) patch({ near: target });
-    const hero = rig.current!;
-    hero.visible = !first && !watch;
-    hero.position.set(x, 0.06, z);
-    hero.rotation.y = v.yaw + Math.PI;
-    const stride = dx || dz ? Math.sin(clock.elapsedTime * 11) * 0.27 : 0;
-    legs.current!.children.forEach(
-      (leg, i) => (leg.position.z = i ? stride : -stride),
+    const { bob, fov } = tour.getState().options;
+    const moved = Math.hypot(v.x - beforeX, v.z - beforeZ);
+    const g = gait.current;
+    g.phase += moved * 6;
+    g.amount = MathUtils.damp(
+      g.amount,
+      bob && moved > 0.0001 ? 0.018 : 0,
+      14,
+      dt,
     );
     const eye = lens.current;
+    eye.fov = fov;
     eye.aspect = size.width / size.height;
     eye.updateProjectionMatrix();
     if (watch) {
@@ -341,30 +363,9 @@ function Follow() {
       );
       eye.lookAt(eye.position.x, 3.9, -10);
     } else {
-      const distance = first ? 0 : 5.6;
-      eye.position.set(
-        x + s * distance,
-        first ? 1.86 : 4.45,
-        Math.max(-9.25, z + c * distance),
-      );
-      eye.lookAt(x - s * 3, (first ? 1.86 : 1.2) + v.pitch * 5, z - c * 3);
+      eye.position.set(x, 1.94 + Math.sin(g.phase) * g.amount, z);
+      eye.rotation.set(v.pitch, v.yaw, 0, "YXZ");
     }
   }, -0.1);
-  return (
-    <group ref={rig} scale={0.83}>
-      <Model parts={parts} />
-      <group ref={legs}>
-        {[-1, 1].map((x) => (
-          <mesh
-            key={x}
-            position={[x * 0.21, 0.25, 0]}
-            scale={[0.21, 0.25, 0.31]}
-          >
-            <sphereGeometry args={[1, 12, 8]} />
-            <meshStandardMaterial color="#453f51" />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
+  return null;
 }
