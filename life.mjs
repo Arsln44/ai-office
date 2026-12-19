@@ -94,10 +94,8 @@ try {
     await p.waitForTimeout(1900);
     await shot("desk-monitors");
     const rect = await p.locator("section canvas").first().boundingBox();
-    await p.mouse.click(
-      rect.x + rect.width * 0.5,
-      rect.y + rect.height * 0.397,
-    );
+    await p.mouse.move(rect.x + rect.width * 0.5, rect.y + rect.height * 0.315);
+    await click("View screen · Milo");
     await button("Close screen").waitFor({ timeout: 15000 });
     await click("Close screen");
     await click("Watch demo");

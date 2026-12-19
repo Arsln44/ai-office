@@ -4,6 +4,14 @@ import { tile } from "./routes";
 
 export const limitPitch = (pitch: number) =>
   Math.min((85 * Math.PI) / 180, Math.max((-85 * Math.PI) / 180, pitch));
+const volumes = {
+  agent: [1.46, 1.14, 2.42, 1.02],
+  monitor: [1.77, 1.69, 0.94, 0.11],
+  board: [4.55, 4.32, 2.45, 0.23],
+  window: [3.87, 3.22, 6.22, 0.21],
+  preview: [2, 4.55, 2.97, 0.19],
+  meeting: [0.8, 1.45, 1.6, 1.45],
+};
 // Interaction volumes follow the same local axes as the desk and wall meshes.
 export function aim(targets: Target[], origin: Vector3, direction: Vector3) {
   const ray = new Ray(origin, direction),
@@ -13,14 +21,8 @@ export function aim(targets: Target[], origin: Vector3, direction: Vector3) {
     choice: Target | undefined;
   for (const t of targets) {
     const wall = t.z === -6;
-    const [y, width, height, depth] = {
-      agent: [1.46, 1.14, 2.42, 1.02],
-      monitor: [1.77, 1.69, 0.94, 0.11],
-      board: [4.55, 4.32, 2.45, 0.23],
-      window: [3.87, 3.22, 6.22, 0.21],
-      preview: [wall ? 4 : 2, 4.55, 2.97, 0.19],
-      meeting: [0.8, 1.45, 1.6, 1.45],
-    }[t.kind];
+    const [base, width, height, depth] = volumes[t.kind];
+    const y = wall && t.kind === "preview" ? 4 : base;
     const side = (t.r ?? 0) % 2;
     const x = t.x * tile,
       z = wall

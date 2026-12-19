@@ -246,3 +246,27 @@ for (const theme of require("./themes/catalog.json")) {
 console.log(
   "Room closure and perimeter collisions passed for all 30 theme/size combinations",
 );
+const { monitor, displayWidth } = require("./app/displayGeometry.ts");
+const up = new Vector3(0, 1, 0);
+for (const r of [0, 1, 2, 3]) {
+  const angle = (r * Math.PI) / 2;
+  const face = new Vector3(0, 0, monitor.front).applyAxisAngle(up, angle);
+  const normal = new Vector3(0, 0, 1).applyAxisAngle(up, angle + monitor.turn);
+  assert(normal.dot(face) < 0);
+  const d = destinations(
+    { items: [{ kind: "Desk", slot: 0, r, x: 0, z: 0 }] },
+    [{ id: 0, name: "Test" }],
+    false,
+    false,
+  ).find((t) => t.kind === "monitor");
+  const housing = new Vector3(d.x * tile, 0, d.z * tile);
+  assert(Math.abs(housing.distanceTo(face) - 0.054) < 1e-6);
+  assert(normal.dot(housing.clone().sub(face)) < 0);
+  assert.equal(
+    aim([d], new Vector3(0, monitor.height, 0), normal.clone().negate()),
+    d,
+  );
+}
+assert(displayWidth(1, false, false) > displayWidth(7, false, false));
+assert(displayWidth(1, true, false) < displayWidth(1, false, false));
+console.log("Four monitor rotations, front and back, and resolution passed");

@@ -296,6 +296,7 @@ export function Explorer() {
 }
 function Follow() {
   const gait = useRef({ phase: 0, amount: 0 });
+  const direction = useRef(new Vector3());
   const keys = useRef(new Set<string>());
   const { gl, get, set: change } = useThree();
   const lens = useRef(new PerspectiveCamera(75, 1, 0.035, 120));
@@ -303,7 +304,9 @@ function Follow() {
     const base = get().camera;
     change({ camera: lens.current });
     const el = gl.domElement;
-    let looking = false;
+    let looking = false,
+      lastX = 0,
+      lastY = 0;
     function key(e: KeyboardEvent) {
       if (
         e.target instanceof HTMLElement &&
@@ -332,6 +335,8 @@ function Follow() {
         return;
       }
       looking = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
       el.setPointerCapture(e.pointerId);
     }
     function rotate(e: MouseEvent) {
@@ -341,9 +346,13 @@ function Follow() {
       )
         return;
       const { sensitivity, invert } = tour.getState().options;
-      v.yaw -= e.movementX * 0.0025 * sensitivity;
+      const dx = looking ? e.clientX - lastX : e.movementX,
+        dy = looking ? e.clientY - lastY : e.movementY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      v.yaw -= dx * 0.0025 * sensitivity;
       v.pitch = limitPitch(
-        v.pitch - e.movementY * 0.0025 * sensitivity * (invert ? -1 : 1),
+        v.pitch - dy * 0.0025 * sensitivity * (invert ? -1 : 1),
       );
     }
     function lockChanged() {
@@ -364,6 +373,7 @@ function Follow() {
     }
     function blur() {
       keys.current.clear();
+      if (document.pointerLockElement === el) pause();
       end();
     }
     window.addEventListener("keydown", key);
@@ -452,7 +462,7 @@ function Follow() {
           screen,
         ),
         eye.position,
-        eye.getWorldDirection(new Vector3()),
+        eye.getWorldDirection(direction.current),
       );
       if (
         next?.label !== target?.label ||

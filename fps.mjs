@@ -7,7 +7,9 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({ viewport: { width: 1160, height: 780 } });
   const errors = [];
-p.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,200))})
+  p.on("console", (m) => {
+    if (m.type() === "error") console.error(m.text().slice(0, 200));
+  });
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(60000);
   await p.addInitScript(() =>
@@ -131,6 +133,55 @@ p.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,200))})
     +process.argv[2] >= 4 ? "55" : "75",
   );
   assert.equal(await p.getByText("First-person camera").count(), 0);
+  if (+process.argv[2] === 5) {
+    const box = await p.locator("section canvas").first().boundingBox();
+    await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.315);
+    await p
+      .getByRole("button", { name: "View screen · Milo" })
+      .waitFor({ timeout: 14000 });
+    await p.mouse.move(5, 10);
+    await p.locator(".screenPeek").waitFor({ state: "detached" });
+    console.log("Overhead hover passed");
+    await p.getByRole("tab", { name: "Team" }).click();
+    await p.locator(".team-card").filter({ hasText: "Coco" }).first().click();
+    await p.locator(".screenPeek").waitFor();
+    await p.waitForFunction(
+      () => !!document.querySelector(".screenPeek canvas")?.dataset.frame,
+    );
+    await p.screenshot({ path: "fps-bubble.png" });
+    await click("View screen · Coco");
+    await click("Close screen");
+    await p.close();
+    const mobile = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    mobile.on("pageerror", (e) => errors.push(e.message));
+    await mobile.goto(process.env.URL || "http://localhost:3000");
+    await mobile.locator("section canvas").first().waitFor();
+    await mobile.getByRole("button", { name: "Explore office" }).tap();
+    await mobile.locator(".stick").waitFor();
+    assert.equal(
+      await mobile.evaluate(() => !!document.pointerLockElement),
+      false,
+    );
+    const cdp = await mobile.context().newCDPSession(mobile);
+    const touch = (type, ...touchPoints) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await touch("touchStart", { x: 74, y: 772, id: 1 });
+    await touch("touchMove", { x: 74, y: 741, id: 1 });
+    await mobile.waitForTimeout(650);
+    await touch("touchEnd");
+    await touch("touchStart", { x: 335, y: 340, id: 2 });
+    await touch("touchMove", { x: 130, y: 340, id: 2 });
+    await touch("touchEnd");
+    await mobile.waitForTimeout(900);
+    await mobile.screenshot({ path: "fps-mobile.png" });
+    await mobile.getByRole("button", { name: "Çık", exact: true }).tap();
+    await mobile.locator(".tour").waitFor({ state: "detached" });
+    console.log("Bubble, output and mobile controls passed");
+  }
   assert.deepEqual(errors, []);
   console.log("FPS checks passed");
 } finally {

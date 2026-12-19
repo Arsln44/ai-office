@@ -1,3 +1,4 @@
+import { monitor } from "./displayGeometry";
 import { limits } from "./shell";
 import { desks, seats, solid, tile, type Cell } from "./routes";
 import { table, offset, type Layout } from "./layoutData";
@@ -31,8 +32,8 @@ export function destinations(
   for (const a of team) {
     const desk = layout?.items.find((o) => o.slot === a.id);
     const [x, z] = desk
-      ? offset(desk, 0, 1.62 / tile)
-      : [desks[a.id][0], desks[a.id][1] + 1.62 / tile];
+      ? offset(desk, 0, monitor.depth / tile)
+      : [desks[a.id][0], desks[a.id][1] + monitor.depth / tile];
     targets.push({
       kind: "monitor",
       r: desk?.r,

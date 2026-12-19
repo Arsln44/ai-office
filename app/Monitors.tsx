@@ -1,7 +1,8 @@
+import { monitor, displayWidth } from "./displayGeometry";
 import { Html } from "@react-three/drei";
 import { create } from "zustand";
 import { useExploring } from "./Explore";
-import { PointLight } from "three";
+import { Color, PointLight } from "three";
 import { CanvasTexture, Mesh, SRGBColorSpace, Vector3 } from "three";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useEffect } from "react";
@@ -94,7 +95,7 @@ function Monitor({ a }: { a: Agent }) {
     hover = hoverDesk((s) => s.id === a.id);
   const exploring = useExploring();
   const bubble = !exploring && (selected || hover);
-  const lamp = useRef<PointLight>(null),
+  const tint = useMemo(() => new Color(theme.decor), [theme.decor]),
     mesh = useRef<Mesh>(null),
     preview = useRef<HTMLCanvasElement>(null);
   const memory = useRef({
@@ -126,31 +127,21 @@ function Monitor({ a }: { a: Agent }) {
     if (!visible(pt.x, pt.y, pt.z, 0, 1)) return;
     if (!facing && !bubble) return;
     const d = content(a),
-      width =
-        (bubble
-          ? 512
-          : visitor.active
-            ? distance < 4
-              ? 1024
-              : 256
-            : camera.zoom > 55
-              ? 512
-              : 192) * (size.width < 650 ? 0.5 : 1);
+      width = displayWidth(distance, size.width < 650, bubble);
     const key = [theme.id, width, d.kind, d.title, d.text.slice(-2400)].join(
       "|",
     );
     if (key !== m.key) {
       m.key = key;
-      if (lamp.current)
-        lamp.current.color.set(
-          d.kind === "Idle"
-            ? theme.decor
-            : d.kind === "Terminal"
-              ? "#9ddcc6"
-              : d.kind === "Code"
-                ? "#a7cbff"
-                : "#deedff",
-        );
+      tint.set(
+        d.kind === "Idle"
+          ? theme.decor
+          : d.kind === "Terminal"
+            ? "#9ddcc6"
+            : d.kind === "Code"
+              ? "#a7cbff"
+              : "#deedff",
+      );
       if (map.image.width !== width) map.dispose();
       draw(map.image, d, width, theme.decor);
       Object.assign(map, { needsUpdate: true });
@@ -166,19 +157,11 @@ function Monitor({ a }: { a: Agent }) {
       position={[x * tile, 0, z * tile]}
       rotation-y={((desk?.r ?? 0) * Math.PI) / 2}
     >
-      {a.id < 6 && (
-        <pointLight
-          ref={lamp}
-          position={[0, 1.68, 1.19]}
-          color={theme.decor}
-          intensity={0.23}
-          distance={1.95}
-        />
-      )}
+      <object3D position={[0, 1.68, 1.19]} userData={{ tint }} />
       <mesh
         ref={mesh}
-        position={[0, 1.77, 1.566]}
-        rotation-y={Math.PI}
+        position={[0, monitor.height, monitor.front]}
+        rotation-y={monitor.turn}
         onClick={(e) => {
           e.stopPropagation();
           if (!visitor.active) inspect(a.id);
@@ -208,5 +191,48 @@ function Monitor({ a }: { a: Agent }) {
 }
 export function Monitors() {
   const team = useOffice((s) => s.team);
-  return team.map((a) => <Monitor key={a.uid} a={a} />);
+  const desksGroup = useRef<import("three").Group>(null);
+  const lights = useRef<(PointLight | null)[]>([]);
+  const state = useMemo(() => ({ last: -1, point: new Vector3() }), []);
+  // Reuse three lights near the viewer, even with fourteen workstations.
+  useFrame(({ camera, clock }) => {
+    if (!desksGroup.current || clock.elapsedTime - state.last < 0.32) return;
+    Object.assign(state, { last: clock.elapsedTime });
+    const sources = desksGroup.current.children.flatMap((d) =>
+      d.children.filter((c) => c.userData.tint),
+    );
+    sources.sort(
+      (a, b) =>
+        a.getWorldPosition(state.point).distanceToSquared(camera.position) -
+        b.getWorldPosition(state.point).distanceToSquared(camera.position),
+    );
+    lights.current.forEach((l, i) => {
+      if (!l) return;
+      const src = sources[i];
+      l.intensity = src ? 0.23 : 0;
+      if (src) {
+        src.getWorldPosition(l.position);
+        l.color.copy(src.userData.tint);
+      }
+    });
+  });
+  return (
+    <>
+      <group ref={desksGroup}>
+        {team.map((a) => (
+          <Monitor key={a.uid} a={a} />
+        ))}
+      </group>
+      {[0, 1, 2].map((i) => (
+        <pointLight
+          key={i}
+          ref={(l) => {
+            lights.current[i] = l;
+          }}
+          intensity={0}
+          distance={1.95}
+        />
+      ))}
+    </>
+  );
 }
