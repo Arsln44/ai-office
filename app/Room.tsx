@@ -1,3 +1,4 @@
+import { Enclosure } from "./Enclosure";
 import { styleRoom } from "./decor";
 import { useVisualTheme } from "./studio";
 import { studio, scene } from "./studio";
@@ -422,6 +423,7 @@ export function Room() {
           ))}
         </>
       )}
+      <Enclosure />
       <Windows winter={winter} />
       <Model parts={parts} />
       {winter && (

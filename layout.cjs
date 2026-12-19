@@ -215,3 +215,34 @@ assert.equal(
   aim(gaze, new Vector3(0, 1.9, 3), new Vector3(0, 0.27, -1).normalize()).kind,
   "agent",
 );
+const { limits, enclose } = require("./app/shell.ts");
+for (const theme of require("./themes/catalog.json")) {
+  for (const index of [0, 1, 2]) {
+    const l = preset(theme.id, index, 6);
+    const { left, right } = limits(l.edge, 6);
+    const walls = [];
+    enclose(
+      { box: (...row) => walls.push(row), orb() {}, tube() {}, add() {} },
+      theme,
+      left,
+      right,
+      theme.wall,
+    );
+    const [front, back, roof] = walls;
+    assert(front[2] > 10 && back[2] < -10 && roof[1] > 7.6);
+    assert(roof[3] > left + right && roof[5] > 20);
+    for (const sign of [-1, 1]) {
+      assert(
+        walls.some(
+          ([x, , z, , h, d]) =>
+            sign * x > left && z === 0 && d >= 20 && h > 7.6,
+        ),
+      );
+      assert(!clear(sign * (l.edge + 0.5), 0, l, false));
+      assert(!clear(0, sign * 6, l, false));
+    }
+  }
+}
+console.log(
+  "Room closure and perimeter collisions passed for all 30 theme/size combinations",
+);

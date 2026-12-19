@@ -19,6 +19,15 @@ try {
   await p.locator(".tour").waitFor();
   await p.locator(".fpsPause button").first().click();
   await p.waitForFunction(() => !!document.pointerLockElement);
+  if (+process.argv[2] === 3)
+    await p
+      .locator("section canvas")
+      .first()
+      .dispatchEvent("pointermove", {
+        movementX: 1257,
+        movementY: -125,
+        pointerType: "mouse",
+      });
   await p.waitForTimeout(1550);
   await p.screenshot({ path: "fps-" + process.argv[2] + ".png" });
   await p.keyboard.press("Escape");

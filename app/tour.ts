@@ -1,3 +1,4 @@
+import { limits } from "./shell";
 import { desks, seats, solid, tile, type Cell } from "./routes";
 import { table, offset, type Layout } from "./layoutData";
 import type { Walker } from "./walk";
@@ -95,23 +96,26 @@ export function clear(
   layout: Layout | null,
   hasPreview: boolean,
 ) {
-  const left =
-    layout?.edge ??
-    (desks.length && visitor.walkers.some((w) => w.id === 10 || w.id === 11)
-      ? 16
-      : visitor.walkers.some((w) => w.id === 6 || w.id === 7)
-        ? 12
-        : 7);
-  const right =
-    layout?.edge ??
-    (visitor.walkers.some((w) => w.id >= 12)
-      ? 16
-      : visitor.walkers.some((w) => w.id === 8 || w.id === 9)
-        ? 12
-        : 7);
-  if (x < -left || x > right || Math.abs(z) > 5.14) return false;
+  const { left, right } = limits(
+    layout?.edge,
+    Math.max(...visitor.walkers.map((w) => w.id + 1)),
+  );
+  const margin = 0.65;
+  if (
+    x * tile < -left + margin ||
+    x * tile > right - margin ||
+    Math.abs(z) > 5.14
+  )
+    return false;
   const rub = (u: number, v: number, r = 0.82) =>
     Math.abs(x - u) < r && Math.abs(z - v) < r;
+  const mid = (right - left) / 2;
+  if (
+    [mid - 7, mid + 8].some(
+      (u) => Math.hypot(x * tile - u, z * tile - 9) < 1.08,
+    )
+  )
+    return false;
   if (!layout) {
     if (
       rub(5.85, -5, 1.45) ||
