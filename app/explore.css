@@ -126,3 +126,19 @@ body:has(.tour) main section {
 body:has(.tour) section canvas {
   touch-action: none;
 }
+button.screenPeek {
+  display: grid;
+  padding: 6px;
+  gap: 4px;
+  color: #293446;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 5px 22px #20193035;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.screenPeek canvas {
+  width: 210px !important;
+  height: 118px !important;
+  border-radius: 7px;
+}

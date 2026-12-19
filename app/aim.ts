@@ -14,7 +14,7 @@ export function aim(targets: Target[], origin: Vector3, direction: Vector3) {
   for (const t of targets) {
     const wall = t.z === -6;
     const [y, width, height, depth] = {
-      agent: [1.46, 1.42, 2.42, 1.25],
+      agent: [1.46, 1.14, 2.42, 1.02],
       monitor: [1.77, 1.69, 0.94, 0.11],
       board: [4.55, 4.32, 2.45, 0.23],
       window: [3.87, 3.22, 6.22, 0.21],

@@ -1,3 +1,4 @@
+import { hoverScreen } from "./Monitors";
 import { Mail, Check, Coffee } from "lucide-react";
 import { visitor } from "./tour";
 import { scene, studio } from "./studio";
@@ -285,9 +286,14 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
       ref={root}
       onPointerOver={(e) => {
         e.stopPropagation();
+        if (visitor.active) return;
+        hoverScreen(a.id);
         highlight(true);
       }}
-      onPointerOut={() => highlight(false)}
+      onPointerOut={() => {
+        highlight(false);
+        hoverScreen(-1);
+      }}
       onClick={(e) => {
         e.stopPropagation();
         if (

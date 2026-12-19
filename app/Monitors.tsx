@@ -1,3 +1,7 @@
+import { Html } from "@react-three/drei";
+import { create } from "zustand";
+import { useExploring } from "./Explore";
+import { PointLight } from "three";
 import { CanvasTexture, Mesh, SRGBColorSpace, Vector3 } from "three";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useEffect } from "react";
@@ -36,6 +40,9 @@ function draw(
       c.arc(i * 158, 278, 158 - i * 21, 0, 7);
       c.fill();
     }
+    c.fillStyle = "#233449";
+    c.font = "bold 25px sans-serif";
+    c.fillText(d.title, 22, 46, 460);
     return;
   }
   c.fillStyle = d.kind === "Attention" ? "#995c52" : "#345775";
@@ -72,15 +79,35 @@ function draw(
     c.fillText(line, 15, y, 480);
   });
 }
+export const hoverDesk = create(() => ({ id: -1 }));
+let exitTimer: ReturnType<typeof setTimeout> | undefined;
+export function hoverScreen(id: number) {
+  clearTimeout(exitTimer);
+  if (id < 0) exitTimer = setTimeout(() => hoverDesk.setState({ id: -1 }), 520);
+  else hoverDesk.setState({ id });
+}
 function Monitor({ a }: { a: Agent }) {
   const desk = studio(scene)?.items.find((o) => o.slot === a.id),
     theme = useVisualTheme();
   const [x, z] = desk ? [desk.x, desk.z] : (desks[a.id] ?? [0, 0]);
-  const mesh = useRef<Mesh>(null);
-  const memory = useRef({ time: -1, key: "", point: new Vector3() });
+  const selected = useOffice((s) => s.selected === a.id),
+    hover = hoverDesk((s) => s.id === a.id);
+  const exploring = useExploring();
+  const bubble = !exploring && (selected || hover);
+  const lamp = useRef<PointLight>(null),
+    mesh = useRef<Mesh>(null),
+    preview = useRef<HTMLCanvasElement>(null);
+  const memory = useRef({
+    time: -1,
+    key: "",
+    point: new Vector3(),
+    normal: new Vector3(),
+    toEye: new Vector3(),
+  });
   const map = useMemo(() => {
     const m = new CanvasTexture(document.createElement("canvas"));
     m.colorSpace = SRGBColorSpace;
+    m.anisotropy = 4;
     return m;
   }, []);
   useEffect(() => () => map.dispose(), [map]);
@@ -88,37 +115,94 @@ function Monitor({ a }: { a: Agent }) {
     const m = memory.current,
       now = clock.elapsedTime;
     if (!mesh.current || now - m.time < 0.32 || document.hidden) return;
-    const pt = mesh.current.getWorldPosition(m.point).project(camera);
-    if (!visible(pt.x, pt.y, pt.z, m.time, now)) return;
     m.time = now;
+    const pt = mesh.current.getWorldPosition(m.point);
+    const distance = pt.distanceTo(camera.position);
+    const facing =
+      mesh.current
+        .getWorldDirection(m.normal)
+        .dot(m.toEye.subVectors(camera.position, pt)) > 0;
+    pt.project(camera);
+    if (!visible(pt.x, pt.y, pt.z, 0, 1)) return;
+    if (!facing && !bubble) return;
     const d = content(a),
       width =
-        (visitor.active || camera.zoom > 55 ? 512 : 192) *
-        (size.width < 650 ? 0.5 : 1);
+        (bubble
+          ? 512
+          : visitor.active
+            ? distance < 4
+              ? 1024
+              : 256
+            : camera.zoom > 55
+              ? 512
+              : 192) * (size.width < 650 ? 0.5 : 1);
     const key = [theme.id, width, d.kind, d.title, d.text.slice(-2400)].join(
       "|",
     );
-    if (key === m.key) return;
-    m.key = key;
-    draw(map.image, d, width, theme.decor);
-    Object.assign(map, { needsUpdate: true });
+    if (key !== m.key) {
+      m.key = key;
+      if (lamp.current)
+        lamp.current.color.set(
+          d.kind === "Idle"
+            ? theme.decor
+            : d.kind === "Terminal"
+              ? "#9ddcc6"
+              : d.kind === "Code"
+                ? "#a7cbff"
+                : "#deedff",
+        );
+      if (map.image.width !== width) map.dispose();
+      draw(map.image, d, width, theme.decor);
+      Object.assign(map, { needsUpdate: true });
+    }
+    const c = preview.current;
+    if (c && c.dataset.frame !== String(map.version)) {
+      c.getContext("2d")?.drawImage(map.image, 0, 0, c.width, c.height);
+      c.dataset.frame = String(map.version);
+    }
   });
   return (
     <group
       position={[x * tile, 0, z * tile]}
       rotation-y={((desk?.r ?? 0) * Math.PI) / 2}
     >
+      {a.id < 6 && (
+        <pointLight
+          ref={lamp}
+          position={[0, 1.68, 1.19]}
+          color={theme.decor}
+          intensity={0.23}
+          distance={1.95}
+        />
+      )}
       <mesh
         ref={mesh}
-        position={[0, 1.77, 1.7]}
+        position={[0, 1.77, 1.566]}
+        rotation-y={Math.PI}
         onClick={(e) => {
           e.stopPropagation();
           if (!visitor.active) inspect(a.id);
         }}
       >
-        <planeGeometry args={[1.58, 0.84]} />
+        <planeGeometry args={[1.56, 0.818]} />
         <meshBasicMaterial map={map} toneMapped={false} />
       </mesh>
+      {bubble && (
+        <Html center position={[0, 3.15, 1.75]} zIndexRange={[6, 5]}>
+          <button
+            className="screenPeek"
+            aria-label={"View screen · " + a.name}
+            onPointerEnter={() => hoverScreen(a.id)}
+            onPointerLeave={() => hoverScreen(-1)}
+            onClick={() => inspect(a.id)}
+          >
+            <canvas ref={preview} width={512} height={288} />
+            <span>
+              {a.name} · {a.role}
+            </span>
+          </button>
+        </Html>
+      )}
     </group>
   );
 }
