@@ -102,3 +102,35 @@ for (const id of ids) {
   assert.deepEqual(group[id].cell, [0, 2]);
 }
 console.log("Every speaker can reach the front aisle");
+const { indicator } = require("./app/indicator.ts");
+const { strings } = require("./app/strings.ts");
+assert.equal(strings.bubbles.tr.Coffee, "Kahve molası");
+assert.equal(indicator(true, "Review", "Typing", "Coffee"), "Question");
+assert.equal(indicator(false, "Review", "Typing", "Coffee"), "Review");
+Math.random = () => 0.9;
+for (const interrupted of [false, true]) {
+  const w = new Walker(0);
+  w.rest = 0;
+  const phases = new Set();
+  for (let n = 1; n <= 200; n++) {
+    const state = interrupted && n >= 25 ? "Typing" : "Idle";
+    advance([w], 0.1, n / 10, { 0: state }, "", []);
+    const status = indicator(false, w.action, state, w.breakKind);
+    const phase = w.action
+      ? w.arrived
+        ? "at coffee"
+        : "outbound"
+      : w.arrived
+        ? "home"
+        : "return";
+    phases.add(phase);
+    assert.equal(
+      status,
+      state === "Typing" ? "Typing" : phase === "home" ? "" : "Coffee",
+      phase + " frame " + n,
+    );
+  }
+  assert(phases.has("outbound") && phases.has("return") && phases.has("home"));
+  assert.equal(phases.has("at coffee"), !interrupted);
+}
+console.log("Coffee round trip, interruptions and caption priority passed");

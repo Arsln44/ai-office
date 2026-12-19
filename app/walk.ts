@@ -1,3 +1,4 @@
+import { breakNames, type BreakKind } from "./indicator";
 import { visitor } from "./tour";
 import { Cell, desks, route, same, seats, stops, tile } from "./routes";
 import type { Phase } from "./meetings";
@@ -6,6 +7,7 @@ export class Walker {
   next?: Cell;
   progress = 0;
   action = "";
+  breakKind: BreakKind | "" = "";
   goal: Cell;
   until = 0;
   rest = 0;
@@ -33,6 +35,7 @@ export class Walker {
   go(goal: Cell, action: string) {
     this.goal = goal;
     this.action = action;
+    if (action) this.breakKind = breakNames.find((k) => k === action) ?? "";
   }
 }
 export function advance(
@@ -48,6 +51,7 @@ export function advance(
   for (const w of all) {
     const state = states[w.id] || "Idle";
     const home = desks[w.id];
+    if (state !== "Idle") w.breakKind = "";
     if (state === "Speak") w.go([0, 2], "Speak");
     else if (ids.includes(w.id) && phase)
       w.go(
@@ -95,5 +99,6 @@ export function advance(
       const clean = route(w.cell, w.goal, occupied, reserved);
       w.next = clean[0];
     }
+    if (w.arrived && same(w.cell, desks[w.id]) && !w.action) w.breakKind = "";
   }
 }

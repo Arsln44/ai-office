@@ -1,4 +1,17 @@
-import { Mail, Check, Coffee } from "lucide-react";
+import { indicator, type Indicator } from "./indicator";
+import { strings } from "./strings";
+import type { RefObject } from "react";
+import {
+  Mail,
+  Check,
+  Coffee,
+  Droplets,
+  PanelsTopLeft,
+  MessageCircle,
+  Armchair,
+  PersonStanding,
+  CircleHelp,
+} from "lucide-react";
 import { visitor } from "./tour";
 import { scene, studio } from "./studio";
 import { offset, table } from "./layoutData";
@@ -123,23 +136,76 @@ export function doll(i: number, base: string, outfit: Outfit = {}) {
   }
   return p;
 }
-const captions: Record<string, string> = {
-  Coffee: "Coffee break",
-  Window: "What a view!",
-  Water: "A little water…",
-  Chat: "Hey there!",
-  Host: "Hi!",
-  Lounge: "Zzz…",
-  Stretch: "Stretch!",
-  Plan: "Let’s make a plan",
-  Review: "Checking the work…",
-  Summary: "Here’s the recap!",
-  Handoff: "Handoff",
-  Thinking: "• • •",
-  Success: "Complete",
-  Error: "!",
+const symbols = {
+  Coffee,
+  Water: Droplets,
+  Window: PanelsTopLeft,
+  Chat: MessageCircle,
+  Host: MessageCircle,
+  Lounge: Armchair,
+  Stretch: PersonStanding,
+  Question: CircleHelp,
+  Success: Check,
+  Handoff: Mail,
 };
-function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
+type Visibility = { walls: RefObject<Group>; exploring: boolean };
+function Caption({
+  value,
+  agent,
+  crown,
+  walls,
+  exploring,
+}: { value: Indicator | ""; agent: string; crown: number } & Visibility) {
+  const [shown, show] = useState(value);
+  useEffect(() => {
+    if (value === shown) return;
+    const timer = setTimeout(() => show(value), value ? 0 : 160);
+    return () => clearTimeout(timer);
+  }, [value, shown]);
+  const kind = value || shown;
+  if (!kind) return null;
+  const text =
+    strings.bubbles[
+      navigator.language.toLowerCase().startsWith("tr") ? "tr" : "en"
+    ][kind];
+  const Icon = kind in symbols ? symbols[kind as keyof typeof symbols] : null;
+  return (
+    <Html
+      center
+      position={[0, crown + 0.33, 0]}
+      style={{ pointerEvents: "none" }}
+      zIndexRange={[2, 1]}
+      occlude={exploring ? [walls] : false}
+    >
+      <div
+        key={kind}
+        className="speech headNote"
+        data-agent={agent}
+        data-activity={kind}
+        data-leaving={!value}
+      >
+        {kind === "Question" ? (
+          <button
+            aria-label={text}
+            onClick={() => chat.setState({ mini: false })}
+          >
+            <CircleHelp size={17} />
+          </button>
+        ) : Icon ? (
+          <Icon aria-label={text} size={16} />
+        ) : (
+          text
+        )}
+      </div>
+    </Html>
+  );
+}
+function Person({
+  a,
+  w,
+  walls,
+  exploring,
+}: { a: (typeof team)[number]; w: Walker } & Visibility) {
   const selected = useOffice((s) => s.selected === a.id);
   const [hover, highlight] = useState(false);
   const i = style(a),
@@ -152,6 +218,15 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
         ),
       [i, a.color, a.outfit],
     );
+  const crown = useMemo(
+    () =>
+      Math.max(
+        ...Array.from(parts.batches.values())
+          .flat()
+          .map((row) => row[1] + row[4] / 2),
+      ),
+    [parts],
+  );
   const root = useRef<Group>(null),
     torso = useRef<Group>(null),
     eyes = useRef<Group>(null),
@@ -163,8 +238,14 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
   const layout = studio(scene),
     desk = layout?.items.find((o) => o.slot === a.id),
     center = layout?.items.find(table);
-  const pending = chat((s) => s.mini && s.card?.agent.id === a.id);
-  const [bubble, say] = useState("");
+  const pending = chat(
+    (s) =>
+      s.mini &&
+      s.card?.agent.id === a.id &&
+      s.card.kind !== "typing" &&
+      s.card.kind !== "final",
+  );
+  const [bubble, say] = useState<Indicator | "">("");
   const last = useRef("");
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime + i * 2.3,
@@ -265,16 +346,7 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
         ? 0.42
         : 0.13 + (moving ? 0.23 * step * s : 0);
     }
-    const text =
-      meet && session
-        ? session.collapsed
-          ? "In meeting"
-          : ""
-        : moving
-          ? ""
-          : meet && Math.floor(clock.elapsedTime * 1.3 + a.id) % 3
-            ? "•••"
-            : captions[act || state] || "";
+    const text = indicator(pending, w.action, state, w.breakKind);
     if (last.current !== text) {
       last.current = text;
       say(text);
@@ -336,6 +408,13 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
         </group>
         <group ref={torso} position-z={0.33}>
           <Model parts={parts} />
+          <Caption
+            agent={a.name}
+            crown={crown}
+            value={bubble}
+            walls={walls}
+            exploring={exploring}
+          />
           <group ref={eyes} position-y={1.935}>
             {[-1, 1].map((s) => (
               <mesh
@@ -385,39 +464,10 @@ function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
           </group>
         </group>
       </group>
-      {(pending || bubble) && !selected && (
-        <Html
-          center
-          position={[0, 3.34, 0]}
-          style={{ pointerEvents: "none" }}
-          zIndexRange={[3, 1]}
-        >
-          {pending ? (
-            <button
-              style={{ pointerEvents: "auto" }}
-              onClick={() => chat.setState({ mini: false })}
-            >
-              ?
-            </button>
-          ) : (
-            <span className="speech">
-              {bubble === "Handoff" ? (
-                <Mail size={16} />
-              ) : bubble === "Complete" ? (
-                <Check size={16} />
-              ) : bubble === "Coffee break" ? (
-                <Coffee size={16} />
-              ) : (
-                bubble
-              )}
-            </span>
-          )}
-        </Html>
-      )}
     </group>
   );
 }
-export function People() {
+export function People({ walls, exploring }: Visibility) {
   const team = useOffice((s) => s.team);
   const layout = studio(scene);
   const walkers = useMemo(
@@ -478,7 +528,13 @@ export function People() {
   return (
     <>
       {team.map((a, i) => (
-        <Person key={a.uid} a={a} w={walkers[i]} />
+        <Person
+          walls={walls}
+          exploring={exploring}
+          key={a.uid}
+          a={a}
+          w={walkers[i]}
+        />
       ))}
     </>
   );

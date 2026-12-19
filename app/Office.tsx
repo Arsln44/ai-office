@@ -1,3 +1,4 @@
+import { Group } from "three";
 import { Monitors } from "./Monitors";
 import { useVisualTheme } from "./studio";
 import { Explorer, ExploreButton, TourControls, useExploring } from "./Explore";
@@ -49,6 +50,7 @@ export default function Office() {
   );
 
   const exploring = useExploring();
+  const walls = useRef<Group>(null!);
   const editing = studio((s) => !!s.draft);
   const theme = useVisualTheme();
   const open = view((s) => s.mode === "open");
@@ -97,10 +99,12 @@ export default function Office() {
               lens.focus(e.point);
           }}
         >
-          <Room />
+          <group ref={walls}>
+            <Room />
+          </group>
           {editing && <EditGrid />}
           <Display />
-          <People />
+          <People walls={walls} exploring={exploring} />
           {!editing && <Monitors />}
           <DeskSignals />
         </group>

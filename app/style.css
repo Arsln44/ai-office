@@ -519,4 +519,35 @@ details.panel-card > :not(summary):first-of-type {
 .run-usage small {
   margin: 4px 0 0;
 }
-section canvas { touch-action: none; }
+section canvas {
+  touch-action: none;
+}
+.headNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  box-shadow: 0 3px 10px #30283c22;
+  animation: noteIn 0.15s ease-out;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.headNote[data-leaving="true"] {
+  opacity: 0;
+}
+.headNote button {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  pointer-events: auto;
+}
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
