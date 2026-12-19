@@ -28,6 +28,7 @@ const tour = create(() => ({
   active: false,
   mode: "intro" as "intro" | "playing" | "paused" | "panel",
   touch: false,
+  drag: false,
   options: defaults,
   near: undefined as Target | undefined,
   notice: "",
@@ -83,6 +84,20 @@ export function TourSettings() {
     </details>
   );
 }
+function canWalk() {
+  const { mode, active } = tour.getState();
+  return active && (mode === "playing" || mode === "intro");
+}
+function focusScene(el: HTMLCanvasElement) {
+  if (document.activeElement instanceof HTMLElement)
+    document.activeElement.blur();
+  el.tabIndex = -1;
+  el.focus({ preventScroll: true });
+}
+function dragLook() {
+  if (canWalk() && !document.pointerLockElement)
+    patch({ mode: "playing", drag: true });
+}
 function unlock() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -92,19 +107,21 @@ function pause(panel = false) {
   patch({ mode: panel ? "panel" : "paused", near: undefined });
   unlock();
 }
-async function resume() {
-  const el = document.querySelector(
-    "section canvas",
-  ) as HTMLCanvasElement | null;
+function resume() {
+  const el = document.querySelector<HTMLCanvasElement>(
+    "section canvas[data-engine]",
+  );
   if (!el || !v.active) return;
-  if (tour.getState().touch) {
-    patch({ mode: "playing" });
-    return;
-  }
+  focusScene(el);
+  patch({ mode: "playing" });
+  if (tour.getState().touch) return;
+  if (!el.requestPointerLock) return dragLook();
   try {
-    await el.requestPointerLock();
+    // Older WebKit implementations only signal completion through events.
+    const request = el.requestPointerLock();
+    request?.catch(dragLook);
   } catch {
-    patch({ notice: "Fare kilitlenemedi. Tekrar tıkla." });
+    dragLook();
   }
 }
 function leave() {
@@ -135,7 +152,12 @@ export function ExploreButton() {
                 matchMedia("(pointer: coarse)").matches ||
                 navigator.maxTouchPoints > 0;
               inspect(-1);
-              patch({ active: true, touch, mode: touch ? "playing" : "intro" });
+              patch({
+                active: true,
+                touch,
+                drag: false,
+                mode: touch ? "playing" : "intro",
+              });
               return;
             }
       }}
@@ -162,7 +184,7 @@ function interact() {
 export const exploring = () => v.active;
 export const useExploring = () => tour((s) => s.active);
 export function TourControls() {
-  const { active, near, notice, mode, touch } = tour();
+  const { active, near, notice, mode, touch, drag } = tour();
   const panel = useOffice((s) => s.selected >= 0),
     output = displayAgent((s) => s.id >= 0),
     plan = view((s) => s.mode !== "room"),
@@ -256,6 +278,11 @@ export function TourControls() {
           <span className="reticle" data-hit={!!near} />
         </>
       )}
+      {drag && mode === "playing" && (
+        <span className="dragHint" role="status">
+          Fareyle bakmak için sürükle
+        </span>
+      )}
       {notice && (
         <button
           className="tourAlert"
@@ -304,6 +331,8 @@ function Follow() {
     const base = get().camera;
     change({ camera: lens.current });
     const el = gl.domElement;
+    const previousIndex = el.getAttribute("tabindex");
+    focusScene(el);
     let looking = false,
       lastX = 0,
       lastY = 0;
@@ -313,11 +342,11 @@ function Follow() {
         e.target.matches("input,textarea,select")
       )
         return;
-      if (e.code === "Escape" && tour.getState().mode === "playing") {
+      if (e.code === "Escape" && canWalk()) {
         pause();
         return;
       }
-      if (tour.getState().mode !== "playing") return;
+      if (!canWalk()) return;
       if (e.code === "KeyE" && !e.repeat) interact();
       if (e.code.startsWith("Arrow")) e.preventDefault();
       keys.current.add(e.code);
@@ -327,7 +356,7 @@ function Follow() {
     }
     function start(e: globalThis.PointerEvent) {
       if (tour.getState().mode !== "playing") return;
-      if (!tour.getState().touch) {
+      if (!tour.getState().touch && !tour.getState().drag) {
         if (e.button === 0 && document.pointerLockElement === el) {
           e.stopImmediatePropagation();
           interact();
@@ -357,16 +386,18 @@ function Follow() {
     }
     function lockChanged() {
       if (document.pointerLockElement === el) {
-        if (!v.active || tour.getState().mode === "panel") {
+        if (!canWalk()) {
           unlock();
           return;
         }
-        patch({ mode: "playing", notice: "" });
-      } else if (tour.getState().mode === "playing") pause();
-      keys.current.clear();
+        patch({ mode: "playing", drag: false });
+      } else if (tour.getState().mode === "playing" && !tour.getState().drag) {
+        keys.current.clear();
+        pause();
+      }
     }
     function lockError() {
-      patch({ notice: "Fare kilitlenemedi. Tekrar tıkla." });
+      dragLook();
     }
     function end() {
       looking = false;
@@ -385,6 +416,8 @@ function Follow() {
     el.addEventListener("pointermove", rotate);
     el.addEventListener("lostpointercapture", end);
     return () => {
+      if (previousIndex === null) el.removeAttribute("tabindex");
+      else el.setAttribute("tabindex", previousIndex);
       change({ camera: base });
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", up);
@@ -398,7 +431,7 @@ function Follow() {
     };
   }, [gl, get, change]);
   useFrame(({ size }, dt) => {
-    const playing = tour.getState().mode === "playing";
+    const playing = canWalk();
     if (!playing) keys.current.clear();
     const has = (...codes: string[]) =>
       Number(codes.some((k) => keys.current.has(k)));

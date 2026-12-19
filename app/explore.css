@@ -142,3 +142,23 @@ button.screenPeek {
   height: 118px !important;
   border-radius: 7px;
 }
+.dragHint {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #263944e0;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 12px;
+  animation: hideDrag 3s forwards;
+}
+@keyframes hideDrag {
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
