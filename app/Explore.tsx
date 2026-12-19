@@ -1,16 +1,16 @@
+import { aim, limitPitch } from "./aim";
 import { statusCard } from "./Activity";
-import { inspect } from "./Output";
+import { displayAgent, inspect } from "./Output";
 import { useEffect, useRef, type PointerEvent } from "react";
 import { create } from "zustand";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera, MathUtils } from "three";
+import { PerspectiveCamera, MathUtils, Vector3 } from "three";
 import { Compass } from "lucide-react";
 import {
   visitor as v,
   interactWith,
   clear,
   destinations,
-  nearest,
   step,
   type Target,
 } from "./tour";
@@ -19,13 +19,15 @@ import { room, revise } from "./deliberate";
 import { chat } from "./checkpoints";
 import { player } from "./replay";
 import { preview } from "./previewEngine";
-import { view, approach } from "./planViewState";
+import { view } from "./planViewState";
 import { set, useOffice } from "./store";
 import { tile } from "./routes";
 import "./explore.css";
 const defaults = { fov: 75, sensitivity: 1, invert: false, bob: true };
 const tour = create(() => ({
   active: false,
+  mode: "intro" as "intro" | "playing" | "paused" | "panel",
+  touch: false,
   options: defaults,
   near: undefined as Target | undefined,
   notice: "",
@@ -81,7 +83,32 @@ export function TourSettings() {
     </details>
   );
 }
+function unlock() {
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+function pause(panel = false) {
+  if (!v.active) return;
+  v.stick = [0, 0];
+  patch({ mode: panel ? "panel" : "paused", near: undefined });
+  unlock();
+}
+async function resume() {
+  const el = document.querySelector(
+    "section canvas",
+  ) as HTMLCanvasElement | null;
+  if (!el || !v.active) return;
+  if (tour.getState().touch) {
+    patch({ mode: "playing" });
+    return;
+  }
+  try {
+    await el.requestPointerLock();
+  } catch {
+    patch({ notice: "Fare kilitlenemedi. Tekrar tıkla." });
+  }
+}
 function leave() {
+  unlock();
   v.active = false;
   v.stick = [0, 0];
   v.watch = 0;
@@ -104,7 +131,11 @@ export function ExploreButton() {
               if (room.getState().current) revise({ collapsed: true });
               if (chat.getState().card) chat.setState({ mini: true });
               set({ selected: -1 });
-              patch({ active: true });
+              const touch =
+                matchMedia("(pointer: coarse)").matches ||
+                navigator.maxTouchPoints > 0;
+              inspect(-1);
+              patch({ active: true, touch, mode: touch ? "playing" : "intro" });
               return;
             }
       }}
@@ -118,20 +149,31 @@ function interact() {
   if (!t) return;
   interactWith(t, {
     monitor: inspect,
-    leave,
+    leave: () => (t.kind === "meeting" ? leave() : pause(true)),
     agent: (id) => {
       set({ selected: id });
       statusCard.setState({ id });
     },
     meeting: () => revise({ collapsed: false }),
-    board: approach,
+    board: () => view.setState({ mode: "open" }),
     preview: () => preview.setState({ open: true }),
   });
 }
 export const exploring = () => v.active;
 export const useExploring = () => tour((s) => s.active);
 export function TourControls() {
-  const { active, near, notice } = tour();
+  const { active, near, notice, mode, touch } = tour();
+  const panel = useOffice((s) => s.selected >= 0),
+    output = displayAgent((s) => s.id >= 0),
+    plan = view((s) => s.mode !== "room"),
+    showing = preview((s) => s.open);
+  const blocked = panel || output || plan || showing;
+  useEffect(() => {
+    if (!active) return;
+    if (blocked && mode !== "panel") pause(true);
+    else if (!blocked && mode === "panel")
+      patch({ mode: touch ? "playing" : "paused" });
+  }, [blocked, active, mode, touch]);
   useEffect(() => {
     try {
       const value = JSON.parse(localStorage.getItem("office-fps") || "{}");
@@ -159,12 +201,6 @@ export function TourControls() {
       if (s.card.kind !== "typing")
         patch({ notice: s.card.agent.name + " needs your reply" });
     });
-    const c = view.subscribe((s) => {
-      if (v.active && s.mode !== "room") leave();
-    });
-    const d = preview.subscribe((s) => {
-      if (v.active && s.open) leave();
-    });
     const exitEditor = studio.subscribe((s) => {
       if (s.draft && v.active) leave();
     });
@@ -174,13 +210,12 @@ export function TourControls() {
     return () => {
       a();
       b();
-      c();
-      d();
+
       e();
       exitEditor();
     };
   }, []);
-  if (!active) return null;
+  if (!active || blocked) return null;
   function stick(e: PointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - r.left - r.width / 2) / 36,
@@ -196,12 +231,31 @@ export function TourControls() {
   }
   return (
     <div className="tour">
-      <button className="leave" onClick={leave}>
-        Esc · Exit
-      </button>
-      <span className="help">
-        Sen · WASD / arrow keys · Shift · Drag to look · E
-      </span>
+      {mode !== "playing" ? (
+        <div className="fpsPause">
+          {mode === "intro" ? (
+            <button onClick={resume}>
+              Etrafa bakmak için tıkla · WASD ile yürü · Esc ile fareyi serbest
+              bırak
+            </button>
+          ) : (
+            <button onClick={resume}>Devam et</button>
+          )}
+          <button className="leave" onClick={leave}>
+            Keşif modundan çık
+          </button>
+        </div>
+      ) : (
+        <>
+          {touch && (
+            <button className="leave" onClick={leave}>
+              Çık
+            </button>
+          )}
+          <span className="help">WASD · Shift · E · Esc</span>
+          <span className="reticle" data-hit={!!near} />
+        </>
+      )}
       {notice && (
         <button
           className="tourAlert"
@@ -256,7 +310,11 @@ function Follow() {
         e.target.matches("input,textarea,select")
       )
         return;
-      if (e.code === "Escape") leave();
+      if (e.code === "Escape" && tour.getState().mode === "playing") {
+        pause();
+        return;
+      }
+      if (tour.getState().mode !== "playing") return;
       if (e.code === "KeyE" && !e.repeat) interact();
       if (e.code.startsWith("Arrow")) e.preventDefault();
       keys.current.add(e.code);
@@ -265,18 +323,41 @@ function Follow() {
       keys.current.delete(e.code);
     }
     function start(e: globalThis.PointerEvent) {
+      if (tour.getState().mode !== "playing") return;
+      if (!tour.getState().touch) {
+        if (e.button === 0 && document.pointerLockElement === el) {
+          e.stopImmediatePropagation();
+          interact();
+        }
+        return;
+      }
       looking = true;
       el.setPointerCapture(e.pointerId);
     }
-    function rotate(e: globalThis.PointerEvent) {
-      if (!looking) return;
+    function rotate(e: MouseEvent) {
+      if (
+        tour.getState().mode !== "playing" ||
+        (!looking && document.pointerLockElement !== el)
+      )
+        return;
       const { sensitivity, invert } = tour.getState().options;
       v.yaw -= e.movementX * 0.0025 * sensitivity;
-      v.pitch = MathUtils.clamp(
+      v.pitch = limitPitch(
         v.pitch - e.movementY * 0.0025 * sensitivity * (invert ? -1 : 1),
-        (-85 * Math.PI) / 180,
-        (85 * Math.PI) / 180,
       );
+    }
+    function lockChanged() {
+      if (document.pointerLockElement === el) {
+        if (!v.active || tour.getState().mode === "panel") {
+          unlock();
+          return;
+        }
+        patch({ mode: "playing", notice: "" });
+      } else if (tour.getState().mode === "playing") pause();
+      keys.current.clear();
+    }
+    function lockError() {
+      patch({ notice: "Fare kilitlenemedi. Tekrar tıkla." });
     }
     function end() {
       looking = false;
@@ -288,7 +369,9 @@ function Follow() {
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", blur);
-    el.addEventListener("pointerdown", start);
+    document.addEventListener("pointerlockchange", lockChanged);
+    document.addEventListener("pointerlockerror", lockError);
+    el.addEventListener("pointerdown", start, true);
     el.addEventListener("pointermove", rotate);
     el.addEventListener("lostpointercapture", end);
     return () => {
@@ -296,12 +379,17 @@ function Follow() {
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", blur);
-      el.removeEventListener("pointerdown", start);
+      document.removeEventListener("pointerlockchange", lockChanged);
+      document.removeEventListener("pointerlockerror", lockError);
+      el.removeEventListener("pointerdown", start, true);
+      unlock();
       el.removeEventListener("pointermove", rotate);
       el.removeEventListener("lostpointercapture", end);
     };
   }, [gl, get, change]);
   useFrame(({ size }, dt) => {
+    const playing = tour.getState().mode === "playing";
+    if (!playing) keys.current.clear();
     const has = (...codes: string[]) =>
       Number(codes.some((k) => keys.current.has(k)));
     const dx =
@@ -320,7 +408,7 @@ function Follow() {
     const watch = performance.now() < v.watch;
     const beforeX = v.x,
       beforeZ = v.z;
-    if (!watch)
+    if (!watch && playing)
       step(
         (c * dx + s * dz) * speed,
         (-s * dx + c * dz) * speed,
@@ -329,18 +417,7 @@ function Follow() {
       );
     const x = v.x * tile,
       z = v.z * tile;
-    const target = nearest(
-      destinations(
-        layout,
-        useOffice.getState().team,
-        !!room.getState().current,
-        screen,
-      ),
-      v.x,
-      v.z,
-      v.yaw,
-    );
-    if (target?.label !== tour.getState().near?.label) patch({ near: target });
+    const target = tour.getState().near;
     const { bob, fov } = tour.getState().options;
     const moved = Math.hypot(v.x - beforeX, v.z - beforeZ);
     const g = gait.current;
@@ -365,6 +442,24 @@ function Follow() {
     } else {
       eye.position.set(x, 1.94 + Math.sin(g.phase) * g.amount, z);
       eye.rotation.set(v.pitch, v.yaw, 0, "YXZ");
+    }
+    if (playing && !watch) {
+      const next = aim(
+        destinations(
+          layout,
+          useOffice.getState().team,
+          !!room.getState().current,
+          screen,
+        ),
+        eye.position,
+        eye.getWorldDirection(new Vector3()),
+      );
+      if (
+        next?.label !== target?.label ||
+        next?.id !== target?.id ||
+        (next?.kind === "window" && next.x !== target?.x)
+      )
+        patch({ near: next });
     }
   }, -0.1);
   return null;

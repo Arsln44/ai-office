@@ -195,3 +195,23 @@ assert.equal(
   ).text,
   "Recorded question",
 );
+const { aim, limitPitch } = require("./app/aim.ts");
+const { Vector3 } = require("three");
+assert.equal(limitPitch(4), (85 * Math.PI) / 180);
+assert.equal(limitPitch(-4), (-85 * Math.PI) / 180);
+const gaze = [
+  { kind: "monitor", x: 0, z: 1 },
+  { kind: "agent", x: 0, z: 0 },
+];
+assert.equal(
+  aim(gaze, new Vector3(0, 1.9, 3), new Vector3(0, 0, -1)).kind,
+  "monitor",
+);
+assert.equal(
+  aim(gaze, new Vector3(0, 1.9, 3), new Vector3(0, 0, 1)),
+  undefined,
+);
+assert.equal(
+  aim(gaze, new Vector3(0, 1.9, 3), new Vector3(0, 0.27, -1).normalize()).kind,
+  "agent",
+);

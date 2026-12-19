@@ -17,9 +17,16 @@ try {
   await p.locator("section canvas").first().waitFor();
   await click("Explore office");
   await p.locator(".tour").waitFor();
+  await p.locator(".fpsPause button").first().click();
+  await p.waitForFunction(() => !!document.pointerLockElement);
   await p.waitForTimeout(1550);
   await p.screenshot({ path: "fps-" + process.argv[2] + ".png" });
   await p.keyboard.press("Escape");
+  await p.waitForFunction(() => !document.pointerLockElement);
+  await click("Devam et");
+  await p.waitForFunction(() => !!document.pointerLockElement);
+  await p.keyboard.press("Escape");
+  await click("Keşif modundan çık");
   await p.locator(".tour").waitFor({ state: "detached" });
   await p.getByRole("tab", { name: "Settings" }).click();
   await p.getByText("Keşif · FPS").click();

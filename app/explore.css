@@ -86,3 +86,43 @@ body:has(.tour) main section {
     top: 16px;
   }
 }
+.fpsPause {
+  position: absolute;
+  inset: 0;
+  background: #1b293028;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+.tour .fpsPause button {
+  position: static;
+  max-width: 90%;
+  line-height: 1.55;
+}
+.tour .fpsPause .leave {
+  background: #344150ed;
+  color: white;
+}
+.reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 2px 1px #26383d88;
+  transform: translate(-50%, -50%);
+  transition: scale 0.12s;
+}
+.reticle[data-hit="true"] {
+  scale: 1.65;
+}
+.tour:has(.fpsPause) .stick {
+  display: none;
+}
+body:has(.tour) section canvas {
+  touch-action: none;
+}

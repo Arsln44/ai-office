@@ -93,7 +93,8 @@ export default function Office() {
         />
         <group
           onDoubleClick={(e) => {
-            if (!editing && !busy && !inSession) lens.focus(e.point);
+            if (!exploring && !editing && !busy && !inSession)
+              lens.focus(e.point);
           }}
         >
           <Room />

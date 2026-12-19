@@ -14,6 +14,7 @@ export const visitor = {
 export type Target = {
   kind: "monitor" | "agent" | "preview" | "window" | "meeting" | "board";
   id?: number;
+  r?: number;
   x: number;
   z: number;
   label: string;
@@ -29,14 +30,15 @@ export function destinations(
   for (const a of team) {
     const desk = layout?.items.find((o) => o.slot === a.id);
     const [x, z] = desk
-      ? offset(desk, 0, 1)
-      : [desks[a.id][0], desks[a.id][1] + 1];
+      ? offset(desk, 0, 1.62 / tile)
+      : [desks[a.id][0], desks[a.id][1] + 1.62 / tile];
     targets.push({
       kind: "monitor",
+      r: desk?.r,
       x,
       z,
       id: a.id,
-      label: "View " + a.name + "’s screen",
+      label: a.name + " · Ekranı aç",
     });
     const w = visitor.walkers.find((w) => w.id === a.id);
     if (w)
@@ -45,30 +47,30 @@ export function destinations(
         id: a.id,
         x: w.x / tile,
         z: w.z / tile,
-        label: "Talk to " + a.name,
+        label: a.name + " ile konuş",
       });
   }
   targets.push({
     kind: "board",
     x: wall("Board")?.x ?? 0,
     z: -6,
-    label: "View plan",
+    label: "Planı görüntüle",
   });
   for (const x of layout
     ? layout.items.filter((i) => i.kind === "Window").map((i) => i.x)
     : [-5.25 / tile, 5.25 / tile])
-    targets.push({ kind: "window", x, z: -6, label: "Look outside" });
+    targets.push({ kind: "window", x, z: -6, label: "Dışarı bak" });
   if (preview)
     targets.push({
       kind: "preview",
       x: wall("Screen")?.x ?? 9 / tile,
       z: layout ? -6 : 5.5 / tile,
-      label: "Open live preview",
+      label: "Önizlemeyi aç",
     });
   if (meeting) {
     const m = layout?.items.find(table),
       [x, z] = m ? offset(m, 3, 0) : [3, 4];
-    targets.push({ kind: "meeting", x, z, label: "Join meeting" });
+    targets.push({ kind: "meeting", x, z, label: "Toplantıya katıl" });
   }
   return targets;
 }

@@ -113,7 +113,7 @@ function Monitor({ a }: { a: Agent }) {
         position={[0, 1.77, 1.7]}
         onClick={(e) => {
           e.stopPropagation();
-          inspect(a.id);
+          if (!visitor.active) inspect(a.id);
         }}
       >
         <planeGeometry args={[1.58, 0.84]} />
