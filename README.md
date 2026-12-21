@@ -4,7 +4,7 @@ A local, single-user 3D workspace for coordinating model calls. Built with Next.
 
 ![AI Office with five teammates](office.png)
 
-## Explore the office
+## Agent selection
 
 Select a character in the scene or in the team list to open the editor. A pulsing ring in the agent’s color, a soft light and a name tag follow the selection. Hover for a lighter highlight. Select the same agent again or use **Back to team** to clear the selection.
 
@@ -141,17 +141,13 @@ Ada, the built-in store assistant, uses a lower-cost model from the coordinator'
 
 Run `node council.test.mjs` with Node 24. With the production app running and Playwright Chromium installed, run `node meetings.mjs`. Set `URL` or `CHROME_PATH` for a different server or Chromium binary. The browser suite intercepts model calls. Three runs cover plan review with a live interruption, two rejections with an autonomous decision, and the one-call limit. The suite checks the project file, minutes, task and decision card.
 
-## Office camera, studio and exploration
+## Office camera and studio
 
 - Drag or swipe to pan. Pinch, scroll or use the zoom buttons to move closer. Double-click an object or teammate to focus and use Reset to fit the room. The fit follows the viewport and room width. Plan and meeting views take control temporarily.
 - Open **Edit office** from the canvas toolbar or Settings while no work or replay is running. Choose Classic, Open office or Studio under Layouts. Drag objects from the library or select an item and click the grid. Drag an existing piece to move it. Wall items snap to the back wall. Table and Oval switch the meeting table style.
 - Drag a teammate from the inspector to another workstation or use Assigned agent to swap places. Keep paths to the meeting seats, coffee, window and front aisle clear. Undo and redo with Ctrl+Z and Ctrl+Y. Cancel discards the draft. Save with a new name to keep a variant. Layouts are versioned JSON objects stored in IndexedDB per theme. The most recently saved layout for that theme loads automatically.
-- Select the compass to enter first-person exploration. You can walk immediately. Click the center prompt for mouse look. Drag to look if the browser rejects pointer lock. Move with WASD or the arrows and hold Shift to walk faster. Look with the mouse, then press E or click the highlighted target. Esc releases the mouse. Choose **Devam et** to resume or **Keşif modundan çık** to exit. Panels also release the mouse. Touch devices use the joystick and swipe controls.
-- Under **Settings → Keşif · FPS**, adjust field of view (75° by default), sensitivity, inverted Y and walking motion. In exploration, aim at a monitor and press E to read the full output.
-- Run `node fps.mjs 5` with the app running for the desktop and touch checks. This uses an isolated browser context and a sample review task.
 
 ![Camera framing](camera.png)
 ![Layout studio](editor.png)
-![First-person monitor view with a sample review](fps-4.png)
 
-Run `node camera.test.mjs` and `node layout.cjs` using Node 24. With the app running, run `node scene.mjs 1`, `node scene.mjs 2` and `node scene.mjs 3` to test the camera, editor and exploration in Chromium. Set URL and CHROME_PATH as needed.
+Run `node camera.test.mjs` and `node layout.cjs` using Node 24. With the app running, run `node scene.mjs 1` and `node scene.mjs 2` to test the camera and editor in Chromium. Set URL and CHROME_PATH as needed.

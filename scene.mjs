@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
@@ -14,10 +15,7 @@ try {
   await p.goto(process.env.URL || "http://localhost:3000");
   await p.locator("canvas").first().waitFor();
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
-  if (process.argv[2] === "3") {
-    await p.close();
-    await import("./fps.mjs");
-  } else if (process.argv[2] === "2") {
+  if (process.argv[2] === "2") {
     await click("Edit office");
     await click("Milo · 0");
     await p.getByLabel("Assigned agent").selectOption("0");
@@ -46,6 +44,16 @@ try {
     await click("Reset");
     await p.waitForTimeout(2500);
     await p.screenshot({ path: "camera.png" });
+    const box = await p.locator("section canvas").first().boundingBox();
+    await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.315);
+    await p.waitForTimeout(650);
+    assert.equal(await p.locator("section canvas").count(), 1);
+    await p.mouse.move(5, 10);
+    console.log("Overhead hover passed");
+    await p.getByRole("tab", { name: "Team" }).click();
+    await p.locator(".team-card").filter({ hasText: "Milo" }).first().click();
+    await p.locator(".agent-label").waitFor();
+    assert.equal(await p.locator("section canvas").count(), 1);
   }
   if (errors.length) throw errors[0];
 } finally {

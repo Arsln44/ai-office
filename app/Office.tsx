@@ -1,7 +1,5 @@
-import { Group } from "three";
 import { Monitors } from "./Monitors";
 import { useVisualTheme } from "./studio";
-import { Explorer, ExploreButton, TourControls, useExploring } from "./Explore";
 import { EditButton } from "./Editor";
 import { EditGrid } from "./Grid";
 import { studio } from "./studio";
@@ -49,8 +47,6 @@ export default function Office() {
     () => false,
   );
 
-  const exploring = useExploring();
-  const walls = useRef<Group>(null!);
   const editing = studio((s) => !!s.draft);
   const theme = useVisualTheme();
   const open = view((s) => s.mode === "open");
@@ -95,21 +91,17 @@ export default function Office() {
         />
         <group
           onDoubleClick={(e) => {
-            if (!exploring && !editing && !busy && !inSession)
-              lens.focus(e.point);
+            if (!editing && !busy && !inSession) lens.focus(e.point);
           }}
         >
-          <group ref={walls}>
-            <Room />
-          </group>
+          <Room />
           {editing && <EditGrid />}
           <Display />
-          <People walls={walls} exploring={exploring} />
+          <People />
           {!editing && <Monitors />}
           <DeskSignals />
         </group>
-        <Explorer />
-        <CameraRig control={controls} locked={busy || inSession || exploring} />
+        <CameraRig control={controls} locked={busy || inSession} />
         <Focus control={controls} />
         <AdaptiveResolution />
         <TableCamera control={controls} />
@@ -121,10 +113,8 @@ export default function Office() {
           mouseButtons={{ LEFT: 2, MIDDLE: 1, RIGHT: 2 }}
         />
       </Canvas>
-      <TourControls />
       <nav>
         <EditButton icon />
-        <ExploreButton />
         <button aria-label="Zoom out" onClick={() => zoom(0.8)}>
           <Minus />
         </button>

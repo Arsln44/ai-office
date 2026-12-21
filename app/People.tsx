@@ -1,6 +1,5 @@
 import { indicator, type Indicator } from "./indicator";
 import { strings } from "./strings";
-import type { RefObject } from "react";
 import {
   Mail,
   Check,
@@ -12,7 +11,6 @@ import {
   PersonStanding,
   CircleHelp,
 } from "lucide-react";
-import { visitor } from "./tour";
 import { scene, studio } from "./studio";
 import { offset, table } from "./layoutData";
 import { current, room, revise } from "./deliberate";
@@ -148,14 +146,15 @@ const symbols = {
   Success: Check,
   Handoff: Mail,
 };
-type Visibility = { walls: RefObject<Group>; exploring: boolean };
 function Caption({
   value,
   agent,
   crown,
-  walls,
-  exploring,
-}: { value: Indicator | ""; agent: string; crown: number } & Visibility) {
+}: {
+  value: Indicator | "";
+  agent: string;
+  crown: number;
+}) {
   const [shown, show] = useState(value);
   useEffect(() => {
     if (value === shown) return;
@@ -175,7 +174,6 @@ function Caption({
       position={[0, crown + 0.33, 0]}
       style={{ pointerEvents: "none" }}
       zIndexRange={[2, 1]}
-      occlude={exploring ? [walls] : false}
     >
       <div
         key={kind}
@@ -200,12 +198,7 @@ function Caption({
     </Html>
   );
 }
-function Person({
-  a,
-  w,
-  walls,
-  exploring,
-}: { a: (typeof team)[number]; w: Walker } & Visibility) {
+function Person({ a, w }: { a: (typeof team)[number]; w: Walker }) {
   const selected = useOffice((s) => s.selected === a.id);
   const [hover, highlight] = useState(false);
   const i = style(a),
@@ -286,18 +279,6 @@ function Person({
       ) *
       (1 - Math.exp(-dt * 7));
     const body = torso.current!;
-    const vx = visitor.x * tile - w.x,
-      vz = visitor.z * tile - w.z;
-    const lookAtVisitor =
-      visitor.active && !moving && !meet && Math.hypot(vx, vz) < 3.5;
-    body.rotation.y = MathUtils.damp(
-      body.rotation.y,
-      lookAtVisitor
-        ? MathUtils.clamp(Math.atan2(vx, vz) - angle, -0.6, 0.6)
-        : 0,
-      6,
-      dt,
-    );
     root.current!.position.set(
       w.x,
       MathUtils.damp(
@@ -357,7 +338,6 @@ function Person({
       ref={root}
       onPointerOver={(e) => {
         e.stopPropagation();
-        if (visitor.active) return;
         highlight(true);
       }}
       onPointerOut={() => {
@@ -365,11 +345,7 @@ function Person({
       }}
       onClick={(e) => {
         e.stopPropagation();
-        if (
-          !visitor.active &&
-          !studio.getState().draft &&
-          !useRun.getState().running
-        )
+        if (!studio.getState().draft && !useRun.getState().running)
           set({ selected: selected ? -1 : a.id });
       }}
     >
@@ -408,13 +384,7 @@ function Person({
         </group>
         <group ref={torso} position-z={0.33}>
           <Model parts={parts} />
-          <Caption
-            agent={a.name}
-            crown={crown}
-            value={bubble}
-            walls={walls}
-            exploring={exploring}
-          />
+          <Caption agent={a.name} crown={crown} value={bubble} />
           <group ref={eyes} position-y={1.935}>
             {[-1, 1].map((s) => (
               <mesh
@@ -467,7 +437,7 @@ function Person({
     </group>
   );
 }
-export function People({ walls, exploring }: Visibility) {
+export function People() {
   const team = useOffice((s) => s.team);
   const layout = studio(scene);
   const walkers = useMemo(
@@ -488,7 +458,6 @@ export function People({ walls, exploring }: Visibility) {
     return events.unsubscribe;
   }, []);
   useFrame(({ clock }, dt) => {
-    visitor.walkers = walkers;
     if (studio.getState().draft || !timeline.current) return;
     const playback = player.getState();
     if (playback.active && playback.paused) return;
@@ -528,13 +497,7 @@ export function People({ walls, exploring }: Visibility) {
   return (
     <>
       {team.map((a, i) => (
-        <Person
-          walls={walls}
-          exploring={exploring}
-          key={a.uid}
-          a={a}
-          w={walkers[i]}
-        />
+        <Person key={a.uid} a={a} w={walkers[i]} />
       ))}
     </>
   );

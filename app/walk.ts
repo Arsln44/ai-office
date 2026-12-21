@@ -1,5 +1,4 @@
 import { breakNames, type BreakKind } from "./indicator";
-import { visitor } from "./tour";
 import { Cell, desks, route, same, seats, stops, tile } from "./routes";
 import type { Phase } from "./meetings";
 export class Walker {
@@ -94,8 +93,6 @@ export function advance(
       const occupied = all
         .filter((o) => o !== w)
         .flatMap((o) => (o.next ? [o.cell, o.next] : [o.cell]));
-      if (visitor.active)
-        occupied.push([Math.round(visitor.x), Math.round(visitor.z)]);
       const clean = route(w.cell, w.goal, occupied, reserved);
       w.next = clean[0];
     }

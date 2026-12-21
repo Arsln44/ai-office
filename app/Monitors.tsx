@@ -8,7 +8,6 @@ import { desks, tile } from "./routes";
 import { useOffice } from "./store";
 import type { Agent } from "./client";
 import { visible, screen } from "./screens";
-import { visitor } from "./tour";
 import { inspect, content } from "./Output";
 function draw(
   canvas: HTMLCanvasElement,
@@ -144,7 +143,7 @@ function Monitor({ a }: { a: Agent }) {
         rotation-y={monitor.turn}
         onClick={(e) => {
           e.stopPropagation();
-          if (!visitor.active) inspect(a.id);
+          inspect(a.id);
         }}
       >
         <planeGeometry args={[1.56, 0.818]} />

@@ -495,7 +495,6 @@ function Editor({
           <label>
             {copy.message}
             <textarea
-              data-visitor-message
               value={prompt}
               onChange={(e) => write(e.target.value)}
             />

@@ -20,94 +20,6 @@ for (const theme of require("./themes/catalog.json").map((t) => t.id))
       assert.match(analyze(l, []).error, /front aisle/);
     }
 console.log("Presets and route rejection passed");
-const {
-  visitor,
-  clear,
-  destinations,
-  nearest,
-  step,
-} = require("./app/tour.ts");
-const { activate } = require("./app/layoutData.ts");
-const { Walker } = require("./app/walk.ts");
-const { tile } = require("./app/routes.ts");
-for (const layout of [
-  null,
-  preset("winter"),
-  preset("space", 1),
-  preset("beach", 2),
-]) {
-  activate(layout);
-  visitor.walkers = [new Walker(1)];
-  const list = destinations(layout, [{ id: 1, name: "Milo" }], true, true);
-  for (const kind of [
-    "monitor",
-    "agent",
-    "board",
-    "window",
-    "preview",
-    "meeting",
-  ]) {
-    const dest = list.find((d) => d.kind === kind);
-    let found = false;
-    for (let x = -1.5; x <= 1.5; x += 0.25)
-      for (let z = -1.5; z <= 1.5; z += 0.25) {
-        const u = dest.x + x,
-          w = dest.z + z;
-        if (
-          clear(u, w, layout, true) &&
-          nearest(list, u, w, Math.atan2(x, z))?.kind === kind
-        )
-          found = true;
-      }
-    assert.ok(found, kind + " is not reachable");
-  }
-  assert.ok(
-    !clear(0, -4, layout, true) &&
-      !clear(0, -3, layout, true) &&
-      !clear(0, 4, layout, true),
-  );
-  assert.ok(!clear(0, 6, layout, true));
-  visitor.x = 0;
-  visitor.z = 2;
-  step(0, -15, layout, true);
-  assert.ok(visitor.z > 1.8);
-  visitor.walkers[0].cell = [2, 2];
-  assert.ok(!clear(2, 2, layout, true));
-  assert.ok(
-    destinations(layout, [], false, false).every(
-      (t) => !["preview", "meeting"].includes(t.kind),
-    ),
-  );
-}
-console.log("Collision, anti-tunnelling and all six proximity targets passed");
-const { interactWith } = require("./app/tour.ts");
-for (const kind of [
-  "monitor",
-  "agent",
-  "board",
-  "meeting",
-  "preview",
-  "window",
-]) {
-  const calls = [];
-  interactWith(
-    { kind, id: 2 },
-    {
-      leave: () => calls.push("exit"),
-      monitor: () => calls.push("monitor"),
-      agent: (id) => calls.push("agent" + id),
-      meeting: () => calls.push("meeting"),
-      board: () => calls.push("board"),
-      preview: () => calls.push("preview"),
-    },
-  );
-  assert.deepEqual(
-    calls,
-    kind === "window" ? [] : ["exit", kind === "agent" ? "agent2" : kind],
-  );
-  if (kind === "window") assert.ok(visitor.watch > performance.now());
-}
-console.log("Interaction dispatch passed");
 const { screen, visible } = require("./app/screens.ts");
 const active = { id: 1, agent: 2, task: "Ship", status: 1, output: "Notes" };
 for (const [role, kind] of Object.entries({
@@ -195,57 +107,7 @@ assert.equal(
   ).text,
   "Recorded question",
 );
-const { aim, limitPitch } = require("./app/aim.ts");
 const { Vector3 } = require("three");
-assert.equal(limitPitch(4), (85 * Math.PI) / 180);
-assert.equal(limitPitch(-4), (-85 * Math.PI) / 180);
-const gaze = [
-  { kind: "monitor", x: 0, z: 1 },
-  { kind: "agent", x: 0, z: 0 },
-];
-assert.equal(
-  aim(gaze, new Vector3(0, 1.9, 3), new Vector3(0, 0, -1)).kind,
-  "monitor",
-);
-assert.equal(
-  aim(gaze, new Vector3(0, 1.9, 3), new Vector3(0, 0, 1)),
-  undefined,
-);
-assert.equal(
-  aim(gaze, new Vector3(0, 1.9, 3), new Vector3(0, 0.27, -1).normalize()).kind,
-  "agent",
-);
-const { limits, enclose } = require("./app/shell.ts");
-for (const theme of require("./themes/catalog.json")) {
-  for (const index of [0, 1, 2]) {
-    const l = preset(theme.id, index, 6);
-    const { left, right } = limits(l.edge, 6);
-    const walls = [];
-    enclose(
-      { box: (...row) => walls.push(row), orb() {}, tube() {}, add() {} },
-      theme,
-      left,
-      right,
-      theme.wall,
-    );
-    const [front, back, roof] = walls;
-    assert(front[2] > 10 && back[2] < -10 && roof[1] > 7.6);
-    assert(roof[3] > left + right && roof[5] > 20);
-    for (const sign of [-1, 1]) {
-      assert(
-        walls.some(
-          ([x, , z, , h, d]) =>
-            sign * x > left && z === 0 && d >= 20 && h > 7.6,
-        ),
-      );
-      assert(!clear(sign * (l.edge + 0.5), 0, l, false));
-      assert(!clear(0, sign * 6, l, false));
-    }
-  }
-}
-console.log(
-  "Room closure and perimeter collisions passed for all 30 theme/size combinations",
-);
 const { monitor, displayWidth } = require("./app/displayGeometry.ts");
 const up = new Vector3(0, 1, 0);
 for (const r of [0, 1, 2, 3]) {
@@ -253,20 +115,7 @@ for (const r of [0, 1, 2, 3]) {
   const face = new Vector3(0, 0, monitor.front).applyAxisAngle(up, angle);
   const normal = new Vector3(0, 0, 1).applyAxisAngle(up, angle + monitor.turn);
   assert(normal.dot(face) < 0);
-  const d = destinations(
-    { items: [{ kind: "Desk", slot: 0, r, x: 0, z: 0 }] },
-    [{ id: 0, name: "Test" }],
-    false,
-    false,
-  ).find((t) => t.kind === "monitor");
-  const housing = new Vector3(d.x * tile, 0, d.z * tile);
-  assert(Math.abs(housing.distanceTo(face) - 0.054) < 1e-6);
-  assert(normal.dot(housing.clone().sub(face)) < 0);
-  assert.equal(
-    aim([d], new Vector3(0, monitor.height, 0), normal.clone().negate()),
-    d,
-  );
 }
 assert(displayWidth(1, false) > displayWidth(7, false));
 assert(displayWidth(1, true) < displayWidth(1, false));
-console.log("Four monitor rotations, front and back, and resolution passed");
+console.log("Four monitor rotations, facing the desk, and resolution passed");
