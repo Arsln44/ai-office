@@ -1,3 +1,4 @@
+import { DiagnosticButton } from "./DiagnosticButton";
 import { MeetingControls } from "./CouncilPanel";
 import { approach } from "./planViewState";
 import { Preferences, Notice } from "./Dialogue";
@@ -166,7 +167,7 @@ export function Board({
   steps: [boolean, boolean, boolean];
   actions: [() => void, () => void, () => void];
 }) {
-  const { tasks, report, logs, running, paused, usage } = useRun();
+  const { runId, tasks, report, logs, running, paused, usage } = useRun();
   const team = useOffice((s) => s.team);
   return (
     <>
@@ -266,6 +267,7 @@ export function Board({
             </div>
           );
         })}
+      <DiagnosticButton id={runId} />
       {report && (
         <div className="run-report">
           <h2>{copy.report}</h2>

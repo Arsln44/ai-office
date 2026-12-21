@@ -127,6 +127,7 @@ function Details({
         undefined,
         undefined,
         true,
+        { purpose: "detail" },
       );
     } catch (e) {
       reply(String(e));

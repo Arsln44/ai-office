@@ -43,6 +43,7 @@ export function speak(text: string) {
   revise({ messages: [...current().messages, text] });
 }
 export type Input = {
+  taskId?: number;
   pm: Agent;
   team: Agent[];
   kind: Trigger;
@@ -133,6 +134,7 @@ export function discussion(input: Input) {
         undefined,
         format,
         true,
+        { purpose: "meeting." + format, task: input.taskId },
       );
       signal.throwIfAborted();
       return formats[format].parse(json(raw)) as z.infer<(typeof formats)[K]>;

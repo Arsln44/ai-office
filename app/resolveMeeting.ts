@@ -129,6 +129,7 @@ export async function hold(input: Input) {
           undefined,
           "minutes",
           true,
+          { purpose: "meeting.minutes", task: input.taskId },
         );
         minutes = formats.minutes.parse(json(raw));
       } catch {

@@ -1,3 +1,4 @@
+import { DiagnosticButton } from "./DiagnosticButton";
 import { download } from "./archive";
 import { useRef, useState } from "react";
 import { FolderOpen, FileCode2, X } from "lucide-react";
@@ -189,6 +190,7 @@ export default function Files() {
             >
               {copy.download}
             </button>
+            <DiagnosticButton id={project.id} />
             <Viewer key={project.id} project={project} />
           </>
         ) : (

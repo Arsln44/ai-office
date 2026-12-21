@@ -1,3 +1,4 @@
+import { traceCall, type Trace } from "./diagnostics";
 import catalog from "./catalog.json";
 import { instructions } from "./package-context.mjs";
 import type { Format } from "./schema";
@@ -65,6 +66,7 @@ export function ask(
   log?: (line: string) => void,
   format?: Format,
   single = false,
+  trace: Trace = {},
 ) {
   return requestChat(
     a,
@@ -76,6 +78,7 @@ export function ask(
     !single,
     format,
     single,
+    trace,
   );
 }
 
@@ -99,6 +102,9 @@ export function testProvider(
     undefined,
     log,
     false,
+    undefined,
+    false,
+    { purpose: "connection-test" },
   );
 }
 
@@ -123,6 +129,7 @@ async function requestChat(
   trackAgent: boolean,
   format?: Format,
   single = false,
+  trace: Trace = {},
 ) {
   if (trackAgent)
     set((s) => ({ chatErrors: { ...s.chatErrors, [a.uid]: undefined } }));
@@ -145,6 +152,8 @@ async function requestChat(
         usage,
         status,
         format,
+        trace,
+        retry,
       );
     } catch (error) {
       signal?.throwIfAborted();
@@ -189,7 +198,9 @@ async function askOnce(
   signal: AbortSignal | undefined,
   usage: ((i: number, o: number) => void) | undefined,
   status: (state: string) => void,
-  format?: Format,
+  format: Format | undefined,
+  trace: Trace,
+  retry: number,
 ) {
   const key = providerKey(a.provider);
   if (!key && a.provider !== "Ollama")
@@ -204,77 +215,98 @@ async function askOnce(
     throw new ChatError("unknown");
   }
   status("Thinking");
-  const r = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    signal,
-    body: JSON.stringify({
-      ...a,
-      format,
-      key: key || "",
-      prompt,
-      system:
-        "Your role: " +
-        a.role +
-        ". " +
-        (a.replace
-          ? ""
-          : instructions(
-              catalog.find((p) => p.id === a.packageId),
-              format,
-              prompt,
-            ) + "\n") +
-        (a.system.trim() ||
-          defaultInstructions.get(a.role.trim().toLowerCase()) ||
-          "Help the team complete the requested work and communicate clearly."),
-    }),
-  }).catch(unavailable);
-  if (!r.ok) {
-    const body = await r.json().catch(() => null);
-    const fallback =
-      r.status === 429
-        ? "rate_limit"
-        : r.status === 408 || r.status === 504
-          ? "timeout"
-          : "unknown";
-    throw new ChatError(body?.error ?? fallback);
-  }
-  if (!r.body) unavailable();
-  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  const system =
+    "Your role: " +
+    a.role +
+    ". " +
+    (a.replace
+      ? ""
+      : instructions(
+          catalog.find((p) => p.id === a.packageId),
+          format,
+          prompt,
+        ) + "\n") +
+    (a.system.trim() ||
+      defaultInstructions.get(a.role.trim().toLowerCase()) ||
+      "Help the team complete the requested work and communicate clearly.");
+  const finish = traceCall(a, system, prompt, trace, retry);
   let text = "",
-    buf = "",
-    done = false;
+    input: number,
+    output: number;
   try {
-    while (true) {
-      const result = await reader.read().catch(unavailable);
-      if (result.done) break;
-      buf += result.value;
-      const lines = buf.split("\n");
-      buf = lines.pop()!;
-      for (const line of lines) {
-        let event;
-        try {
-          event = JSON.parse(line);
-        } catch {
-          unavailable();
-        }
-        if (event?.error) throw new ChatError(event.error);
-        if (event?.text) {
-          status("Typing");
-          text += event.text;
-          update(text);
-        }
-        if (event?.done) {
-          done = true;
-          usage?.(event.input, event.output);
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal,
+      body: JSON.stringify({
+        ...a,
+        format,
+        key: key || "",
+        prompt,
+        system,
+      }),
+    }).catch(unavailable);
+    if (!r.ok) {
+      const body = await r.json().catch(() => null);
+      const fallback =
+        r.status === 429
+          ? "rate_limit"
+          : r.status === 408 || r.status === 504
+            ? "timeout"
+            : "unknown";
+      throw new ChatError(body?.error ?? fallback);
+    }
+    if (!r.body) unavailable();
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = "",
+      done = false;
+    try {
+      while (true) {
+        const result = await reader.read().catch(unavailable);
+        if (result.done) break;
+        buf += result.value;
+        const lines = buf.split("\n");
+        buf = lines.pop()!;
+        for (const line of lines) {
+          let event;
+          try {
+            event = JSON.parse(line);
+          } catch {
+            unavailable();
+          }
+          if (event?.error) throw new ChatError(event.error);
+          if (event?.text) {
+            status("Typing");
+            text += event.text;
+            update(text);
+          }
+          if (event?.done) {
+            done = true;
+            input = event.input;
+            output = event.output;
+            usage?.(input, output);
+          }
         }
       }
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
     }
-  } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
+    if (!text || !done) throw new ChatError("unknown");
+    status("Success");
+    finish?.(text, input, output, null);
+    return text;
+  } catch (error) {
+    finish?.(
+      text,
+      input,
+      output,
+      signal?.aborted
+        ? "aborted"
+        : error instanceof ChatError
+          ? error.code
+          : "unknown",
+    );
+    throw error;
   }
-  if (!text || !done) throw new ChatError("unknown");
-  status("Success");
-  return text;
 }

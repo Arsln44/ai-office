@@ -55,7 +55,10 @@ async function testSidebar() {
     return ok(
       route,
       prompt.startsWith("RESEARCH")
-        ? JSON.stringify({ message: "Evidence" })
+        ? JSON.stringify({
+            message:
+              "Evidence sk-ant-fake123 AIzaFakeKey test-key-new Authorization: Bearer fakeSecret",
+          })
         : prompt.startsWith("PLAN_JSON")
           ? JSON.stringify([{ task: "Draft", role: "Developer", deps: [] }])
           : prompt.startsWith("AUDIT_RESULT")
@@ -201,6 +204,40 @@ async function testSidebar() {
     await p.getByRole("tabpanel", { name: "Run" }).innerText(),
     /96 tokens/,
   );
+  async function diagnostic() {
+    const waiting = p.waitForEvent("download");
+    await button(p, "Tanılama dosyası indir").click();
+    const file = await waiting;
+    const text = await (await file.createReadStream()).toArray();
+    const raw = Buffer.concat(text).toString();
+    for (const secret of [
+      password,
+      "test-key-new",
+      "sk-ant-fake123",
+      "AIzaFakeKey",
+      "fakeSecret",
+      "Authorization:",
+    ])
+      assert(!raw.includes(secret), secret);
+    return JSON.parse(raw);
+  }
+  const report = await diagnostic();
+  assert.equal(report.stats.totalCalls, runRequests.length);
+  assert.equal(report.stats.totalTokens, 96);
+  assert.equal(report.stats.byPurpose.review, 3);
+  assert.equal(report.reviews.length, 3);
+  assert.equal(report.calls[0].user, runRequests[0].prompt);
+  assert.equal(report.calls[0].system, runRequests[0].system);
+  assert.match(report.calls[0].response, /Evidence .*masked/);
+  assert.equal(report.tasks[0].statusName, "Done");
+  assert(report.stats.retries > 0);
+  assert.equal(report.goal, "Write a note");
+  assert.equal(report.settings.checkpoints.auto, true);
+  await p.reload();
+  await tab(p, "Files").click();
+  await button(p, "Project files").click();
+  assert.deepEqual(await diagnostic(), report);
+  console.log("Diagnostic calls, masking, usage and saved export passed");
   assert.deepEqual(errors, []);
   await p.close();
 }

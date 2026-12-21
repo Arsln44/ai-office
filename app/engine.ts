@@ -1,3 +1,4 @@
+import { startJournal, snapshot, reviewDecision } from "./diagnostics";
 import { progress } from "./activity";
 import { trigger, type Trigger } from "./council";
 import { hold, secretary } from "./resolveMeeting";
@@ -133,6 +134,7 @@ export async function start(goal: string, resume = false, template?: Template) {
     parse: (s: string) => T,
     update: (s: string) => void = () => {},
     id = -1,
+    revision = 0,
   ): Promise<Awaited<T>> {
     let correction = "";
     for (let i = 0; ; i++) {
@@ -145,6 +147,18 @@ export async function start(goal: string, resume = false, template?: Template) {
         meter(a, id),
         log,
         format,
+        false,
+        {
+          task: id < 0 ? undefined : id,
+          revision,
+          repair: i,
+          purpose:
+            format === "files"
+              ? "task"
+              : format === "message"
+                ? prompt.split(" ", 1)[0].toLowerCase()
+                : format,
+        },
       );
       signal.throwIfAborted();
       try {
@@ -164,6 +178,11 @@ export async function start(goal: string, resume = false, template?: Template) {
     const runId = (resume && get().runId) || (await begin(goal));
     patch({ runId });
     const prefs = { ...settings.getState(), ...template?.checkpoints };
+    startJournal(
+      runId,
+      { quality: get().quality, parallel: get().parallel, checkpoints: prefs },
+      resume,
+    );
     const c = strings.talk;
     const brief = get().brief;
     const language =
@@ -188,6 +207,7 @@ export async function start(goal: string, resume = false, template?: Template) {
       const doWork = async () => {
         await gate();
         const result = await hold({
+          taskId: task?.id,
           pm,
           team,
           auto: prefs.auto && kind !== "manual",
@@ -677,6 +697,7 @@ export async function start(goal: string, resume = false, template?: Template) {
           },
           (output) => change(t.id, { output, ...progress(output) }),
           t.id,
+          attempt,
         );
         if (request) {
           const kind = trigger({
@@ -761,6 +782,7 @@ export async function start(goal: string, resume = false, template?: Template) {
             t.id,
           );
           const failed = tests.some((r) => !r.ok);
+          reviewDecision(t.id, judge.name, verdict, failed);
           const note =
             judge.name +
             " · " +
@@ -919,6 +941,7 @@ export async function start(goal: string, resume = false, template?: Template) {
 
 const key = "office-recovery-v1";
 async function checkpoint() {
+  snapshot(get());
   const {
     runId,
     brief,

@@ -330,6 +330,9 @@ function Editor({
           undefined,
           undefined,
           logActivity,
+          undefined,
+          false,
+          { purpose: action === "test" ? "connection-test" : "chat" },
         );
     } catch (error) {
       show(
@@ -494,10 +497,7 @@ function Editor({
           </div>
           <label>
             {copy.message}
-            <textarea
-              value={prompt}
-              onChange={(e) => write(e.target.value)}
-            />
+            <textarea value={prompt} onChange={(e) => write(e.target.value)} />
           </label>
           <button
             disabled={!prompt.trim() || invalidModel || !available}
